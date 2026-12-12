@@ -2545,7 +2545,7 @@ Forever Yours 💕</textarea>
       } else {
         if (badge) {
           badge.classList.remove("unlocked");
-          badge.textContent = "🔒 Rs. 50 NPR Share Lock";
+          badge.textContent = "🔒 Rs 50 NPR Share Lock";
         }
         if (copyBtn) {
           copyBtn.textContent = "🔒 Copy Share Link (Rs 50)";
