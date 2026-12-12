@@ -2262,14 +2262,12 @@ Forever Yours 💕</textarea>
             onerror="this.style.display='none';document.getElementById('esewaQrFallbackSvg').style.display='block';" />
           <svg id="esewaQrFallbackSvg" viewBox="0 0 220 220" style="display:none;" aria-label="eSewa QR Code Prabesh Rajbahak 9824291003">
             <rect x="0" y="0" width="220" height="220" fill="#ffffff" />
-            <!-- Finder patterns -->
             <rect x="14" y="14" width="54" height="54" rx="6" fill="none" stroke="#111827" stroke-width="8" />
             <rect x="28" y="28" width="26" height="26" fill="#111827" />
             <rect x="152" y="14" width="54" height="54" rx="6" fill="none" stroke="#111827" stroke-width="8" />
             <rect x="166" y="28" width="26" height="26" fill="#111827" />
             <rect x="14" y="152" width="54" height="54" rx="6" fill="none" stroke="#111827" stroke-width="8" />
             <rect x="28" y="166" width="26" height="26" fill="#111827" />
-            <!-- QR data blocks -->
             <g fill="#111827">
               <rect x="82" y="18" width="10" height="10" /><rect x="102" y="18" width="10" height="10" /><rect x="122" y="28" width="10" height="10" />
               <rect x="82" y="38" width="10" height="10" /><rect x="112" y="48" width="10" height="10" /><rect x="132" y="48" width="10" height="10" />
@@ -2609,7 +2607,6 @@ Forever Yours 💕</textarea>
         if (previewImg) previewImg.src = uploadedPaymentScreenshotData;
         if (nameEl) nameEl.textContent = "Attached: " + uploadedPaymentScreenshotName + " (NPR Rs. " + SHARE_COST_NPR + ")";
 
-        // Automatically unlock upon screenshot upload
         completeShareUnlockAndExecute("Screenshot Upload");
       };
       reader.readAsDataURL(file);
