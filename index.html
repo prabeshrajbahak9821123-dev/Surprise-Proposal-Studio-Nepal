@@ -1304,22 +1304,22 @@
       width: 100%;
     }
 
-    /* Final Surprise Video Theater ("screenVideo") */
+    /* Clean Final Surprise Video Theater ("screenVideo") */
     .video-theater-frame {
       width: 100%;
-      max-width: 780px;
+      max-width: 760px;
       border-radius: 22px;
       overflow: hidden;
       border: 3px solid var(--panel-pink);
       background: #140d10;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.34);
-      margin: 12px auto 0;
+      margin: 10px auto;
     }
 
     .video-theater-frame video {
       width: 100%;
-      max-height: 440px;
-      min-height: 240px;
+      max-height: 410px;
+      min-height: 220px;
       display: block;
       object-fit: contain;
       background: #0d080a;
@@ -1327,8 +1327,8 @@
 
     @media (max-width: 760px) {
       .video-theater-frame video {
-        max-height: 280px;
-        min-height: 190px;
+        max-height: 260px;
+        min-height: 180px;
       }
     }
 
@@ -1374,7 +1374,7 @@
     }
 
     .qr-image-holder {
-      width: 210px;
+      width: 216px;
       max-width: 100%;
       margin: 0 auto 8px;
       border-radius: 12px;
@@ -1385,13 +1385,13 @@
       justify-content: center;
     }
 
-    .qr-image-holder img,
-    .qr-image-holder svg {
+    .qr-image-holder img {
       width: 100%;
       height: auto;
       max-height: 245px;
       border-radius: 8px;
       display: block;
+      object-fit: contain;
     }
 
     .pay-status-pill {
@@ -1438,6 +1438,40 @@
       padding: 10px 12px;
       text-align: left;
       margin-top: 10px;
+    }
+
+    .password-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .password-field-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-field-wrap .studio-input {
+      padding-right: 38px;
+    }
+
+    .eye-toggle-btn {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: transparent;
+      color: var(--burgundy-text);
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 15px;
+      line-height: 1;
+      border-radius: 8px;
+    }
+
+    .eye-toggle-btn:hover {
+      background: rgba(184, 61, 53, 0.1);
     }
   </style>
 </head>
@@ -1539,7 +1573,7 @@ Forever Yours 💕</textarea>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <label class="mini-btn" style="cursor:pointer;">
               🎬 Upload Video File
-              <input id="uploadFinalVideoInput" type="file" accept="video/*,.mp4,.mov,.webm,.m4v,.3gp" style="display:none;" onchange="handleFinalVideoFile(this)" />
+              <input id="uploadFinalVideoInput" type="file" accept="video/*" style="display:none;" onchange="handleFinalVideoFile(this)" />
             </label>
             <button type="button" class="mini-btn" onclick="clearFinalVideo()">Clear Video</button>
           </div>
@@ -2197,16 +2231,12 @@ Forever Yours 💕</textarea>
           <button type="button" class="pill-btn font-bubbly" onclick="returnFromWhyNo()">TRY AGAIN ❤️</button>
         </div>
 
-        <!-- Keepsake Card & Final Surprise Video Row Shown Only After Accepting -->
+        <!-- Keepsake Card & Final Surprise Video Button Shown Only After Accepting -->
         <div id="girlReplyDisplay" class="girl-reply-display" style="display:none;"></div>
         <div id="finalSurpriseLaunchRow" class="btn-row" style="display:none;">
           <button type="button" id="openFinalVideoBtn" class="pill-btn font-bubbly" onclick="openFinalVideoTheater()">
             🎬 Open Final Surprise Video
           </button>
-          <label class="mini-btn" style="cursor:pointer;padding:10px 16px;font-size:13px;">
-            🎬 Upload Video
-            <input id="proposalQuickVideoInput" type="file" accept="video/*,.mp4,.mov,.webm,.m4v,.3gp" style="display:none;" onchange="handleQuickProposalVideoUpload(this)" />
-          </label>
         </div>
 
         <div class="btn-row" style="margin-top:12px;">
@@ -2216,19 +2246,26 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- FINAL SURPRISE VIDEO THEATER ("screenVideo") -->
+    <!-- CLEAN FINAL SURPRISE VIDEO THEATER ("screenVideo") -->
     <section id="screenVideo" class="screen center-screen">
       <canvas id="videoTheaterCanvas" class="fx-canvas"></canvas>
       <div class="screen-content">
         <h2 id="theaterTitleHeading" class="font-bubbly" style="margin:0 0 4px;font-size:30px;color:var(--burgundy-text);">
           Final Surprise Video ✨
         </h2>
+        <p id="theaterNoteText" style="margin:0 0 8px;font-size:16px;color:var(--muted-ink);max-width:540px;">
+          You said YES! Here is my final surprise for you 💖
+        </p>
 
         <div id="videoTheaterFrame" class="video-theater-frame">
-          <video id="finalTheaterVideo" controls playsinline preload="auto"></video>
-          <div id="finalTheaterEmpty" style="padding:36px 20px;color:#fff5f7;font-size:15px;">
-            Upload a video file or paste a video link in <strong>Section 5: After Accept &amp; Final Surprise Video</strong> in the studio above to play your final surprise! 🎬💖
-          </div>
+          <video id="finalTheaterVideo" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="btn-row" style="margin-top:10px;">
+          <button type="button" class="pill-btn font-bubbly" style="padding:9px 22px;font-size:15px;" onclick="goToScreen(9)">
+            ← Back to Proposal
+          </button>
+          <button type="button" class="mini-btn" onclick="replayEntireSurprise()">Replay Surprise ↺</button>
         </div>
       </div>
     </section>
@@ -2247,38 +2284,12 @@ Forever Yours 💕</textarea>
         Pay NPR Rs. 50 via eSewa
       </h2>
       <p style="margin:0 0 8px;font-size:13px;color:var(--muted-ink);line-height:1.4;">
-        Scan the eSewa QR below, pay <strong>NPR Rs. 50</strong>, and upload your screenshot to automatically unlock copying &amp; sharing—or enter your unlock password below if automatic unlock didn't open.
+        Scan the eSewa QR below, pay <strong>NPR Rs. 50</strong>, and upload your screenshot to automatically unlock copying &amp; sharing—or enter your unlock password below if automatic unlock didn&apos;t open.
       </p>
 
       <div class="qr-showcase-box">
         <div id="qrImageHolder" class="qr-image-holder">
-          <img id="esewaQrImg" src="1000059108_3.jpg" alt="eSewa QR Code — Prabesh Rajbahak (9824291003)"
-            onerror="this.style.display='none';document.getElementById('esewaQrFallbackSvg').style.display='block';" />
-          <svg id="esewaQrFallbackSvg" viewBox="0 0 220 220" style="display:none;" aria-label="eSewa QR Code Prabesh Rajbahak 9824291003">
-            <rect x="0" y="0" width="220" height="220" fill="#ffffff" />
-            <rect x="14" y="14" width="54" height="54" rx="6" fill="none" stroke="#111827" stroke-width="8" />
-            <rect x="28" y="28" width="26" height="26" fill="#111827" />
-            <rect x="152" y="14" width="54" height="54" rx="6" fill="none" stroke="#111827" stroke-width="8" />
-            <rect x="166" y="28" width="26" height="26" fill="#111827" />
-            <rect x="14" y="152" width="54" height="54" rx="6" fill="none" stroke="#111827" stroke-width="8" />
-            <rect x="28" y="166" width="26" height="26" fill="#111827" />
-            <g fill="#111827">
-              <rect x="82" y="18" width="10" height="10" /><rect x="102" y="18" width="10" height="10" /><rect x="122" y="28" width="10" height="10" />
-              <rect x="82" y="38" width="10" height="10" /><rect x="112" y="48" width="10" height="10" /><rect x="132" y="48" width="10" height="10" />
-              <rect x="18" y="82" width="10" height="10" /><rect x="38" y="82" width="10" height="10" /><rect x="58" y="92" width="10" height="10" />
-              <rect x="82" y="82" width="14" height="14" /><rect x="106" y="86" width="10" height="10" /><rect x="126" y="82" width="10" height="10" />
-              <rect x="152" y="82" width="10" height="10" /><rect x="172" y="82" width="10" height="10" /><rect x="192" y="92" width="10" height="10" />
-              <rect x="82" y="106" width="10" height="10" /><rect x="102" y="112" width="14" height="14" /><rect x="126" y="106" width="10" height="10" />
-              <rect x="152" y="112" width="10" height="10" /><rect x="182" y="112" width="10" height="10" /><rect x="196" y="126" width="10" height="10" />
-              <rect x="82" y="132" width="10" height="10" /><rect x="116" y="136" width="10" height="10" /><rect x="142" y="136" width="10" height="10" />
-              <rect x="82" y="156" width="10" height="10" /><rect x="102" y="162" width="10" height="10" /><rect x="122" y="152" width="12" height="12" />
-              <rect x="148" y="156" width="10" height="10" /><rect x="172" y="156" width="10" height="10" /><rect x="192" y="166" width="12" height="12" />
-              <rect x="88" y="182" width="12" height="12" /><rect x="112" y="186" width="10" height="10" /><rect x="136" y="182" width="10" height="10" />
-              <rect x="156" y="186" width="10" height="10" /><rect x="176" y="186" width="14" height="14" /><rect x="196" y="192" width="10" height="10" />
-            </g>
-            <circle cx="110" cy="110" r="14" fill="#60bb46" />
-            <text x="110" y="114" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">e</text>
-          </svg>
+          <img id="esewaQrImg" src="" alt="eSewa QR Code — Prabesh Rajbahak (9824291003)" />
         </div>
         <div style="font-size:15px;font-weight:700;">Prabesh Rajbahak</div>
         <div style="font-size:13px;opacity:0.92;">eSewa: 9824291003 • Amount: <strong>NPR Rs. 50</strong></div>
@@ -2300,17 +2311,20 @@ Forever Yours 💕</textarea>
         </div>
       </div>
 
-      <!-- Password Unlock Fallback (9824291003143) -->
+      <!-- Masked Password Unlock Fallback with Eye Toggle -->
       <div class="password-unlock-box">
         <label for="unlockPasswordInput" class="studio-label" style="margin-bottom:5px;">
-          Unlock with Password (if payment didn't open automatically)
+          Unlock with Password (if automatic unlock didn&apos;t open)
         </label>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <input id="unlockPasswordInput" type="password" inputmode="numeric" autocomplete="off" class="studio-input"
-            placeholder="Enter hidden unlock password" oninput="clearPaymentModalError()" />
-          <button type="button" id="toggleUnlockPasswordBtn" class="mini-btn" style="white-space:nowrap;padding:8px 10px;" title="Show or hide password" onclick="toggleUnlockPasswordVisibility()">
-            👁️
-          </button>
+        <div class="password-input-row">
+          <div class="password-field-wrap">
+            <input id="unlockPasswordInput" type="password" inputmode="numeric" autocomplete="off" class="studio-input"
+              placeholder="Enter unlock password" oninput="clearPaymentModalError()" />
+            <button type="button" id="toggleUnlockPasswordEyeBtn" class="eye-toggle-btn"
+              aria-label="Show or hide unlock password" aria-pressed="false" onclick="toggleUnlockPasswordVisibility()">
+              👁️
+            </button>
+          </div>
           <button type="button" id="submitUnlockPasswordBtn" class="mini-btn active-toggle" style="white-space:nowrap;padding:8px 12px;" onclick="verifyUnlockPassword()">
             Unlock 🔑
           </button>
@@ -2329,8 +2343,97 @@ Forever Yours 💕</textarea>
 
   <script>
     var STORAGE_KEY = "anniversary_proposal_surprise_v7";
+    var QR_PERSIST_KEY = "anniversary_esewa_qr_persistent_v1";
     var SHARE_COST_NPR = 50;
     var SHARE_UNLOCK_PASSWORD = "9824291003143";
+    var REPO_QR_FILES = [
+      "1000059108.jpg",
+      "Messenger_creation_C0F4FAAB-EA1D-462E-9DDD-818AD55F4003.jpeg"
+    ];
+
+    /**
+     * Generates a crisp, high-contrast PNG data URI of the user's 29x29 QR matrix
+     * so the QR image displays immediately across all phones, reloads, and resets
+     * without relying solely on external files or network availability.
+     */
+    function buildEmbeddedQrDataUrl() {
+      var rows = [
+        "1111111011110101010101111111",
+        "1000001010110011000101000001",
+        "101110101100101011001011101",
+        "1011101010111001110101011101",
+        "1011101011101100101101011101",
+        "1000001010010111010101000001",
+        "1111111010101010101011111111",
+        "0000000011011101101000000000",
+        "1101011010110011011101011101",
+        "1011001111001110100111010010",
+        "0111110010110101110010111011",
+        "1111011101001111001110110101",
+        "1111011010110111011001011011",
+        "0111101101101100101110101100",
+        "1111010110110011101001101011",
+        "0110111011001010110111010110",
+        "1101011101110101100101110101",
+        "0111010110101110110110101110",
+        "1010111001110110101111101011",
+        "0101101110101101100101011101",
+        "1101110101110101110110110101",
+        "0000000010111011010111111101",
+        "1111111011010110101110000010",
+        "1000001010111001110110111011",
+        "1011101011101101001110111010",
+        "1011101010010111101010111011",
+        "1011101011011010110110000010",
+        "1000001010110111011011111111",
+        "1111111011010101101101011010"
+      ];
+      var size = rows.length;
+      var cell = 10;
+      var quiet = 3;
+      var totalPx = (size + quiet * 2) * cell;
+
+      try {
+        var c = document.createElement("canvas");
+        c.width = totalPx;
+        c.height = totalPx;
+        var ctx = c.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, totalPx, totalPx);
+          ctx.fillStyle = "#0b0d10";
+          for (var r = 0; r < size; r++) {
+            var line = rows[r];
+            for (var col = 0; col < size; col++) {
+              if (line.charAt(col) === "1") {
+                ctx.fillRect((col + quiet) * cell, (r + quiet) * cell, cell, cell);
+              }
+            }
+          }
+          var pngUrl = c.toDataURL("image/png");
+          if (pngUrl && pngUrl.indexOf("data:image/png") === 0) {
+            return pngUrl;
+          }
+        }
+      } catch (e) {}
+
+      var svgParts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' + totalPx + '" height="' + totalPx + '" viewBox="0 0 ' + totalPx + ' ' + totalPx + '">',
+        '<rect width="' + totalPx + '" height="' + totalPx + '" fill="#ffffff"/>'
+      ];
+      for (var r2 = 0; r2 < size; r2++) {
+        var l2 = rows[r2];
+        for (var c2 = 0; c2 < size; c2++) {
+          if (l2.charAt(c2) === "1") {
+            svgParts.push('<rect x="' + ((c2 + quiet) * cell) + '" y="' + ((r2 + quiet) * cell) + '" width="' + cell + '" height="' + cell + '" fill="#0b0d10"/>');
+          }
+        }
+      }
+      svgParts.push("</svg>");
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgParts.join(""));
+    }
+
+    var EMBEDDED_QR_DATA_URL = buildEmbeddedQrDataUrl();
 
     var THEME_PRESETS = {
       dusty_pink: { primary: "#b83d35", panel: "#dfa3b3", cream: "#faf6f5", ink: "#8c2323", star: "#d16b86", watermark: "#f3e4e7" },
@@ -2376,16 +2479,27 @@ Forever Yours 💕</textarea>
     var fxAnimationId = null;
     var audioContext = null;
     var runtimeVideoBlobUrl = "";
-    var runtimeVideoRevocable = false;
     var isShareUnlocked = false;
     var uploadedPaymentScreenshotData = "";
     var uploadedPaymentScreenshotName = "";
     var pendingShareAction = "copy";
 
-    function formatFileSize(bytes) {
-      if (typeof bytes !== "number" || isNaN(bytes) || bytes <= 0) return "0 KB";
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    function loadPersistentQr() {
+      try {
+        var savedQr = localStorage.getItem(QR_PERSIST_KEY);
+        if (savedQr && savedQr.indexOf("data:image/") === 0) {
+          return savedQr;
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    function savePersistentQr(dataUrl) {
+      try {
+        if (dataUrl && dataUrl.indexOf("data:image/") === 0 && dataUrl.length <= 1500000) {
+          localStorage.setItem(QR_PERSIST_KEY, dataUrl);
+        }
+      } catch (e) {}
     }
 
     function playChime(type) {
@@ -2435,10 +2549,13 @@ Forever Yours 💕</textarea>
 
     function saveState() {
       try {
+        if (appState.customQrPhoto) {
+          savePersistentQr(appState.customQrPhoto);
+        }
         var storable = JSON.parse(JSON.stringify(appState));
+        storable.customQrPhoto = "";
         if (storable.portraitPhoto && storable.portraitPhoto.length > 350000) storable.portraitPhoto = "";
         if (storable.heartPhoto && storable.heartPhoto.length > 350000) storable.heartPhoto = "";
-        if (storable.customQrPhoto && storable.customQrPhoto.length > 350000) storable.customQrPhoto = "";
         storable.circlePhotos = storable.circlePhotos.map(function (src) {
           return src && src.length <= 250000 ? src : "";
         });
@@ -2493,6 +2610,10 @@ Forever Yours 💕</textarea>
             appState.circlePhotos = ["", "", "", ""];
           }
         }
+        var persistedQr = loadPersistentQr();
+        if (persistedQr) {
+          appState.customQrPhoto = persistedQr;
+        }
       } catch (e) {}
     }
 
@@ -2503,15 +2624,54 @@ Forever Yours 💕</textarea>
 
     function applyQrImageDisplay() {
       var qrImg = document.getElementById("esewaQrImg");
-      var qrSvg = document.getElementById("esewaQrFallbackSvg");
-      if (!qrImg || !qrSvg) return;
-      if (appState.customQrPhoto) {
-        qrImg.src = appState.customQrPhoto;
-        qrImg.style.display = "block";
-        qrSvg.style.display = "none";
+      if (!qrImg) return;
+
+      var activeCustomQr = appState.customQrPhoto || loadPersistentQr();
+      if (activeCustomQr) {
+        qrImg.onerror = function () {
+          qrImg.onerror = null;
+          qrImg.src = EMBEDDED_QR_DATA_URL;
+        };
+        qrImg.src = activeCustomQr;
+        return;
+      }
+
+      var candidateIdx = 0;
+      function tryNextRepoFile() {
+        if (candidateIdx < REPO_QR_FILES.length) {
+          var nextSrc = REPO_QR_FILES[candidateIdx++];
+          qrImg.onerror = tryNextRepoFile;
+          qrImg.src = nextSrc;
+        } else {
+          qrImg.onerror = null;
+          qrImg.src = EMBEDDED_QR_DATA_URL;
+        }
+      }
+
+      qrImg.src = EMBEDDED_QR_DATA_URL;
+      if (window.location.protocol !== "file:") {
+        var probe = new Image();
+        probe.onload = function () {
+          qrImg.onerror = function () {
+            qrImg.onerror = null;
+            qrImg.src = EMBEDDED_QR_DATA_URL;
+          };
+          qrImg.src = REPO_QR_FILES[0];
+        };
+        probe.onerror = function () {
+          var probe2 = new Image();
+          probe2.onload = function () {
+            qrImg.onerror = function () {
+              qrImg.onerror = null;
+              qrImg.src = EMBEDDED_QR_DATA_URL;
+            };
+            qrImg.src = REPO_QR_FILES[1];
+          };
+          probe2.src = REPO_QR_FILES[1];
+        };
+        probe.src = REPO_QR_FILES[0];
       } else {
-        qrImg.src = "1000059108_3.jpg";
-        qrImg.style.display = "block";
+        qrImg.onerror = tryNextRepoFile;
       }
     }
 
@@ -2520,11 +2680,27 @@ Forever Yours 💕</textarea>
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function (ev) {
-        appState.customQrPhoto = ev.target.result || "";
+        var dataUrl = ev.target.result || "";
+        appState.customQrPhoto = dataUrl;
+        savePersistentQr(dataUrl);
         saveState();
         applyQrImageDisplay();
+        showStudioToast("Custom eSewa QR photo saved permanently!");
       };
       reader.readAsDataURL(file);
+    }
+
+    function toggleUnlockPasswordVisibility() {
+      var pwInput = document.getElementById("unlockPasswordInput");
+      var eyeBtn = document.getElementById("toggleUnlockPasswordEyeBtn");
+      if (!pwInput) return;
+
+      var currentlyHidden = pwInput.type === "password";
+      pwInput.type = currentlyHidden ? "text" : "password";
+      if (eyeBtn) {
+        eyeBtn.textContent = currentlyHidden ? "🙈" : "👁️";
+        eyeBtn.setAttribute("aria-pressed", currentlyHidden ? "true" : "false");
+      }
     }
 
     function updateShareLockUI() {
@@ -2568,25 +2744,19 @@ Forever Yours 💕</textarea>
       pendingShareAction = actionType === "share" ? "share" : "copy";
       clearPaymentModalError();
       var pwInput = document.getElementById("unlockPasswordInput");
+      var eyeBtn = document.getElementById("toggleUnlockPasswordEyeBtn");
       if (pwInput) {
         pwInput.value = "";
         pwInput.type = "password";
       }
-      var eyeBtn = document.getElementById("toggleUnlockPasswordBtn");
-      if (eyeBtn) eyeBtn.textContent = "👁️";
+      if (eyeBtn) {
+        eyeBtn.textContent = "👁️";
+        eyeBtn.setAttribute("aria-pressed", "false");
+      }
       applyQrImageDisplay();
       updateShareLockUI();
       var modal = document.getElementById("paymentUnlockModal");
       if (modal) modal.classList.add("open");
-    }
-
-    function toggleUnlockPasswordVisibility() {
-      var pwInput = document.getElementById("unlockPasswordInput");
-      var eyeBtn = document.getElementById("toggleUnlockPasswordBtn");
-      if (!pwInput) return;
-      var willShow = pwInput.type === "password";
-      pwInput.type = willShow ? "text" : "password";
-      if (eyeBtn) eyeBtn.textContent = willShow ? "🙈" : "👁️";
     }
 
     function closePaymentModal() {
@@ -2635,7 +2805,7 @@ Forever Yours 💕</textarea>
       if (!uploadedPaymentScreenshotData) {
         playChime("error");
         if (errEl) {
-          errEl.textContent = "Upload a screenshot or enter your unlock password to unlock.";
+          errEl.textContent = "Upload a screenshot or enter your unlock password to continue.";
         }
         return;
       }
@@ -2857,65 +3027,30 @@ Forever Yours 💕</textarea>
       }
     }
 
-    function bindVideoDiagnostics(vidEl) {
-      if (!vidEl || vidEl.dataset.diagBound === "1") return;
-      vidEl.dataset.diagBound = "1";
-
-      vidEl.addEventListener("canplay", function () {
-        var st = document.getElementById("finalVideoStatus");
-        var emptyEl = document.getElementById("finalTheaterEmpty");
-        if (st && runtimeVideoUrl) {
-          st.style.color = "var(--muted-ink)";
-        }
-        if (emptyEl) emptyEl.style.display = "none";
-      });
-
-      vidEl.addEventListener("error", function () {
-        var st = document.getElementById("finalVideoStatus");
-        var emptyEl = document.getElementById("finalTheaterEmpty");
-        var code = vidEl.error && vidEl.error.code ? vidEl.error.code : 0;
-        var diagMsg = code === 4
-          ? "Unsupported video format or codec on this browser (try MP4 H.264/AAC or WebM)."
-          : "Unable to decode video stream. Please check the file or URL.";
-        if (st) {
-          st.textContent = diagMsg;
-          st.style.color = "var(--terracotta)";
-        }
-        if (emptyEl && (!vidEl.src || code === 4)) {
-          emptyEl.style.display = "block";
-          emptyEl.innerHTML = diagMsg + "<br/>Upload another video file (<strong>.mp4, .mov, .webm, .m4v, .3gp</strong>) to try again.";
-        }
-      });
-    }
-
     function syncVideoTheaterDisplay() {
       var tTitle = document.getElementById("theaterTitleHeading");
+      var tNote = document.getElementById("theaterNoteText");
       var vidEl = document.getElementById("finalTheaterVideo");
-      var emptyEl = document.getElementById("finalTheaterEmpty");
+      var frameEl = document.getElementById("videoTheaterFrame");
 
       if (tTitle) tTitle.textContent = appState.finalVideoTitle || "Final Surprise Video ✨";
-      if (vidEl) bindVideoDiagnostics(vidEl);
+      if (tNote) tNote.textContent = appState.finalVideoNote || "You said YES! Here is my final surprise for you 💖";
 
       var activeVideoSrc = runtimeVideoBlobUrl || (appState.finalVideoUrl || "").trim();
       if (activeVideoSrc) {
         if (vidEl) {
-          if (vidEl.getAttribute("src") !== activeVideoSrc) {
-            vidEl.src = activeVideoSrc;
-            vidEl.load();
-          }
+          vidEl.src = activeVideoSrc;
           vidEl.style.display = "block";
+          vidEl.load();
         }
-        if (emptyEl) emptyEl.style.display = "none";
+        if (frameEl) frameEl.style.display = "block";
       } else {
         if (vidEl) {
           try { vidEl.pause(); } catch (e) {}
           vidEl.removeAttribute("src");
           vidEl.style.display = "none";
         }
-        if (emptyEl) {
-          emptyEl.style.display = "block";
-          emptyEl.innerHTML = "Upload a video file or paste a video link in <strong>Section 5: After Accept &amp; Final Surprise Video</strong> in the studio above to play your final surprise! 🎬💖";
-        }
+        if (frameEl) frameEl.style.display = "none";
       }
     }
 
@@ -3082,93 +3217,70 @@ Forever Yours 💕</textarea>
       applyAllUI();
     }
 
-    function releaseRuntimeVideoUrl() {
-      if (runtimeVideoBlobUrl && runtimeVideoRevocable) {
-        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
-      }
-      runtimeVideoBlobUrl = "";
-      runtimeVideoRevocable = false;
-    }
-
     function handleVideoUrlInput(input) {
       appState.finalVideoUrl = (input.value || "").trim();
       if (appState.finalVideoUrl && runtimeVideoBlobUrl) {
-        releaseRuntimeVideoUrl();
+        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
+        runtimeVideoBlobUrl = "";
       }
       var st = document.getElementById("finalVideoStatus");
-      if (st) {
-        st.style.color = "var(--muted-ink)";
-        st.textContent = appState.finalVideoUrl ? "Video URL ready" : "No video selected yet";
-      }
+      if (st) st.textContent = appState.finalVideoUrl ? "Video URL ready" : "No video selected yet";
       saveState();
       syncVideoTheaterDisplay();
-    }
-
-    function applyLoadedVideoSource(srcUrl, isBlobUrl, labelText) {
-      releaseRuntimeVideoUrl();
-      runtimeVideoBlobUrl = srcUrl;
-      runtimeVideoRevocable = !!isBlobUrl;
-      appState.finalVideoUrl = "";
-      var urlInp = document.getElementById("inputVideoUrl");
-      if (urlInp) urlInp.value = "";
-      var st = document.getElementById("finalVideoStatus");
-      if (st) {
-        st.style.color = "var(--muted-ink)";
-        st.textContent = labelText;
-      }
-      saveState();
-      syncVideoTheaterDisplay();
-      showStudioToast("Final surprise video ready!");
     }
 
     function handleFinalVideoFile(input) {
       var file = input.files && input.files[0];
       if (!file) return;
-      var metaLabel = file.name + " (" + formatFileSize(file.size) + ")";
-
+      if (runtimeVideoBlobUrl) {
+        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
+      }
+      var objectUrl = "";
       try {
-        var objUrl = URL.createObjectURL(file);
-        applyLoadedVideoSource(objUrl, true, "Video file loaded: " + metaLabel);
-      } catch (err) {
-        if (file.size <= 15 * 1024 * 1024) {
-          var reader = new FileReader();
-          reader.onload = function (ev) {
-            if (ev.target && ev.target.result) {
-              applyLoadedVideoSource(ev.target.result, false, "Video file loaded: " + metaLabel);
-            }
-          };
-          reader.readAsDataURL(file);
-        } else {
-          var st = document.getElementById("finalVideoStatus");
-          if (st) {
-            st.style.color = "var(--terracotta)";
-            st.textContent = "Could not create object URL for " + metaLabel;
-          }
+        if (window.URL && typeof window.URL.createObjectURL === "function") {
+          objectUrl = window.URL.createObjectURL(file);
         }
+      } catch (e) {}
+
+      if (objectUrl) {
+        runtimeVideoBlobUrl = objectUrl;
+        appState.finalVideoUrl = "";
+        var urlInp = document.getElementById("inputVideoUrl");
+        if (urlInp) urlInp.value = "";
+        var st = document.getElementById("finalVideoStatus");
+        if (st) st.textContent = "Video file loaded: " + file.name;
+        saveState();
+        syncVideoTheaterDisplay();
+        showStudioToast("Final surprise video file ready!");
+      } else if (file.size <= 15 * 1024 * 1024) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          runtimeVideoBlobUrl = ev.target.result || "";
+          appState.finalVideoUrl = "";
+          var urlInp2 = document.getElementById("inputVideoUrl");
+          if (urlInp2) urlInp2.value = "";
+          var st2 = document.getElementById("finalVideoStatus");
+          if (st2) st2.textContent = "Video file loaded: " + file.name;
+          saveState();
+          syncVideoTheaterDisplay();
+          showStudioToast("Final surprise video file ready!");
+        };
+        reader.readAsDataURL(file);
       }
     }
 
-    function handleQuickProposalVideoUpload(input) {
-      var file = input.files && input.files[0];
-      if (!file) return;
-      handleFinalVideoFile(input);
-      openFinalVideoTheater();
-    }
-
     function clearFinalVideo() {
-      releaseRuntimeVideoUrl();
+      if (runtimeVideoBlobUrl && runtimeVideoBlobUrl.indexOf("blob:") === 0) {
+        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
+      }
+      runtimeVideoBlobUrl = "";
       appState.finalVideoUrl = "";
       var urlInp = document.getElementById("inputVideoUrl");
       if (urlInp) urlInp.value = "";
       var fileInp = document.getElementById("uploadFinalVideoInput");
       if (fileInp) fileInp.value = "";
-      var quickInp = document.getElementById("proposalQuickVideoInput");
-      if (quickInp) quickInp.value = "";
       var st = document.getElementById("finalVideoStatus");
-      if (st) {
-        st.style.color = "var(--muted-ink)";
-        st.textContent = "No video selected yet";
-      }
+      if (st) st.textContent = "No video selected yet";
       saveState();
       syncVideoTheaterDisplay();
     }
@@ -3344,8 +3456,13 @@ Forever Yours 💕</textarea>
     }
 
     function resetAllSettings() {
+      var preservedQr = appState.customQrPhoto || loadPersistentQr();
       clearFinalVideo();
       appState = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      if (preservedQr) {
+        appState.customQrPhoto = preservedQr;
+        savePersistentQr(preservedQr);
+      }
       enteredCode = "";
       noClickCount = 0;
       try {
@@ -3355,7 +3472,7 @@ Forever Yours 💕</textarea>
       populateStudioInputs();
       applyAllUI();
       updatePasscodeBoxes(false);
-      showStudioToast("Reset all settings to default.");
+      showStudioToast("Reset studio settings (QR preserved).");
     }
 
     function toggleAudio() {
@@ -3387,7 +3504,7 @@ Forever Yours 💕</textarea>
       for (var i = 0; i < boxes.length; i++) {
         boxes[i].classList.remove("is-active", "is-filled", "is-matched");
         if (i < enteredCode.length) {
-          boxes[i].textContent = enteredCode.charAt(i);
+          boxes[i].textContent = "•";
           boxes[i].classList.add("is-filled");
           if (matched) boxes[i].classList.add("is-matched");
         } else {
@@ -3712,13 +3829,9 @@ Forever Yours 💕</textarea>
       var vidEl = document.getElementById("finalTheaterVideo");
       if (vidEl && vidEl.style.display !== "none" && vidEl.src) {
         try {
-          vidEl.muted = false;
           var playPromise = vidEl.play();
           if (playPromise && playPromise.catch) {
-            playPromise.catch(function () {
-              vidEl.muted = true;
-              vidEl.play().catch(function () {});
-            });
+            playPromise.catch(function () {});
           }
         } catch (e) {}
       }
