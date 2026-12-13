@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Surprise Lock &amp; Proposal Finale 💌</title>
   <style>
-    /* Theme & layout custom properties */
+    /* Design tokens & theme variables */
     :root {
       --bg-cream: #faf6f5;
       --panel-pink: #dfa3b3;
@@ -70,7 +70,6 @@
       font-weight: 700;
     }
 
-    /* Discreet Floating Edit Pill when Studio Bar is Hidden */
     .floating-edit-pill {
       position: fixed;
       top: 10px;
@@ -96,9 +95,7 @@
     }
 
     @media (max-width: 760px) {
-      body {
-        padding: 8px;
-      }
+      body { padding: 8px; }
       .floating-edit-pill {
         top: 6px;
         left: 6px;
@@ -107,13 +104,7 @@
       }
     }
 
-    @media (max-width: 400px) {
-      body {
-        padding: 6px;
-      }
-    }
-
-    /* Top Studio Bar */
+    /* Studio customization bar */
     .studio-bar {
       width: 100%;
       max-width: 980px;
@@ -168,7 +159,9 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
+      text-decoration: none;
       transition: transform 0.14s ease, filter 0.14s ease;
     }
 
@@ -290,7 +283,6 @@
       color: #ffffff;
     }
 
-    /* Front Page Photo Section in Studio */
     .heart-slot-builder {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -399,7 +391,7 @@
       min-height: 16px;
     }
 
-    /* Main Surprise Phone Card */
+    /* Main surprise phone card */
     .phone-card {
       width: 100%;
       max-width: 980px;
@@ -418,13 +410,6 @@
       .phone-card {
         min-height: 520px;
         border-radius: 22px;
-      }
-    }
-
-    @media (max-width: 400px) {
-      .phone-card {
-        min-height: 480px;
-        border-radius: 18px;
       }
     }
 
@@ -453,7 +438,7 @@
       border: 1px solid var(--badge-border);
     }
 
-    /* Start Gate Overlay */
+    /* Start gate overlay */
     .start-gate-overlay {
       position: absolute;
       inset: 0;
@@ -513,7 +498,6 @@
       transform: translateY(3px) scale(0.97);
     }
 
-    /* Screens */
     .screen {
       display: none;
       width: 100%;
@@ -531,7 +515,7 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    /* Screen 1 Split Layout */
+    /* Lock screen split layout */
     .lock-layout {
       flex-direction: row;
       width: 100%;
@@ -580,53 +564,12 @@
     .lock-star-br { bottom: 26px; right: 28px; width: 22px; height: 22px; animation-delay: 1.7s; }
 
     @media (max-width: 760px) {
-      .lock-layout {
-        flex-direction: column;
-      }
-      .lock-left, .lock-right {
-        width: 100%;
-        padding: 14px 12px;
-      }
-      .lock-portrait-box {
-        width: 176px;
-        height: 218px;
-      }
-      .lock-star-tl { top: 10px; left: 12px; width: 18px; height: 18px; }
-      .lock-star-tr { top: 12px; right: 14px; width: 16px; height: 16px; }
-      .lock-star-bl { bottom: 12px; left: 14px; width: 16px; height: 16px; }
-      .lock-star-br { bottom: 12px; right: 14px; width: 16px; height: 16px; }
-      .start-gate-title {
-        font-size: 25px;
-      }
-      .start-gate-sub {
-        font-size: 15px;
-        margin-bottom: 14px;
-      }
-      .start-surprise-btn {
-        padding: 12px 26px;
-        font-size: 18px;
-      }
-    }
-
-    @media (max-width: 400px) {
-      .lock-left, .lock-right {
-        padding: 11px 8px;
-      }
-      .lock-portrait-box {
-        width: 148px;
-        height: 184px;
-      }
-      .lock-star-tl { top: 8px; left: 8px; width: 14px; height: 14px; }
-      .lock-star-tr { top: 8px; right: 10px; width: 13px; height: 13px; }
-      .lock-star-bl { bottom: 8px; left: 10px; width: 13px; height: 13px; }
-      .lock-star-br { bottom: 8px; right: 10px; width: 13px; height: 13px; }
-      .start-gate-title {
-        font-size: 22px;
-      }
-      .start-surprise-btn {
-        padding: 11px 22px;
-        font-size: 16px;
-      }
+      .lock-layout { flex-direction: column; }
+      .lock-left, .lock-right { width: 100%; padding: 14px 12px; }
+      .lock-portrait-box { width: 176px; height: 218px; }
+      .start-gate-title { font-size: 25px; }
+      .start-gate-sub { font-size: 15px; margin-bottom: 14px; }
+      .start-surprise-btn { padding: 12px 26px; font-size: 18px; }
     }
 
     .occasion-badge {
@@ -661,40 +604,6 @@
       color: #fff6f8;
     }
 
-    @media (max-width: 760px) {
-      .occasion-badge {
-        padding: 3px 11px;
-        font-size: 12px;
-        margin-bottom: 4px;
-      }
-      .front-line-text {
-        font-size: 15px;
-        max-width: 290px;
-      }
-      .lock-heading {
-        font-size: 23px;
-      }
-      .lock-status {
-        margin-bottom: 10px;
-        font-size: 12px;
-      }
-    }
-
-    @media (max-width: 400px) {
-      .occasion-badge {
-        padding: 2px 9px;
-        font-size: 11px;
-      }
-      .front-line-text {
-        font-size: 13px;
-        max-width: 250px;
-      }
-      .lock-heading {
-        font-size: 20px;
-      }
-    }
-
-    /* Attentive 4-Digit Passcode Boxes */
     .passcode-boxes {
       display: flex;
       gap: 12px;
@@ -717,30 +626,8 @@
     }
 
     @media (max-width: 760px) {
-      .passcode-boxes {
-        gap: 9px;
-        margin-bottom: 12px;
-      }
-      .passcode-box {
-        width: 48px;
-        height: 54px;
-        border-radius: 14px;
-        border-width: 2.5px;
-        font-size: 24px;
-      }
-    }
-
-    @media (max-width: 400px) {
-      .passcode-boxes {
-        gap: 7px;
-        margin-bottom: 10px;
-      }
-      .passcode-box {
-        width: 42px;
-        height: 48px;
-        border-radius: 12px;
-        font-size: 21px;
-      }
+      .passcode-boxes { gap: 9px; margin-bottom: 12px; }
+      .passcode-box { width: 48px; height: 54px; border-radius: 14px; border-width: 2.5px; font-size: 24px; }
     }
 
     .passcode-box.is-active {
@@ -762,7 +649,6 @@
       color: #1c6b42;
     }
 
-    /* 3x4 Numeric Keypad */
     .keypad-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -791,32 +677,8 @@
     }
 
     @media (max-width: 760px) {
-      .keypad-grid {
-        gap: 9px;
-        max-width: 224px;
-      }
-      .keypad-btn {
-        width: 58px;
-        height: 58px;
-        font-size: 22px;
-        box-shadow: 0 4px 0 var(--panel-pink-dark), 0 5px 10px rgba(105, 56, 66, 0.18);
-      }
-    }
-
-    @media (max-width: 400px) {
-      .keypad-grid {
-        gap: 7px;
-        max-width: 196px;
-      }
-      .keypad-btn {
-        width: 50px;
-        height: 50px;
-        font-size: 19px;
-        box-shadow: 0 3px 0 var(--panel-pink-dark), 0 4px 8px rgba(105, 56, 66, 0.18);
-      }
-      .num-bar {
-        width: 12px;
-      }
+      .keypad-grid { gap: 9px; max-width: 224px; }
+      .keypad-btn { width: 58px; height: 58px; font-size: 22px; box-shadow: 0 4px 0 var(--panel-pink-dark), 0 5px 10px rgba(105, 56, 66, 0.18); }
     }
 
     .keypad-btn:active {
@@ -832,7 +694,6 @@
       margin-top: 2px;
     }
 
-    /* Pill Buttons */
     .pill-btn {
       border: 2px solid var(--terracotta-dark);
       border-radius: var(--btn-radius);
@@ -848,18 +709,7 @@
     }
 
     @media (max-width: 760px) {
-      .pill-btn {
-        padding: 9px 22px;
-        font-size: 15px;
-        box-shadow: 0 4px 0 var(--terracotta-dark), 0 6px 14px rgba(120, 25, 25, 0.25);
-      }
-    }
-
-    @media (max-width: 400px) {
-      .pill-btn {
-        padding: 8px 18px;
-        font-size: 14px;
-      }
+      .pill-btn { padding: 9px 22px; font-size: 15px; box-shadow: 0 4px 0 var(--terracotta-dark), 0 6px 14px rgba(120, 25, 25, 0.25); }
     }
 
     .pill-btn:active {
@@ -875,17 +725,12 @@
 
     body.btn-shape-rounded .pill-btn,
     body.btn-shape-rounded .keypad-btn,
-    body.btn-shape-rounded .start-surprise-btn {
-      border-radius: 16px;
-    }
+    body.btn-shape-rounded .start-surprise-btn { border-radius: 16px; }
 
     body.btn-shape-sharp .pill-btn,
     body.btn-shape-sharp .keypad-btn,
-    body.btn-shape-sharp .start-surprise-btn {
-      border-radius: 6px;
-    }
+    body.btn-shape-sharp .start-surprise-btn { border-radius: 6px; }
 
-    /* Circular CLICK HERE Stamp */
     .click-here-btn {
       width: 82px;
       height: 82px;
@@ -905,28 +750,11 @@
       animation: pulseStamp 2.1s ease-in-out infinite;
     }
 
-    @media (max-width: 760px) {
-      .click-here-btn {
-        width: 68px;
-        height: 68px;
-        font-size: 11px;
-      }
-    }
-
-    @media (max-width: 400px) {
-      .click-here-btn {
-        width: 58px;
-        height: 58px;
-        font-size: 10px;
-      }
-    }
-
     @keyframes pulseStamp {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
     }
 
-    /* Centered Multi-Screen Layout */
     .center-screen {
       flex-direction: column;
       align-items: center;
@@ -943,23 +771,8 @@
     }
 
     @media (max-width: 760px) {
-      .center-screen {
-        padding: 14px 10px;
-      }
-      .screen-anim-svg {
-        width: 225px;
-        height: 168px;
-      }
-    }
-
-    @media (max-width: 400px) {
-      .center-screen {
-        padding: 10px 8px;
-      }
-      .screen-anim-svg {
-        width: 186px;
-        height: 140px;
-      }
+      .center-screen { padding: 14px 10px; }
+      .screen-anim-svg { width: 225px; height: 168px; }
     }
 
     .watermark-heart {
@@ -988,8 +801,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      margin-top: 12px;
+      gap: 10px;
+      margin-top: 10px;
     }
 
     .bottom-nav-row {
@@ -1005,7 +818,6 @@
       margin-top: auto;
     }
 
-    /* Wish Letter Box */
     .wish-box {
       max-width: 540px;
       min-height: 190px;
@@ -1017,23 +829,6 @@
       line-height: 1.45;
       color: var(--body-ink);
       margin: 8px auto;
-    }
-
-    @media (max-width: 760px) {
-      .wish-box {
-        min-height: 140px;
-        gap: 6px;
-        font-size: 16px;
-        line-height: 1.38;
-        padding: 0 6px;
-      }
-    }
-
-    @media (max-width: 400px) {
-      .wish-box {
-        font-size: 14px;
-        gap: 5px;
-      }
     }
 
     .wish-line {
@@ -1070,7 +865,6 @@
       75% { transform: translateX(-4px); }
     }
 
-    /* Chibi Character & Heart Animations */
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0) rotate(0deg); }
       50% { transform: translateY(-7px) rotate(2deg); }
@@ -1257,21 +1051,6 @@
       color: var(--burgundy-text);
     }
 
-    @media (max-width: 760px) {
-      .proposal-line-banner {
-        padding: 6px 14px;
-        font-size: 16px;
-        border-radius: 14px;
-      }
-    }
-
-    @media (max-width: 400px) {
-      .proposal-line-banner {
-        padding: 5px 10px;
-        font-size: 14px;
-      }
-    }
-
     .girl-response-box {
       width: 100%;
       max-width: 440px;
@@ -1304,35 +1083,46 @@
       width: 100%;
     }
 
-    /* Final Surprise Video Theater ("screenVideo") */
-    .video-theater-frame {
+    /* Clean big-screen video stage for ScreenVideo */
+    .big-screen-video-wrap {
       width: 100%;
-      max-width: 760px;
-      border-radius: 22px;
+      max-width: 900px;
+      flex: 1;
+      min-height: 360px;
+      height: 100%;
+      border-radius: 20px;
       overflow: hidden;
       border: 3px solid var(--panel-pink);
-      background: #140d10;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.34);
-      margin: 10px auto;
+      background: #0d080a;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+      margin: 8px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
     }
 
-    .video-theater-frame video {
+    .big-screen-video-wrap video {
       width: 100%;
-      max-height: 410px;
-      min-height: 220px;
+      height: 100%;
+      min-height: 340px;
+      max-height: 72vh;
       display: block;
       object-fit: contain;
       background: #0d080a;
     }
 
     @media (max-width: 760px) {
-      .video-theater-frame video {
-        max-height: 260px;
-        min-height: 180px;
+      .big-screen-video-wrap {
+        min-height: 260px;
+      }
+      .big-screen-video-wrap video {
+        min-height: 240px;
+        max-height: 68vh;
       }
     }
 
-    /* Rs 50 NPR eSewa QR Payment & Password Unlock Modal */
+    /* Payment & unlock modal */
     .pay-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1431,25 +1221,40 @@
       margin: 0 auto;
     }
 
-    .password-unlock-box {
-      background: #fff9fb;
-      border: 1.5px solid #e6c6d0;
+    .whatsapp-help-box {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
       border-radius: 14px;
       padding: 10px 12px;
       text-align: left;
       margin-top: 10px;
     }
+
+    .whatsapp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1.5px solid #15803d;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Discreet Floating Edit Pill when Studio Bar is Hidden -->
-  <button type="button" id="floatingEditBtn" class="floating-edit-pill">
-    ⚙️ Edit
-  </button>
+  <!-- Floating Edit Pill for Quick Studio Re-open -->
+  <button type="button" id="floatingEditBtn" class="floating-edit-pill">⚙️ Edit</button>
 
-  <!-- TOP STUDIO BAR -->
-  <header id="studioBar" class="studio-bar" aria-label="Front Page and Surprise Studio">
+  <!-- Customization Studio Bar (Collapsed by default on load) -->
+  <header id="studioBar" class="studio-bar collapsed" aria-label="Front Page and Surprise Studio">
     <div class="studio-header">
       <div>
         <h1 class="studio-title font-bubbly">💌 Surprise &amp; Proposal Studio</h1>
@@ -1461,14 +1266,14 @@
         <button type="button" id="receiverModeBtn" class="mini-btn">Receiver Mode</button>
         <button type="button" id="copyShareBtn" class="mini-btn">🔒 Copy Share Link (Rs 50)</button>
         <button type="button" id="nativeShareBtn" class="mini-btn">📤 Share Link</button>
+        <a id="headerWhatsappBtn" class="mini-btn" href="https://wa.me/9779824291003" target="_blank" rel="noopener noreferrer">💬 WhatsApp (9824291003)</a>
         <button type="button" id="resetAllBtn" class="mini-btn">Reset All</button>
-        <button type="button" id="collapseStudioBtn" class="mini-btn">Hide Studio</button>
+        <button type="button" id="collapseStudioBtn" class="mini-btn">Show Studio</button>
       </div>
     </div>
 
     <div class="studio-body">
       <div class="studio-grid">
-        <!-- Section 1: Front Page & Passcode -->
         <div class="studio-box">
           <span class="studio-label">1. Front Page &amp; Passcode</span>
           <div class="preset-row">
@@ -1501,7 +1306,6 @@
           </div>
         </div>
 
-        <!-- Section 2: Wish Letter ("My Wish For U") -->
         <div class="studio-box">
           <span class="studio-label">2. Wish Letter ("My Wish For U")</span>
           <textarea id="inputWishText" rows="6" class="studio-textarea" oninput="syncFromInputs()">Happiest Anniversary baby 💕
@@ -1511,7 +1315,6 @@ Here is to many more memories together.
 Forever Yours 💕</textarea>
         </div>
 
-        <!-- Section 4: Last Proposal & Why No -->
         <div class="studio-box">
           <span class="studio-label">4. Last Proposal &amp; Why No</span>
           <input id="inputProposalTitle" type="text" class="studio-input" style="margin-bottom:6px;"
@@ -1527,7 +1330,6 @@ Forever Yours 💕</textarea>
           <textarea id="inputWhyNoLine" rows="2" class="studio-textarea" oninput="syncFromInputs()">Every heartbeat of mine belongs to you... Please think again, my love 💔</textarea>
         </div>
 
-        <!-- Section 5: After Accept Proposal & Final Surprise Video -->
         <div class="studio-box">
           <span class="studio-label">5. After Accept &amp; Final Surprise Video</span>
           <input id="inputFinalVideoTitle" type="text" class="studio-input" style="margin-bottom:6px;"
@@ -1535,19 +1337,22 @@ Forever Yours 💕</textarea>
           <input id="inputFinalVideoNote" type="text" class="studio-input" style="margin-bottom:6px;"
             value="You said YES! Here is my final surprise for you 💖" placeholder="Final Surprise Note" oninput="syncFromInputs()" />
           <input id="inputVideoUrl" type="url" class="studio-input" style="margin-bottom:6px;"
-            placeholder="Paste direct .mp4 / video URL (optional)" oninput="handleVideoUrlInput(this)" />
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            placeholder="Paste direct .mp4 / .webm video URL (optional)" oninput="handleVideoUrlInput(this)" />
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
             <label class="mini-btn" style="cursor:pointer;">
               🎬 Upload Video File
-              <input id="uploadFinalVideoInput" type="file" accept="video/*" style="display:none;" onchange="handleFinalVideoFile(this)" />
+              <input id="uploadFinalVideoInput" type="file" accept="video/*,.mp4,.mov,.webm,.m4v,.3gp"
+                style="display:none;" onchange="handleFinalVideoFileUpload(this)" />
             </label>
+            <button type="button" id="generateSurpriseVideoBtn" class="mini-btn active-toggle" onclick="generateSurpriseVideo()">
+              ✨ Generate Surprise Video
+            </button>
             <button type="button" class="mini-btn" onclick="clearFinalVideo()">Clear Video</button>
           </div>
-          <div id="finalVideoStatus" style="font-size:11px;color:var(--muted-ink);margin-top:5px;">No video selected yet</div>
+          <div id="finalVideoStatus" style="font-size:11px;color:var(--muted-ink);margin-top:5px;">No video uploaded yet</div>
         </div>
       </div>
 
-      <!-- Section 3: Front Page Photo Section (Feeds Screen 8 Collage) -->
       <div class="studio-box">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
           <span class="studio-label" style="margin:0;">3. Front Page Photo Section (Feeds Screen 8 Collage)</span>
@@ -1578,7 +1383,6 @@ Forever Yours 💕</textarea>
         <div id="circleSlotsGrid" class="circle-slots-grid"></div>
       </div>
 
-      <!-- Section 6: Theme, Style & Crazy Mode Customize -->
       <div class="studio-box">
         <span class="studio-label">6. Theme, Style &amp; Crazy Mode</span>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;">
@@ -1644,10 +1448,10 @@ Forever Yours 💕</textarea>
     </div>
   </header>
 
-  <!-- MAIN PHONE CARD -->
+  <!-- Main Card Container -->
   <main id="phoneCard" class="phone-card">
 
-    <!-- START GATE OVERLAY -->
+    <!-- Start Gate Overlay -->
     <div id="startGate" class="start-gate-overlay" role="dialog" aria-label="Start Surprise">
       <div style="font-size:28px;margin-bottom:8px;" class="animate-float">💖 ✨ 💌 ✨ 💖</div>
       <span id="gateOccasionBadge" class="start-gate-badge font-bubbly">HAPPY ANNIVERSARY baby</span>
@@ -1669,7 +1473,7 @@ Forever Yours 💕</textarea>
       </div>
     </div>
 
-    <!-- SCREEN 1: PASSCODE LOCK -->
+    <!-- Screen 1: Passcode Lock -->
     <section id="screen1" class="screen active lock-layout">
       <div class="lock-left">
         <svg class="animate-twinkle lock-star lock-star-tl" viewBox="0 0 24 24" fill="currentColor">
@@ -1728,14 +1532,13 @@ Forever Yours 💕</textarea>
           <p id="frontCustomLine" class="front-line-text">Unlock your special surprise 💌</p>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px;position:relative;z-index:2;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;position:relative;z-index:2;">
           <button type="button" id="lockSoundBtn" class="mini-btn" onclick="toggleAudio()">🔊 Sound: ON</button>
           <button type="button" id="lockHintBtn" class="mini-btn" onclick="showPasscodeHint()">Hint: 1212</button>
           <button type="button" class="mini-btn" onclick="skipPasscodeNow()">Unlock Now ⚡</button>
         </div>
       </div>
 
-      <!-- Right Passcode Keypad -->
       <div class="lock-right">
         <h2 class="lock-heading">Enter a passcode</h2>
         <p id="lockSlotStatus" class="lock-status">Slot <strong>1 of 4</strong> • Tap digits below</p>
@@ -1771,7 +1574,7 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- SCREEN 2: WRONG PASSCODE -->
+    <!-- Screen 2: Wrong Passcode -->
     <section id="screen2" class="screen center-screen">
       <svg class="watermark-heart" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -1809,7 +1612,7 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- SCREEN 3: "I MADE SOMETHING SPECIAL FOR U" -->
+    <!-- Screen 3: Special Prompt -->
     <section id="screen3" class="screen center-screen">
       <svg class="watermark-heart" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -1847,7 +1650,7 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- SCREEN 4: "WHY DID U CLICK NO!?" -->
+    <!-- Screen 4: Clicked No -->
     <section id="screen4" class="screen center-screen">
       <svg class="watermark-heart" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -1884,7 +1687,7 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- SCREEN 5: CELEBRATION REVEAL -->
+    <!-- Screen 5: Celebration -->
     <section id="screen5" class="screen center-screen">
       <canvas id="celebrationCanvas" class="fx-canvas"></canvas>
       <svg class="watermark-heart" viewBox="0 0 24 24" fill="currentColor">
@@ -1941,7 +1744,7 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- SCREEN 6: "MY WISH FOR U" LETTER -->
+    <!-- Screen 6: Wish Letter -->
     <section id="screen6" class="screen center-screen">
       <div class="bottom-nav-row" style="margin-top:0;">
         <span style="font-size:24px;" class="animate-float">🐱✨</span>
@@ -1961,7 +1764,7 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- SCREEN 7: VIRTUAL HUG & "I MISS YOU" -->
+    <!-- Screen 7: Virtual Hug -->
     <section id="screen7" class="screen center-screen">
       <svg class="watermark-heart" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -2015,7 +1818,7 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- SCREEN 8: CLEAN HEART & CIRCLE PHOTO COLLAGE (DIRECT TRANSITION TO SCREEN 9) -->
+    <!-- Screen 8: Heart Collage -->
     <section id="screen8" class="screen center-screen">
       <canvas id="collageCanvas" class="fx-canvas"></canvas>
 
@@ -2085,7 +1888,7 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- SCREEN 9: FINAL BOY & GIRL PROPOSAL + WHY NO + HAND-HOLDING EMBRACE -->
+    <!-- Screen 9: Proposal Finale -->
     <section id="screen9" class="screen center-screen">
       <canvas id="proposalCanvas" class="fx-canvas"></canvas>
       <svg class="watermark-heart" viewBox="0 0 24 24" fill="currentColor">
@@ -2103,7 +1906,6 @@ Forever Yours 💕</textarea>
         <svg viewBox="0 0 380 215" style="width:100%;max-width:330px;height:auto;overflow:visible;">
           <ellipse cx="190" cy="198" rx="135" ry="11" fill="#e5d7d9" />
 
-          <!-- Animated Boy -->
           <g class="proposal-boy-group">
             <rect x="26" y="106" width="14" height="44" rx="7" fill="#4f678a" stroke="#3b302c" stroke-width="3" />
             <rect x="46" y="106" width="14" height="44" rx="7" fill="#4f678a" stroke="#3b302c" stroke-width="3" />
@@ -2119,7 +1921,6 @@ Forever Yours 💕</textarea>
             <ellipse class="sad-tear" cx="33" cy="46" rx="2.2" ry="3.5" fill="#63b4ff" />
             <ellipse class="sad-tear" cx="53" cy="46" rx="2.2" ry="3.5" fill="#63b4ff" />
 
-            <!-- Offering Arm & Flower -->
             <g class="proposal-flower-arm">
               <path d="M62 72 Q82 76 92 68" fill="none" stroke="#ffe0d2" stroke-width="9" stroke-linecap="round" />
               <path d="M62 72 Q82 76 92 68" fill="none" stroke="#3b302c" stroke-width="3" stroke-linecap="round" />
@@ -2148,7 +1949,6 @@ Forever Yours 💕</textarea>
             </g>
           </g>
 
-          <!-- Animated Girl -->
           <g class="proposal-girl-group">
             <path d="M24 62 L58 62 L68 116 L14 116 Z" fill="#f28ca6" stroke="#3b302c" stroke-width="3.2" stroke-linejoin="round" />
             <rect x="27" y="116" width="11" height="32" rx="5.5" fill="#ffe0d2" stroke="#3b302c" stroke-width="2.8" />
@@ -2167,7 +1967,6 @@ Forever Yours 💕</textarea>
             <path d="M22 76 Q10 86 14 96" fill="none" stroke="#3b302c" stroke-width="2.8" stroke-linecap="round" />
           </g>
 
-          <!-- Hand-Holding Embrace Heart Burst When Accepted -->
           <g class="proposal-love-burst" transform="translate(172, 42)" fill="var(--terracotta)">
             <path transform="translate(0, 12) scale(0.95)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
             <path transform="translate(22, -6) scale(0.75)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -2176,7 +1975,6 @@ Forever Yours 💕</textarea>
           </g>
         </svg>
 
-        <!-- Girl Response Card -->
         <div id="girlResponseBox" class="girl-response-box">
           <label for="girlReplyInput" class="studio-label" style="text-align:left;">Write your sweet reply here...</label>
           <textarea id="girlReplyInput" rows="2" class="studio-textarea" placeholder="Write your sweet reply here..."></textarea>
@@ -2188,7 +1986,6 @@ Forever Yours 💕</textarea>
           <div id="crazyTeaseBanner" style="margin-top:6px;font-size:12px;font-weight:700;color:var(--muted-ink);min-height:16px;"></div>
         </div>
 
-        <!-- Emotional "Why No? 😢" View -->
         <div id="whyNoCard" class="why-no-card" style="display:none;">
           <h3 id="whyNoDisplayTitle" class="font-bubbly" style="margin:0 0 8px;font-size:26px;color:var(--burgundy-text);">Why No? 😢</h3>
           <p id="whyNoDisplayText" style="margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--body-ink);">
@@ -2197,51 +1994,35 @@ Forever Yours 💕</textarea>
           <button type="button" class="pill-btn font-bubbly" onclick="returnFromWhyNo()">TRY AGAIN ❤️</button>
         </div>
 
-        <!-- Keepsake Card & Final Surprise Video Button Shown When Accepted -->
         <div id="girlReplyDisplay" class="girl-reply-display" style="display:none;"></div>
-        <div id="finalSurpriseLaunchRow" class="btn-row" style="display:none;">
-          <button type="button" id="openFinalVideoBtn" class="pill-btn font-bubbly" onclick="openFinalVideoTheater()">
-            🎬 Open Final Surprise Video
+
+        <!-- Revealed ONLY after clicking YES ❤️ (Accept) -->
+        <div id="finalSurpriseLaunchRow" class="btn-row" style="display:none;margin-top:10px;">
+          <button type="button" class="pill-btn font-bubbly" onclick="openFinalVideoTheater()">
+            Open Surprise Video 🎬
           </button>
         </div>
 
-        <div class="btn-row" style="margin-top:12px;">
+        <div class="btn-row" style="margin-top:10px;">
           <button type="button" class="mini-btn" onclick="goToScreen(8)">← Back</button>
           <button type="button" class="mini-btn" onclick="replayEntireSurprise()">Replay Surprise ↺</button>
         </div>
       </div>
     </section>
 
-    <!-- FINAL SURPRISE VIDEO THEATER ("screenVideo") -->
+    <!-- ScreenVideo: Clean Big Screen Final Surprise Video (No extra clutter buttons or text) -->
     <section id="screenVideo" class="screen center-screen">
-      <canvas id="videoTheaterCanvas" class="fx-canvas"></canvas>
-      <div class="screen-content">
-        <h2 id="theaterTitleHeading" class="font-bubbly" style="margin:0 0 4px;font-size:30px;color:var(--burgundy-text);">
-          Final Surprise Video ✨
-        </h2>
-        <p id="theaterNoteText" style="margin:0 0 8px;font-size:16px;color:var(--muted-ink);max-width:540px;">
-          You said YES! Here is my final surprise for you 💖
-        </p>
-
-        <div id="videoTheaterFrame" class="video-theater-frame">
-          <video id="finalTheaterVideo" controls playsinline preload="metadata"></video>
-          <div id="finalTheaterEmpty" style="padding:36px 20px;color:#fff5f7;font-size:15px;">
-            Upload a video file or paste a video link in <strong>Section 5: After Accept &amp; Final Surprise Video</strong> in the studio above to play your final surprise! 🎬💖
-          </div>
-        </div>
-
-        <div class="btn-row" style="margin-top:10px;">
-          <button type="button" class="pill-btn font-bubbly" style="padding:9px 22px;font-size:15px;" onclick="goToScreen(9)">
-            ← Back to Proposal
-          </button>
-          <button type="button" class="mini-btn" onclick="replayEntireSurprise()">Replay Surprise ↺</button>
+      <div class="screen-content" style="width:100%;height:100%;flex:1;justify-content:center;">
+        <div id="bigScreenVideoWrap" class="big-screen-video-wrap">
+          <video id="finalTheaterVideo" controls playsinline webkit-playsinline preload="auto"></video>
+          <div id="videoEmptyPlaceholder" style="display:none;width:100%;height:100%;min-height:240px;background:#0d080a;"></div>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- RS 50 NPR ESEWA QR PAYMENT & PASSWORD FALLBACK MODAL -->
+  <!-- NPR Rs. 50 eSewa Payment & Unlock Modal -->
   <div id="paymentUnlockModal" class="pay-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
     <div class="pay-modal-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
@@ -2253,7 +2034,7 @@ Forever Yours 💕</textarea>
         Pay NPR Rs. 50 via eSewa
       </h2>
       <p style="margin:0 0 8px;font-size:13px;color:var(--muted-ink);line-height:1.4;">
-        Scan the eSewa QR below, pay <strong>NPR Rs. 50</strong>, and upload your screenshot to automatically unlock copying &amp; sharing—or enter password <strong>9824291003143</strong> below if automatic unlock didn't open.
+        Scan the eSewa QR below, pay <strong>NPR Rs. 50</strong>, and upload your screenshot to unlock link sharing. Payment vayepaxi aafno link share garna aayena vane <strong>9824291003</strong> ma WhatsApp message garnuhos.
       </p>
 
       <div class="qr-showcase-box">
@@ -2296,7 +2077,6 @@ Forever Yours 💕</textarea>
         </div>
       </div>
 
-      <!-- Screenshot Upload & Automatic Unlock -->
       <div style="background:#ffffff;border:1px solid #ecd4dc;border-radius:14px;padding:10px;text-align:left;margin-bottom:8px;">
         <label class="studio-label" style="margin-bottom:6px;">Upload Rs. 50 Screenshot (Auto-Unlocks)</label>
         <input id="paymentScreenshotInput" type="file" accept="image/*" class="studio-input" style="padding:5px;font-size:12px;" onchange="handlePaymentScreenshotUpload(this)" />
@@ -2306,18 +2086,22 @@ Forever Yours 💕</textarea>
         </div>
       </div>
 
-      <!-- Password Unlock Fallback (9824291003143) -->
-      <div class="password-unlock-box">
-        <label for="unlockPasswordInput" class="studio-label" style="margin-bottom:5px;">
-          Unlock with Password (if payment didn't open automatically)
-        </label>
+      <div class="whatsapp-help-box">
+        <div style="font-size:12px;font-weight:700;color:#14532d;margin-bottom:5px;">
+          Payment vayepaxi aafno link share garna aayena vane WhatsApp ma msg garnu: <strong>9824291003</strong>
+        </div>
         <div style="display:flex;gap:6px;align-items:center;">
           <input id="unlockPasswordInput" type="password" inputmode="numeric" class="studio-input"
-            placeholder="Enter password (9824291003143)" oninput="clearPaymentModalError()" />
+            placeholder="Enter support unlock code" oninput="clearPaymentModalError()" />
           <button type="button" id="submitUnlockPasswordBtn" class="mini-btn active-toggle" style="white-space:nowrap;padding:8px 12px;" onclick="verifyUnlockPassword()">
             Unlock 🔑
           </button>
         </div>
+        <a id="modalWhatsappSupportLink" class="whatsapp-btn"
+          href="https://wa.me/9779824291003"
+          target="_blank" rel="noopener noreferrer">
+          💬 WhatsApp ma Msg Garnu (9824291003)
+        </a>
       </div>
 
       <div id="paymentModalError" style="min-height:18px;font-size:12px;font-weight:700;color:var(--terracotta);margin:8px 0;"></div>
@@ -2331,8 +2115,10 @@ Forever Yours 💕</textarea>
   </div>
 
   <script>
-    var STORAGE_KEY = "anniversary_proposal_surprise_v6";
+    // Application constants and state
+    var STORAGE_KEY = "anniversary_proposal_surprise_v8";
     var SHARE_COST_NPR = 50;
+    var SHARE_WHATSAPP_NUMBER = "9824291003";
     var SHARE_UNLOCK_PASSWORD = "9824291003143";
 
     var THEME_PRESETS = {
@@ -2378,27 +2164,141 @@ Forever Yours 💕</textarea>
     var activeTimers = [];
     var fxAnimationId = null;
     var audioContext = null;
-    var runtimeVideoBlobUrl = "";
+
+    // Video session state (never left with a broken src attribute)
+    var sessionVideoBlobUrl = "";
+    var generatedSurpriseBlobUrl = "";
+    var uploadedVideoFileName = "";
+    var videoEventsBound = false;
+
+    // Share lock & payment state
     var isShareUnlocked = false;
     var uploadedPaymentScreenshotData = "";
     var uploadedPaymentScreenshotName = "";
     var pendingShareAction = "copy";
 
+    function updateVideoStatusLabel(msg) {
+      var el = document.getElementById("finalVideoStatus");
+      if (el) el.textContent = msg || "No video uploaded yet";
+    }
+
+    function revokeVideoBlobUrl(url) {
+      if (url && typeof url === "string" && url.indexOf("blob:") === 0) {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (e) {}
+      }
+    }
+
+    function showEmptyVideoPlaceholder() {
+      var vid = document.getElementById("finalTheaterVideo");
+      var placeholder = document.getElementById("videoEmptyPlaceholder");
+      if (vid) {
+        try { vid.pause(); } catch (e) {}
+        vid.removeAttribute("src");
+        try { vid.load(); } catch (e) {}
+        vid.style.display = "none";
+      }
+      if (placeholder) {
+        placeholder.style.display = "block";
+      }
+    }
+
+    function hideEmptyVideoPlaceholder() {
+      var vid = document.getElementById("finalTheaterVideo");
+      var placeholder = document.getElementById("videoEmptyPlaceholder");
+      if (placeholder) placeholder.style.display = "none";
+      if (vid) vid.style.display = "block";
+    }
+
+    function getActiveVideoSource() {
+      if (sessionVideoBlobUrl) return sessionVideoBlobUrl;
+      if (appState.finalVideoUrl && appState.finalVideoUrl.trim()) return appState.finalVideoUrl.trim();
+      if (generatedSurpriseBlobUrl) return generatedSurpriseBlobUrl;
+      return "";
+    }
+
+    function bindFinalVideoEvents() {
+      var vid = document.getElementById("finalTheaterVideo");
+      if (!vid || videoEventsBound) return;
+      videoEventsBound = true;
+
+      vid.addEventListener("loadedmetadata", function () {
+        hideEmptyVideoPlaceholder();
+      });
+
+      vid.addEventListener("canplay", function () {
+        hideEmptyVideoPlaceholder();
+      });
+
+      vid.addEventListener("error", function () {
+        // If a remote URL fails and we have a generated surprise video, fall back smoothly
+        var currentSrc = vid.getAttribute("src") || "";
+        if (currentSrc && currentSrc === appState.finalVideoUrl && generatedSurpriseBlobUrl) {
+          vid.src = generatedSurpriseBlobUrl;
+          try {
+            vid.load();
+            var p = vid.play();
+            if (p && typeof p.catch === "function") p.catch(function () {});
+          } catch (e) {}
+          return;
+        }
+        showEmptyVideoPlaceholder();
+      });
+    }
+
+    function prepareAndPlayFinalVideo(autoPlay) {
+      bindFinalVideoEvents();
+      var vid = document.getElementById("finalTheaterVideo");
+      if (!vid) return;
+
+      var src = getActiveVideoSource();
+      if (!src) {
+        showEmptyVideoPlaceholder();
+        return;
+      }
+
+      hideEmptyVideoPlaceholder();
+      if (vid.getAttribute("src") !== src) {
+        vid.src = src;
+        try {
+          vid.load();
+        } catch (e) {}
+      }
+
+      if (autoPlay) {
+        try {
+          var playPromise = vid.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(function () {});
+          }
+        } catch (e) {}
+      }
+    }
+
+    // Web Audio synthesizer for soft UI feedback and optional generated video chime
+    function ensureAudioContext() {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioContext) {
+        audioContext = new AudioCtx();
+      }
+      if (audioContext.state === "suspended") {
+        audioContext.resume().catch(function () {});
+      }
+      return audioContext;
+    }
+
     function playChime(type) {
       if (!appState.soundEnabled) return;
       try {
-        var AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!audioContext) audioContext = new AudioCtx();
-        if (audioContext.state === "suspended") {
-          audioContext.resume().catch(function () {});
-        }
-
-        var now = audioContext.currentTime;
-        var osc = audioContext.createOscillator();
-        var gain = audioContext.createGain();
+        var ctx = ensureAudioContext();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
         osc.connect(gain);
-        gain.connect(audioContext.destination);
+        gain.connect(ctx.destination);
 
         if (type === "key") {
           osc.type = "sine";
@@ -2429,6 +2329,227 @@ Forever Yours 💕</textarea>
       } catch (e) {}
     }
 
+    // Synthesize a playable celebration WebM video via MediaRecorder + animated canvas + gentle WebAudio chime
+    function renderFallbackSnapshotToBlob(callback) {
+      try {
+        var c = document.createElement("canvas");
+        c.width = 640;
+        c.height = 360;
+        var ctx = c.getContext("2d");
+        var grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+        grad.addColorStop(0, "#fff0f4");
+        grad.addColorStop(1, "#f4c2d2");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        ctx.fillStyle = appState.colors.ink || "#8c2323";
+        ctx.font = "bold 28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("💖 " + ((appState.occasion + " " + appState.name).trim() || "Special Surprise") + " 💖", c.width / 2, 155);
+
+        ctx.fillStyle = "#5c2b33";
+        ctx.font = "18px sans-serif";
+        ctx.fillText(appState.finalVideoNote || "Forever & Always 💕", c.width / 2, 205);
+
+        if (typeof c.toBlob === "function") {
+          c.toBlob(function (blob) {
+            callback(blob || null);
+          }, "image/png");
+        } else {
+          callback(null);
+        }
+      } catch (e) {
+        callback(null);
+      }
+    }
+
+    function generateSurpriseVideo() {
+      playChime("success");
+      var genBtn = document.getElementById("generateSurpriseVideoBtn");
+      if (genBtn) genBtn.disabled = true;
+      updateVideoStatusLabel("Generating celebration surprise video...");
+
+      try {
+        var canvas = document.createElement("canvas");
+        canvas.width = 640;
+        canvas.height = 360;
+        var ctx = canvas.getContext("2d");
+
+        var hasCapture = typeof canvas.captureStream === "function";
+        var hasRecorder = typeof MediaRecorder !== "undefined";
+
+        if (!hasCapture || !hasRecorder) {
+          renderFallbackSnapshotToBlob(function (snapBlob) {
+            if (genBtn) genBtn.disabled = false;
+            if (snapBlob) {
+              revokeVideoBlobUrl(generatedSurpriseBlobUrl);
+              generatedSurpriseBlobUrl = URL.createObjectURL(snapBlob);
+              updateVideoStatusLabel("Generated surprise preview ready (WebView fallback)");
+              prepareAndPlayFinalVideo(false);
+            } else {
+              updateVideoStatusLabel("Video generator unavailable in this browser");
+            }
+          });
+          return;
+        }
+
+        var stream = canvas.captureStream(25);
+
+        // Attach a gentle WebAudio chime track if supported
+        var chimeTimer = null;
+        try {
+          var actx = ensureAudioContext();
+          if (actx && typeof actx.createMediaStreamDestination === "function") {
+            var dest = actx.createMediaStreamDestination();
+            var notes = [523.25, 659.25, 783.99, 1046.5];
+            var noteIdx = 0;
+
+            function triggerNote() {
+              try {
+                var osc = actx.createOscillator();
+                var g = actx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(notes[noteIdx % notes.length], actx.currentTime);
+                g.gain.setValueAtTime(0.04, actx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.0008, actx.currentTime + 0.45);
+                osc.connect(g);
+                g.connect(dest);
+                osc.start();
+                osc.stop(actx.currentTime + 0.46);
+                noteIdx++;
+              } catch (e) {}
+            }
+
+            triggerNote();
+            chimeTimer = setInterval(triggerNote, 520);
+
+            var audioTracks = dest.stream.getAudioTracks();
+            for (var t = 0; t < audioTracks.length; t++) {
+              stream.addTrack(audioTracks[t]);
+            }
+          }
+        } catch (audioErr) {}
+
+        var mimeType = "";
+        if (typeof MediaRecorder.isTypeSupported === "function") {
+          if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")) {
+            mimeType = "video/webm;codecs=vp9,opus";
+          } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")) {
+            mimeType = "video/webm;codecs=vp8,opus";
+          } else if (MediaRecorder.isTypeSupported("video/webm")) {
+            mimeType = "video/webm";
+          }
+        }
+
+        var recorder = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
+        var chunks = [];
+        var finished = false;
+
+        recorder.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size > 0) {
+            chunks.push(ev.data);
+          }
+        };
+
+        function finalizeVideo() {
+          if (finished) return;
+          finished = true;
+          if (chimeTimer) {
+            clearInterval(chimeTimer);
+            chimeTimer = null;
+          }
+          if (genBtn) genBtn.disabled = false;
+
+          var blob = new Blob(chunks, { type: mimeType || "video/webm" });
+          if (blob.size > 0) {
+            revokeVideoBlobUrl(sessionVideoBlobUrl);
+            sessionVideoBlobUrl = "";
+            revokeVideoBlobUrl(generatedSurpriseBlobUrl);
+            generatedSurpriseBlobUrl = URL.createObjectURL(blob);
+            uploadedVideoFileName = "generated-surprise.webm";
+            updateVideoStatusLabel("Generated surprise video ready: " + uploadedVideoFileName);
+            prepareAndPlayFinalVideo(false);
+          } else {
+            renderFallbackSnapshotToBlob(function (snapBlob) {
+              if (snapBlob) {
+                revokeVideoBlobUrl(generatedSurpriseBlobUrl);
+                generatedSurpriseBlobUrl = URL.createObjectURL(snapBlob);
+                updateVideoStatusLabel("Generated surprise visual ready");
+                prepareAndPlayFinalVideo(false);
+              } else {
+                updateVideoStatusLabel("Could not record video in this WebView");
+              }
+            });
+          }
+        }
+
+        recorder.onstop = finalizeVideo;
+        recorder.onerror = finalizeVideo;
+
+        var startTs = performance.now();
+        var durationMs = 2600;
+        recorder.start(200);
+
+        function renderAnimatedFrame(now) {
+          var elapsed = now - startTs;
+          var progress = Math.min(1, elapsed / durationMs);
+
+          var bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          bgGrad.addColorStop(0, "#fff0f4");
+          bgGrad.addColorStop(0.5, "#f9d5e2");
+          bgGrad.addColorStop(1, "#f2b8cb");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Floating sparkles & hearts
+          for (var i = 0; i < 16; i++) {
+            var sx = ((i * 73 + elapsed * 0.09) % (canvas.width + 50)) - 25;
+            var sy = canvas.height - (((elapsed * 0.11 + i * 43) % (canvas.height + 50)) - 25);
+            ctx.font = (18 + (i % 3) * 5) + "px sans-serif";
+            ctx.fillText(i % 2 === 0 ? "💖" : "✨", sx, sy);
+          }
+
+          // Center pulsing heart emblem
+          var beat = 1 + Math.sin(elapsed * 0.009) * 0.1;
+          ctx.save();
+          ctx.translate(canvas.width / 2, 128);
+          ctx.scale(beat, beat);
+          ctx.font = "68px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("💞", 0, 20);
+          ctx.restore();
+
+          // Title & message
+          var headingText = ((appState.occasion + " " + appState.name).trim()) || "Forever Together";
+          ctx.fillStyle = appState.colors.ink || "#8c2323";
+          ctx.font = "bold 26px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(headingText, canvas.width / 2, 232);
+
+          ctx.fillStyle = "#4a282c";
+          ctx.font = "17px sans-serif";
+          ctx.fillText(appState.finalVideoNote || "You said YES! Here is my final surprise for you 💖", canvas.width / 2, 268);
+
+          if (progress < 1 && recorder.state === "recording") {
+            requestAnimationFrame(renderAnimatedFrame);
+          } else if (recorder.state === "recording") {
+            try { recorder.stop(); } catch (e) { finalizeVideo(); }
+          }
+        }
+
+        requestAnimationFrame(renderAnimatedFrame);
+        setTimeout(function () {
+          if (!finished && recorder && recorder.state === "recording") {
+            try { recorder.stop(); } catch (e) { finalizeVideo(); }
+          }
+        }, durationMs + 500);
+      } catch (err) {
+        if (genBtn) genBtn.disabled = false;
+        updateVideoStatusLabel("Video synthesis error — try uploading a video file");
+      }
+    }
+
+    // Persistence via localStorage & URL hash
     function saveState() {
       try {
         var storable = JSON.parse(JSON.stringify(appState));
@@ -2497,6 +2618,21 @@ Forever Yours 💕</textarea>
       if (el) el.textContent = msg || "";
     }
 
+    // Share lock, WhatsApp support & payment modal handlers
+    function buildWhatsappSupportUrl() {
+      var currentUrl = window.location.href;
+      var msg = "Namaste, maile NPR Rs. " + SHARE_COST_NPR + " payment gareko xu, aafno link share garna aayena: " + currentUrl;
+      return "https://wa.me/977" + SHARE_WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
+    }
+
+    function syncWhatsappSupportLinks() {
+      var waUrl = buildWhatsappSupportUrl();
+      var headerWa = document.getElementById("headerWhatsappBtn");
+      var modalWa = document.getElementById("modalWhatsappSupportLink");
+      if (headerWa) headerWa.href = waUrl;
+      if (modalWa) modalWa.href = waUrl;
+    }
+
     function applyQrImageDisplay() {
       var qrImg = document.getElementById("esewaQrImg");
       var qrSvg = document.getElementById("esewaQrFallbackSvg");
@@ -2533,9 +2669,7 @@ Forever Yours 💕</textarea>
           badge.classList.add("unlocked");
           badge.textContent = "🔓 Rs. 50 NPR Unlocked";
         }
-        if (copyBtn) {
-          copyBtn.textContent = "📋 Copy Share Link";
-        }
+        if (copyBtn) copyBtn.textContent = "📋 Copy Share Link";
         if (modalPill) {
           modalPill.classList.add("unlocked");
           modalPill.textContent = "✅ Rs. 50 NPR Unlocked";
@@ -2545,9 +2679,7 @@ Forever Yours 💕</textarea>
           badge.classList.remove("unlocked");
           badge.textContent = "🔒 Rs 50 NPR Share Lock";
         }
-        if (copyBtn) {
-          copyBtn.textContent = "🔒 Copy Share Link (Rs 50)";
-        }
+        if (copyBtn) copyBtn.textContent = "🔒 Copy Share Link (Rs 50)";
         if (modalPill) {
           modalPill.classList.remove("unlocked");
           modalPill.textContent = "🔒 NPR Rs. 50 Required";
@@ -2565,6 +2697,7 @@ Forever Yours 💕</textarea>
       clearPaymentModalError();
       var pwInput = document.getElementById("unlockPasswordInput");
       if (pwInput) pwInput.value = "";
+      syncWhatsappSupportLinks();
       applyQrImageDisplay();
       updateShareLockUI();
       var modal = document.getElementById("paymentUnlockModal");
@@ -2582,7 +2715,6 @@ Forever Yours 💕</textarea>
       updateShareLockUI();
       closePaymentModal();
       showStudioToast("Unlocked via " + (methodLabel || "Rs. 50 NPR") + "! Link is ready to open.");
-
       if (pendingShareAction === "share") {
         executeNativeShareLink();
       } else {
@@ -2594,19 +2726,16 @@ Forever Yours 💕</textarea>
       var file = input.files && input.files[0];
       clearPaymentModalError();
       if (!file) return;
-
       var reader = new FileReader();
       reader.onload = function (ev) {
         uploadedPaymentScreenshotData = ev.target.result || "";
         uploadedPaymentScreenshotName = file.name || "payment-screenshot.png";
-
         var previewBox = document.getElementById("screenshotPreviewBox");
         var previewImg = document.getElementById("paymentScreenshotPreview");
         var nameEl = document.getElementById("paymentScreenshotName");
         if (previewBox) previewBox.style.display = "block";
         if (previewImg) previewImg.src = uploadedPaymentScreenshotData;
         if (nameEl) nameEl.textContent = "Attached: " + uploadedPaymentScreenshotName + " (NPR Rs. " + SHARE_COST_NPR + ")";
-
         completeShareUnlockAndExecute("Screenshot Upload");
       };
       reader.readAsDataURL(file);
@@ -2617,7 +2746,7 @@ Forever Yours 💕</textarea>
       if (!uploadedPaymentScreenshotData) {
         playChime("error");
         if (errEl) {
-          errEl.textContent = "Upload a screenshot or enter password 9824291003143 to unlock.";
+          errEl.textContent = "Upload Rs. 50 screenshot or WhatsApp " + SHARE_WHATSAPP_NUMBER + " if share isn't working.";
         }
         return;
       }
@@ -2628,19 +2757,19 @@ Forever Yours 💕</textarea>
       var pwInput = document.getElementById("unlockPasswordInput");
       var errEl = document.getElementById("paymentModalError");
       var typed = pwInput ? (pwInput.value || "").trim() : "";
-
       if (typed === SHARE_UNLOCK_PASSWORD) {
-        completeShareUnlockAndExecute("Password");
+        completeShareUnlockAndExecute("Support Unlock");
       } else {
         playChime("error");
         if (errEl) {
-          errEl.textContent = "Incorrect password. Use 9824291003143 or upload your Rs. 50 screenshot.";
+          errEl.textContent = "Code mileena. Payment vayepaxi share garna aayena vane WhatsApp ma msg garnu: " + SHARE_WHATSAPP_NUMBER;
         }
       }
     }
 
     function buildShareUrl() {
       saveState();
+      syncWhatsappSupportLinks();
       return window.location.href;
     }
 
@@ -2680,19 +2809,13 @@ Forever Yours 💕</textarea>
     }
 
     function requestCopyShareLink() {
-      if (isShareUnlocked) {
-        executeCopyShareLink();
-      } else {
-        openPaymentModal("copy");
-      }
+      if (isShareUnlocked) executeCopyShareLink();
+      else openPaymentModal("copy");
     }
 
     function requestNativeShareLink() {
-      if (isShareUnlocked) {
-        executeNativeShareLink();
-      } else {
-        openPaymentModal("share");
-      }
+      if (isShareUnlocked) executeNativeShareLink();
+      else openPaymentModal("share");
     }
 
     function clearScheduledTimers() {
@@ -2709,6 +2832,7 @@ Forever Yours 💕</textarea>
       }
     }
 
+    // Build heart ring around oval lock portrait
     function buildOvalHearts() {
       var group = document.getElementById("ovalHeartBorder");
       if (!group) return;
@@ -2727,6 +2851,7 @@ Forever Yours 💕</textarea>
       }
     }
 
+    // Render 4 collage circle photo slots in Studio
     function renderCirclePhotoSlots() {
       var grid = document.getElementById("circleSlotsGrid");
       if (!grid) return;
@@ -2802,7 +2927,6 @@ Forever Yours 💕</textarea>
 
           btnWrap.appendChild(upLabel);
           btnWrap.appendChild(remBtn);
-
           card.appendChild(thumb);
           card.appendChild(label);
           card.appendChild(btnWrap);
@@ -2836,33 +2960,6 @@ Forever Yours 💕</textarea>
           cImg.setAttribute("href", "");
           cImg.style.display = "none";
         }
-      }
-    }
-
-    function syncVideoTheaterDisplay() {
-      var tTitle = document.getElementById("theaterTitleHeading");
-      var tNote = document.getElementById("theaterNoteText");
-      var vidEl = document.getElementById("finalTheaterVideo");
-      var emptyEl = document.getElementById("finalTheaterEmpty");
-
-      if (tTitle) tTitle.textContent = appState.finalVideoTitle || "Final Surprise Video ✨";
-      if (tNote) tNote.textContent = appState.finalVideoNote || "You said YES! Here is my final surprise for you 💖";
-
-      var activeVideoSrc = runtimeVideoBlobUrl || (appState.finalVideoUrl || "").trim();
-      if (activeVideoSrc) {
-        if (vidEl) {
-          vidEl.src = activeVideoSrc;
-          vidEl.style.display = "block";
-          vidEl.load();
-        }
-        if (emptyEl) emptyEl.style.display = "none";
-      } else {
-        if (vidEl) {
-          try { vidEl.pause(); } catch (e) {}
-          vidEl.removeAttribute("src");
-          vidEl.style.display = "none";
-        }
-        if (emptyEl) emptyEl.style.display = "block";
       }
     }
 
@@ -2964,10 +3061,20 @@ Forever Yours 💕</textarea>
 
       document.body.classList.toggle("receiver-clean-mode", !!appState.receiverMode);
 
+      if (sessionVideoBlobUrl) {
+        updateVideoStatusLabel("Uploaded video ready: " + (uploadedVideoFileName || "video file"));
+      } else if (appState.finalVideoUrl && appState.finalVideoUrl.trim()) {
+        updateVideoStatusLabel("Video URL ready");
+      } else if (generatedSurpriseBlobUrl) {
+        updateVideoStatusLabel("Generated surprise video ready");
+      } else {
+        updateVideoStatusLabel("No video uploaded yet");
+      }
+
       syncCollageDisplay();
       renderCirclePhotoSlots();
-      syncVideoTheaterDisplay();
       applyQrImageDisplay();
+      syncWhatsappSupportLinks();
     }
 
     function populateStudioInputs() {
@@ -3030,48 +3137,69 @@ Forever Yours 💕</textarea>
     }
 
     function handleVideoUrlInput(input) {
-      appState.finalVideoUrl = (input.value || "").trim();
-      if (appState.finalVideoUrl && runtimeVideoBlobUrl) {
-        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
-        runtimeVideoBlobUrl = "";
+      var val = input && input.value ? input.value.trim() : "";
+      appState.finalVideoUrl = val;
+      if (val) {
+        revokeVideoBlobUrl(sessionVideoBlobUrl);
+        sessionVideoBlobUrl = "";
+        uploadedVideoFileName = "";
+        updateVideoStatusLabel("Video URL ready");
+      } else if (sessionVideoBlobUrl) {
+        updateVideoStatusLabel("Uploaded video ready: " + (uploadedVideoFileName || "video file"));
+      } else if (generatedSurpriseBlobUrl) {
+        updateVideoStatusLabel("Generated surprise video ready");
+      } else {
+        updateVideoStatusLabel("No video uploaded yet");
       }
-      var st = document.getElementById("finalVideoStatus");
-      if (st) st.textContent = appState.finalVideoUrl ? "Video URL ready" : "No video selected yet";
       saveState();
-      syncVideoTheaterDisplay();
     }
 
-    function handleFinalVideoFile(input) {
-      var file = input.files && input.files[0];
+    function handleFinalVideoFileUpload(input) {
+      var file = input && input.files && input.files[0];
       if (!file) return;
-      if (runtimeVideoBlobUrl) {
-        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
+
+      revokeVideoBlobUrl(sessionVideoBlobUrl);
+      sessionVideoBlobUrl = "";
+
+      try {
+        sessionVideoBlobUrl = URL.createObjectURL(file);
+      } catch (e) {
+        sessionVideoBlobUrl = "";
       }
-      runtimeVideoBlobUrl = URL.createObjectURL(file);
+
+      uploadedVideoFileName = file.name || "uploaded-video";
       appState.finalVideoUrl = "";
-      var urlInp = document.getElementById("inputVideoUrl");
-      if (urlInp) urlInp.value = "";
-      var st = document.getElementById("finalVideoStatus");
-      if (st) st.textContent = "Video file loaded: " + file.name;
+      var urlInput = document.getElementById("inputVideoUrl");
+      if (urlInput) urlInput.value = "";
+
+      if (sessionVideoBlobUrl) {
+        updateVideoStatusLabel("Video uploaded: " + uploadedVideoFileName);
+        showStudioToast("Video uploaded: " + uploadedVideoFileName);
+      } else {
+        updateVideoStatusLabel("Could not create object URL for file");
+      }
       saveState();
-      syncVideoTheaterDisplay();
-      showStudioToast("Final surprise video file ready!");
     }
 
     function clearFinalVideo() {
-      if (runtimeVideoBlobUrl) {
-        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
-        runtimeVideoBlobUrl = "";
-      }
+      revokeVideoBlobUrl(sessionVideoBlobUrl);
+      sessionVideoBlobUrl = "";
+      revokeVideoBlobUrl(generatedSurpriseBlobUrl);
+      generatedSurpriseBlobUrl = "";
+      uploadedVideoFileName = "";
       appState.finalVideoUrl = "";
+
       var urlInp = document.getElementById("inputVideoUrl");
       if (urlInp) urlInp.value = "";
       var fileInp = document.getElementById("uploadFinalVideoInput");
-      if (fileInp) fileInp.value = "";
-      var st = document.getElementById("finalVideoStatus");
-      if (st) st.textContent = "No video selected yet";
+      if (fileInp) {
+        try { fileInp.value = ""; } catch (e) {}
+      }
+
+      updateVideoStatusLabel("No video uploaded yet");
+      showEmptyVideoPlaceholder();
       saveState();
-      syncVideoTheaterDisplay();
+      showStudioToast("Cleared surprise video.");
     }
 
     function toggleCrazyMode() {
@@ -3125,7 +3253,6 @@ Forever Yours 💕</textarea>
         appState.portraitPhoto = ev.target.result || "";
         saveState();
         applyAllUI();
-        showStudioToast("Oval portrait photo updated!");
       };
       reader.readAsDataURL(file);
     }
@@ -3134,7 +3261,6 @@ Forever Yours 💕</textarea>
       appState.portraitPhoto = "";
       saveState();
       applyAllUI();
-      showStudioToast("Restored default chibi kitten portrait.");
     }
 
     function handleHeartPhotoUpload(input) {
@@ -3145,7 +3271,6 @@ Forever Yours 💕</textarea>
         appState.heartPhoto = ev.target.result || "";
         saveState();
         applyAllUI();
-        showStudioToast("Center heart photo updated!");
       };
       reader.readAsDataURL(file);
     }
@@ -3154,7 +3279,6 @@ Forever Yours 💕</textarea>
       appState.heartPhoto = "";
       saveState();
       applyAllUI();
-      showStudioToast("Center heart photo removed.");
     }
 
     function applyThemePreset(key) {
@@ -3200,7 +3324,6 @@ Forever Yours 💕</textarea>
       applyAllUI();
     }
 
-    /* Start Gate & Receiver Mode Controls */
     function startSurpriseNow() {
       playChime("success");
       document.body.classList.add("surprise-started");
@@ -3245,7 +3368,11 @@ Forever Yours 💕</textarea>
     }
 
     function resetAllSettings() {
-      clearFinalVideo();
+      revokeVideoBlobUrl(sessionVideoBlobUrl);
+      sessionVideoBlobUrl = "";
+      revokeVideoBlobUrl(generatedSurpriseBlobUrl);
+      generatedSurpriseBlobUrl = "";
+      uploadedVideoFileName = "";
       appState = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
       enteredCode = "";
       noClickCount = 0;
@@ -3256,6 +3383,7 @@ Forever Yours 💕</textarea>
       populateStudioInputs();
       applyAllUI();
       updatePasscodeBoxes(false);
+      showEmptyVideoPlaceholder();
       showStudioToast("Reset all settings to default.");
     }
 
@@ -3266,7 +3394,6 @@ Forever Yours 💕</textarea>
       if (appState.soundEnabled) playChime("key");
     }
 
-    /* Screen 1 Passcode Logic */
     function showPasscodeHint() {
       var fb = document.getElementById("lockFeedback");
       if (fb) fb.textContent = "Passcode is: " + appState.passcode;
@@ -3279,6 +3406,7 @@ Forever Yours 💕</textarea>
       goToScreen(3);
     }
 
+    // Passcode digit entry & verification
     function updatePasscodeBoxes(matched) {
       var boxes = document.querySelectorAll("#passcodeBoxes .passcode-box");
       var status = document.getElementById("lockSlotStatus");
@@ -3374,7 +3502,6 @@ Forever Yours 💕</textarea>
       goToScreen(1);
     }
 
-    /* Screen 3 Typewriter */
     function runSpecialQuestionTypewriter() {
       var l1 = document.getElementById("specialLine1");
       var l2 = document.getElementById("specialLine2");
@@ -3406,7 +3533,6 @@ Forever Yours 💕</textarea>
       typeFirst();
     }
 
-    /* Screen 6 Wish Letter Line-by-Line Reveal */
     function runWishLetterReveal() {
       var box = document.getElementById("wishLetterBox");
       if (!box) return;
@@ -3429,7 +3555,7 @@ Forever Yours 💕</textarea>
       }
     }
 
-    /* Canvas Floating Hearts & Confetti */
+    // Floating hearts & confetti canvas loop
     function startCanvasParticles(canvasId, heartsOnly) {
       stopParticleLoop();
       var canvas = document.getElementById(canvasId);
@@ -3439,7 +3565,6 @@ Forever Yours 💕</textarea>
 
       var width = (canvas.width = canvas.offsetWidth || 600);
       var height = (canvas.height = canvas.offsetHeight || 500);
-
       var isCrazy = !!appState.crazyMode;
       var count = isCrazy ? 42 : 24;
       var palette = [appState.colors.primary, appState.colors.panel, "#ff8da1", "#ffd166", "#ffffff"];
@@ -3511,22 +3636,20 @@ Forever Yours 💕</textarea>
       step();
     }
 
-    /* Screen 9 Proposal Finale */
+    // Proposal screen logic
     function resetProposalStage() {
       var stage = document.getElementById("proposalStage");
       if (stage) stage.classList.remove("is-celebrating", "is-sad");
-
       var heading = document.getElementById("proposalHeading");
       if (heading) heading.textContent = appState.proposalTitle;
-
       var rBox = document.getElementById("girlResponseBox");
       var wCard = document.getElementById("whyNoCard");
       var rDisp = document.getElementById("girlReplyDisplay");
-      var fRow = document.getElementById("finalSurpriseLaunchRow");
       var tease = document.getElementById("crazyTeaseBanner");
+      var launchRow = document.getElementById("finalSurpriseLaunchRow");
       if (rBox) rBox.style.display = "block";
       if (wCard) wCard.style.display = "none";
-      if (fRow) fRow.style.display = "none";
+      if (launchRow) launchRow.style.display = "none";
       if (tease) tease.textContent = "";
       if (rDisp) {
         rDisp.style.display = "none";
@@ -3541,16 +3664,16 @@ Forever Yours 💕</textarea>
         stage.classList.remove("is-sad");
         stage.classList.add("is-celebrating");
       }
-
       var heading = document.getElementById("proposalHeading");
       if (heading) {
         heading.textContent = "Together Forever " + (appState.name ? appState.name + " " : "") + "💕";
       }
-
       var rBox = document.getElementById("girlResponseBox");
       var wCard = document.getElementById("whyNoCard");
+      var launchRow = document.getElementById("finalSurpriseLaunchRow");
       if (rBox) rBox.style.display = "none";
       if (wCard) wCard.style.display = "none";
+      if (launchRow) launchRow.style.display = "flex";
 
       var input = document.getElementById("girlReplyInput");
       var replyText = input ? input.value.trim() : "";
@@ -3565,9 +3688,6 @@ Forever Yours 💕</textarea>
         }
       }
 
-      var fRow = document.getElementById("finalSurpriseLaunchRow");
-      if (fRow) fRow.style.display = "flex";
-
       startCanvasParticles("proposalCanvas", false);
     }
 
@@ -3579,7 +3699,6 @@ Forever Yours 💕</textarea>
         stage.classList.remove("is-celebrating");
         stage.classList.add("is-sad");
       }
-
       var tease = document.getElementById("crazyTeaseBanner");
       if (tease && appState.crazyMode) {
         var lines = [
@@ -3589,9 +3708,10 @@ Forever Yours 💕</textarea>
         ];
         tease.textContent = lines[(noClickCount - 1) % lines.length];
       }
-
       var rBox = document.getElementById("girlResponseBox");
       var wCard = document.getElementById("whyNoCard");
+      var launchRow = document.getElementById("finalSurpriseLaunchRow");
+      if (launchRow) launchRow.style.display = "none";
       if (rBox) rBox.style.display = "none";
       if (wCard) wCard.style.display = "block";
     }
@@ -3602,23 +3722,16 @@ Forever Yours 💕</textarea>
       if (stage) stage.classList.remove("is-sad");
       var wCard = document.getElementById("whyNoCard");
       var rBox = document.getElementById("girlResponseBox");
+      var launchRow = document.getElementById("finalSurpriseLaunchRow");
+      if (launchRow) launchRow.style.display = "none";
       if (wCard) wCard.style.display = "none";
       if (rBox) rBox.style.display = "block";
     }
 
     function openFinalVideoTheater() {
       playChime("success");
-      syncVideoTheaterDisplay();
       goToScreen("Video");
-      var vidEl = document.getElementById("finalTheaterVideo");
-      if (vidEl && vidEl.style.display !== "none" && vidEl.src) {
-        try {
-          var playPromise = vidEl.play();
-          if (playPromise && playPromise.catch) {
-            playPromise.catch(function () {});
-          }
-        } catch (e) {}
-      }
+      prepareAndPlayFinalVideo(true);
     }
 
     function replayEntireSurprise() {
@@ -3636,7 +3749,7 @@ Forever Yours 💕</textarea>
       goToScreen(1);
     }
 
-    /* Central Screen Router */
+    // Screen navigation controller
     function goToScreen(num) {
       clearScheduledTimers();
       stopParticleLoop();
@@ -3668,12 +3781,13 @@ Forever Yours 💕</textarea>
         resetProposalStage();
         startCanvasParticles("proposalCanvas", true);
       } else if (num === "Video" || num === 10) {
-        syncVideoTheaterDisplay();
-        startCanvasParticles("videoTheaterCanvas", false);
+        prepareAndPlayFinalVideo(true);
       }
     }
 
     function bindExplicitDomListeners() {
+      bindFinalVideoEvents();
+
       var startBtn = document.getElementById("startSurpriseBtn");
       if (startBtn) {
         startBtn.addEventListener("click", function (e) {
@@ -3739,16 +3853,14 @@ Forever Yours 💕</textarea>
       }
     }
 
-    /* Physical Keyboard Support */
+    // Keyboard support for passcode and modal
     document.addEventListener("keydown", function (e) {
       var tag = document.activeElement && document.activeElement.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
       var modal = document.getElementById("paymentUnlockModal");
       if (modal && modal.classList.contains("open")) {
-        if (e.key === "Escape") {
-          closePaymentModal();
-        }
+        if (e.key === "Escape") closePaymentModal();
         return;
       }
 
@@ -3773,7 +3885,7 @@ Forever Yours 💕</textarea>
       }
     });
 
-    /* Safe Initialization */
+    // Initialization entry point
     function initApp() {
       try {
         loadState();
@@ -3783,6 +3895,7 @@ Forever Yours 💕</textarea>
         updateShareLockUI();
         updatePasscodeBoxes(false);
         resetProposalStage();
+        showEmptyVideoPlaceholder();
         bindExplicitDomListeners();
       } catch (err) {
         console.error("Init error:", err);
