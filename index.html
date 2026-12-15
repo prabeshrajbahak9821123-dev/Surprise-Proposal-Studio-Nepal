@@ -2369,9 +2369,10 @@ Forever Yours 💕</textarea>
   </main>
 
   <script>
-    var STORAGE_KEY = "anniversary_proposal_surprise_v9";
-    var SAVED_SNAPSHOT_KEY = "anniversary_proposal_saved_snapshot_v1";
-    var MAX_SHARE_HASH_CHARS = 32000;
+    var STORAGE_KEY = "anniversary_proposal_surprise_v11";
+    var SAVED_SNAPSHOT_KEY = "anniversary_proposal_saved_snapshot_v3";
+    var MAX_SHARE_HASH_CHARS = 240000;
+    var PHOTO_SLOTS_TOTAL = 6; // 1 oval portrait + 1 center heart + 4 circle collage photos
 
     var DEFAULT_ANNIVERSARY_QUESTIONS = [
       { q: "1. What is my favorite memory with you so far?", options: ["Our first laugh together", "Late night talks", "Every single moment", "Our next adventure"] },
@@ -2398,90 +2399,6 @@ Forever Yours 💕</textarea>
       { q: "9. What is the best part of another amazing year for you?", options: ["Growing wiser & happier", "Brand new memories", "Feeling deeply loved", "Living your best chapter"] },
       { q: "10. Are you ready for the happiest birthday surprise ahead?", options: ["Yes, bring on the happiness! 🎉", "So excited & happy! 💖", "Ready to celebrate!", "Let's go! 🎈"] }
     ];
-
-    /**
-     * Generates a crisp, high-contrast PNG data URI of the user's 29x29 QR matrix
-     * so the QR image displays immediately across all phones, reloads, and resets
-     * without relying solely on external files or network availability.
-     */
-    function buildEmbeddedQrDataUrl() {
-      var rows = [
-        "1111111011110101010101111111",
-        "1000001010110011000101000001",
-        "101110101100101011001011101",
-        "1011101010111001110101011101",
-        "1011101011101100101101011101",
-        "1000001010010111010101000001",
-        "1111111010101010101011111111",
-        "0000000011011101101000000000",
-        "1101011010110011011101011101",
-        "1011001111001110100111010010",
-        "0111110010110101110010111011",
-        "1111011101001111001110110101",
-        "1111011010110111011001011011",
-        "0111101101101100101110101100",
-        "1111010110110011101001101011",
-        "0110111011001010110111010110",
-        "1101011101110101100101110101",
-        "0111010110101110110110101110",
-        "1010111001110110101111101011",
-        "0101101110101101100101011101",
-        "1101110101110101110110110101",
-        "0000000010111011010111111101",
-        "1111111011010110101110000010",
-        "1000001010111001110110111011",
-        "1011101011101101001110111010",
-        "1011101010010111101010111011",
-        "1011101011011010110110000010",
-        "1000001010110111011011111111",
-        "1111111011010101101101011010"
-      ];
-      var size = rows.length;
-      var cell = 10;
-      var quiet = 3;
-      var totalPx = (size + quiet * 2) * cell;
-
-      try {
-        var c = document.createElement("canvas");
-        c.width = totalPx;
-        c.height = totalPx;
-        var ctx = c.getContext("2d");
-        if (ctx) {
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, totalPx, totalPx);
-          ctx.fillStyle = "#0b0d10";
-          for (var r = 0; r < size; r++) {
-            var line = rows[r];
-            for (var col = 0; col < size; col++) {
-              if (line.charAt(col) === "1") {
-                ctx.fillRect((col + quiet) * cell, (r + quiet) * cell, cell, cell);
-              }
-            }
-          }
-          var pngUrl = c.toDataURL("image/png");
-          if (pngUrl && pngUrl.indexOf("data:image/png") === 0) {
-            return pngUrl;
-          }
-        }
-      } catch (e) {}
-
-      var svgParts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="' + totalPx + '" height="' + totalPx + '" viewBox="0 0 ' + totalPx + ' ' + totalPx + '">',
-        '<rect width="' + totalPx + '" height="' + totalPx + '" fill="#ffffff"/>'
-      ];
-      for (var r2 = 0; r2 < size; r2++) {
-        var l2 = rows[r2];
-        for (var c2 = 0; c2 < size; c2++) {
-          if (l2.charAt(c2) === "1") {
-            svgParts.push('<rect x="' + ((c2 + quiet) * cell) + '" y="' + ((r2 + quiet) * cell) + '" width="' + cell + '" height="' + cell + '" fill="#0b0d10"/>');
-          }
-        }
-      }
-      svgParts.push("</svg>");
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgParts.join(""));
-    }
-
-    var EMBEDDED_QR_DATA_URL = buildEmbeddedQrDataUrl();
 
     var THEME_PRESETS = {
       dusty_pink: { primary: "#b83d35", panel: "#dfa3b3", cream: "#faf6f5", ink: "#8c2323", star: "#d16b86", watermark: "#f3e4e7" },
@@ -2535,8 +2452,42 @@ Forever Yours 💕</textarea>
     var hasUnsavedChanges = true;
     var savedSharePayload = null;
     var lastPhotoUrlStatusNote = "";
+    var activePhotoTargetMaxChars = 9000;
 
-    function compressPhotoDataUrl(dataUrl, maxDim, quality) {
+    function getAllPhotoArray() {
+      var circles = Array.isArray(appState.circlePhotos) ? appState.circlePhotos : ["", "", "", ""];
+      return [
+        appState.portraitPhoto || "",
+        appState.heartPhoto || "",
+        circles[0] || "",
+        circles[1] || "",
+        circles[2] || "",
+        circles[3] || ""
+      ];
+    }
+
+    function countActivePhotos() {
+      var arr = getAllPhotoArray();
+      var count = 0;
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i] && typeof arr[i] === "string" && arr[i].length > 0) {
+          count++;
+        }
+      }
+      return count;
+    }
+
+    function computePerPhotoBudgetChars() {
+      var activeCount = Math.max(1, countActivePhotos());
+      var availableForPhotos = MAX_SHARE_HASH_CHARS - 9000;
+      return Math.max(2600, Math.floor(availableForPhotos / activeCount));
+    }
+
+    /**
+     * Compresses an image data URL into a clean JPEG thumbnail sized to fit cleanly
+     * inside a URL-safe #cfg= link so every saved photo reaches the receiver's device.
+     */
+    function compressPhotoToBudget(dataUrl, maxDim, initialQuality, maxChars) {
       return new Promise(function (resolve) {
         if (!dataUrl || typeof dataUrl !== "string") {
           resolve("");
@@ -2546,70 +2497,113 @@ Forever Yours 💕</textarea>
           resolve(dataUrl);
           return;
         }
-        var targetMax = maxDim || 320;
-        var targetQuality = typeof quality === "number" ? quality : 0.68;
+
+        var startDim = maxDim || 150;
+        var startQuality = typeof initialQuality === "number" ? initialQuality : 0.56;
+        var byteCap = maxChars || activePhotoTargetMaxChars;
 
         try {
           var img = new Image();
           img.onload = function () {
             try {
-              var w = img.naturalWidth || img.width || 1;
-              var h = img.naturalHeight || img.height || 1;
-              var scale = Math.min(1, targetMax / Math.max(w, h));
-              var outW = Math.max(1, Math.round(w * scale));
-              var outH = Math.max(1, Math.round(h * scale));
+              var natW = img.naturalWidth || img.width || 1;
+              var natH = img.naturalHeight || img.height || 1;
+              var dims = [startDim, Math.round(startDim * 0.78), Math.round(startDim * 0.6), 76];
+              var qualities = [startQuality, 0.44, 0.34, 0.25];
+              var bestCandidate = "";
 
-              var canvas = document.createElement("canvas");
-              canvas.width = outW;
-              canvas.height = outH;
-              var ctx = canvas.getContext("2d");
-              if (!ctx) {
-                resolve(dataUrl.length <= 45000 ? dataUrl : "");
-                return;
+              for (var d = 0; d < dims.length; d++) {
+                var side = Math.max(36, dims[d]);
+                var scale = Math.min(1, side / Math.max(natW, natH));
+                var outW = Math.max(1, Math.round(natW * scale));
+                var outH = Math.max(1, Math.round(natH * scale));
+
+                var canvas = document.createElement("canvas");
+                canvas.width = outW;
+                canvas.height = outH;
+                var ctx = canvas.getContext("2d");
+                if (!ctx) continue;
+
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, outW, outH);
+                ctx.drawImage(img, 0, 0, outW, outH);
+
+                for (var q = 0; q < qualities.length; q++) {
+                  var jpegUrl = canvas.toDataURL("image/jpeg", qualities[q]);
+                  if (jpegUrl && jpegUrl.indexOf("data:image/") === 0) {
+                    if (!bestCandidate || jpegUrl.length < bestCandidate.length) {
+                      bestCandidate = jpegUrl;
+                    }
+                    if (jpegUrl.length <= byteCap) {
+                      resolve(jpegUrl);
+                      return;
+                    }
+                  }
+                }
               }
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(0, 0, outW, outH);
-              ctx.drawImage(img, 0, 0, outW, outH);
-              var compressed = canvas.toDataURL("image/jpeg", targetQuality);
-              if (compressed && compressed.length < dataUrl.length) {
-                resolve(compressed);
+
+              if (bestCandidate) {
+                resolve(bestCandidate);
               } else {
-                resolve(dataUrl);
+                resolve(dataUrl.length <= byteCap ? dataUrl : "");
               }
             } catch (err) {
-              resolve(dataUrl.length <= 45000 ? dataUrl : "");
+              resolve(dataUrl.length <= byteCap ? dataUrl : "");
             }
           };
           img.onerror = function () {
-            resolve(dataUrl.length <= 45000 ? dataUrl : "");
+            resolve(dataUrl.length <= byteCap ? dataUrl : "");
           };
           img.src = dataUrl;
         } catch (e) {
-          resolve(dataUrl.length <= 45000 ? dataUrl : "");
+          resolve(dataUrl.length <= byteCap ? dataUrl : "");
         }
       });
     }
 
-    function compressAllStatePhotos() {
+    function compressPhotoDataUrl(dataUrl, maxDim, quality) {
+      return compressPhotoToBudget(dataUrl, maxDim || 156, typeof quality === "number" ? quality : 0.56, activePhotoTargetMaxChars);
+    }
+
+    function compressPhotosWithTier(tier) {
+      var perBudget = tier === "ultra"
+        ? Math.max(2400, Math.floor(computePerPhotoBudgetChars() * 0.58))
+        : (tier === "compact"
+          ? Math.max(3000, Math.floor(computePerPhotoBudgetChars() * 0.78))
+          : computePerPhotoBudgetChars());
+
+      activePhotoTargetMaxChars = perBudget;
+
+      var portraitDim = tier === "ultra" ? 96 : (tier === "compact" ? 124 : 154);
+      var heartDim = tier === "ultra" ? 104 : (tier === "compact" ? 132 : 164);
+      var circleDim = tier === "ultra" ? 78 : (tier === "compact" ? 96 : 120);
+      var q = tier === "ultra" ? 0.38 : (tier === "compact" ? 0.48 : 0.56);
+
       var portraitPromise = appState.portraitPhoto
-        ? compressPhotoDataUrl(appState.portraitPhoto, 260, 0.65)
+        ? compressPhotoToBudget(appState.portraitPhoto, portraitDim, q, perBudget)
         : Promise.resolve("");
       var heartPromise = appState.heartPhoto
-        ? compressPhotoDataUrl(appState.heartPhoto, 320, 0.66)
+        ? compressPhotoToBudget(appState.heartPhoto, heartDim, q, perBudget)
         : Promise.resolve("");
       var circlePromises = (appState.circlePhotos || ["", "", "", ""]).map(function (src) {
-        return src ? compressPhotoDataUrl(src, 180, 0.62) : Promise.resolve("");
+        return src ? compressPhotoToBudget(src, circleDim, q, perBudget) : Promise.resolve("");
       });
 
       return Promise.all([portraitPromise, heartPromise, Promise.all(circlePromises)]).then(function (res) {
-        appState.portraitPhoto = res[0] || "";
-        appState.heartPhoto = res[1] || "";
-        appState.circlePhotos = Array.isArray(res[2]) ? res[2] : ["", "", "", ""];
         return {
-          portraitPhoto: appState.portraitPhoto,
-          heartPhoto: appState.heartPhoto,
-          circlePhotos: appState.circlePhotos.slice()
+          portraitPhoto: res[0] || "",
+          heartPhoto: res[1] || "",
+          circlePhotos: Array.isArray(res[2]) ? res[2] : ["", "", "", ""]
         };
+      });
+    }
+
+    function compressAllStatePhotos() {
+      return compressPhotosWithTier("standard").then(function (bundle) {
+        appState.portraitPhoto = bundle.portraitPhoto;
+        appState.heartPhoto = bundle.heartPhoto;
+        appState.circlePhotos = bundle.circlePhotos.slice();
+        return bundle;
       });
     }
 
@@ -2642,7 +2636,7 @@ Forever Yours 💕</textarea>
         shareBtn.classList.toggle("is-locked-share", !canShare);
         if (canShare) {
           shareBtn.textContent = "📤 Share Now";
-          shareBtn.title = "Share directly in Receiver Mode";
+          shareBtn.title = "Share directly in Receiver Mode with all saved photos & settings";
         } else {
           shareBtn.textContent = "🔒 Share Now (Save First)";
           shareBtn.title = "Click Save first to enable Share Now";
@@ -2722,11 +2716,13 @@ Forever Yours 💕</textarea>
         finalVideoUrl: appState.finalVideoUrl,
         anniversaryQuestions: appState.anniversaryQuestions,
         birthdayQuestions: appState.birthdayQuestions,
+        donated: !!appState.donated,
         crazyMode: appState.crazyMode,
         crazyMood: appState.crazyMood,
         colors: appState.colors,
         btnShape: appState.btnShape,
         cardFrame: appState.cardFrame,
+        photoSource: appState.photoSource || "gallery",
         receiverMode: !!forReceiverMode
       };
     }
@@ -2735,43 +2731,48 @@ Forever Yours 💕</textarea>
       return "#cfg=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payloadObj)))));
     }
 
+    function decodePayloadFromHash(hashStr) {
+      if (!hashStr || hashStr.indexOf("#cfg=") !== 0) return null;
+      try {
+        var raw = decodeURIComponent(hashStr.slice(5));
+        return JSON.parse(decodeURIComponent(escape(atob(raw))));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function countPhotosInPayload(p) {
+      if (!p) return 0;
+      var total = 0;
+      if (p.portraitPhoto) total++;
+      if (p.heartPhoto) total++;
+      if (Array.isArray(p.circlePhotos)) {
+        for (var i = 0; i < p.circlePhotos.length; i++) {
+          if (p.circlePhotos[i]) total++;
+        }
+      }
+      return total;
+    }
+
     function buildSharePayloadWithSizeCheck(forReceiverMode, basePayload) {
       var candidate = JSON.parse(JSON.stringify(basePayload || buildSharePayload(forReceiverMode)));
       candidate.receiverMode = !!forReceiverMode;
 
       var fullHash = encodePayloadToHash(candidate);
-      if (fullHash.length <= MAX_SHARE_HASH_CHARS) {
-        var hasAnyPhoto = !!(candidate.portraitPhoto || candidate.heartPhoto || (candidate.circlePhotos || []).some(Boolean));
-        lastPhotoUrlStatusNote = hasAnyPhoto
-          ? "Saved photos compressed & included in share link."
-          : "No custom photos set.";
-        return { payload: candidate, hash: fullHash, photosIncluded: hasAnyPhoto };
-      }
-
-      // If all photos together exceed URL length limit, try keeping portrait + heart photo first
-      var partial = JSON.parse(JSON.stringify(candidate));
-      partial.circlePhotos = ["", "", "", ""];
-      var partialHash = encodePayloadToHash(partial);
-      if (partialHash.length <= MAX_SHARE_HASH_CHARS) {
-        lastPhotoUrlStatusNote = "Portrait & heart photos fit in link; some circle photos were too large for URL.";
-        return { payload: partial, hash: partialHash, photosIncluded: !!(partial.portraitPhoto || partial.heartPhoto) };
-      }
-
-      // Fallback: strip photos from URL hash so the link stays shareable on all messengers
-      partial.portraitPhoto = "";
-      partial.heartPhoto = "";
-      var strippedHash = encodePayloadToHash(partial);
-      lastPhotoUrlStatusNote = "Photos saved locally, but total image size was too large for a share link URL.";
-      return { payload: partial, hash: strippedHash, photosIncluded: false };
+      var includedCount = countPhotosInPayload(candidate);
+      lastPhotoUrlStatusNote = includedCount > 0
+        ? ("All " + includedCount + " saved photo(s) & customizations packed for receiver.")
+        : "All saved customizations packed for receiver.";
+      return { payload: candidate, hash: fullHash, photosIncluded: includedCount > 0 };
     }
 
     function saveState() {
       try {
         var storable = JSON.parse(JSON.stringify(appState));
-        if (storable.portraitPhoto && storable.portraitPhoto.length > 220000) storable.portraitPhoto = "";
-        if (storable.heartPhoto && storable.heartPhoto.length > 220000) storable.heartPhoto = "";
+        if (storable.portraitPhoto && storable.portraitPhoto.length > 260000) storable.portraitPhoto = "";
+        if (storable.heartPhoto && storable.heartPhoto.length > 260000) storable.heartPhoto = "";
         storable.circlePhotos = storable.circlePhotos.map(function (src) {
-          return src && src.length <= 160000 ? src : "";
+          return src && src.length <= 200000 ? src : "";
         });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(storable));
 
@@ -2787,25 +2788,50 @@ Forever Yours 💕</textarea>
       var saveBtn = document.getElementById("saveStudioBtn");
       if (saveBtn) saveBtn.disabled = true;
 
-      compressAllStatePhotos().then(function (photoBundle) {
+      var desiredPhotoCount = countActivePhotos();
+
+      compressPhotosWithTier("standard").then(function (photoBundle) {
         var snapshotObj = buildSharePayload(false, photoBundle);
-        snapshotObj.donated = !!appState.donated;
-
-        try {
-          localStorage.setItem(SAVED_SNAPSHOT_KEY, JSON.stringify(snapshotObj));
-        } catch (e) {}
-
         var built = buildSharePayloadWithSizeCheck(true, snapshotObj);
-        savedSharePayload = built.payload;
+
+        if (desiredPhotoCount > 0 && countPhotosInPayload(built.payload) < desiredPhotoCount) {
+          return compressPhotosWithTier("compact").then(function (compactBundle) {
+            var compactObj = buildSharePayload(false, compactBundle);
+            var builtCompact = buildSharePayloadWithSizeCheck(true, compactObj);
+            if (countPhotosInPayload(builtCompact.payload) < desiredPhotoCount) {
+              return compressPhotosWithTier("ultra").then(function (ultraBundle) {
+                var ultraObj = buildSharePayload(false, ultraBundle);
+                return { bundle: ultraBundle, built: buildSharePayloadWithSizeCheck(true, ultraObj) };
+              });
+            }
+            return { bundle: compactBundle, built: builtCompact };
+          });
+        }
+        return { bundle: photoBundle, built: built };
+      }).then(function (packResult) {
+        var finalBundle = packResult.bundle;
+        var finalBuilt = packResult.built;
+
+        appState.portraitPhoto = finalBundle.portraitPhoto || "";
+        appState.heartPhoto = finalBundle.heartPhoto || "";
+        appState.circlePhotos = Array.isArray(finalBundle.circlePhotos)
+          ? finalBundle.circlePhotos.slice(0, 4)
+          : ["", "", "", ""];
+
+        savedSharePayload = finalBuilt.payload;
         isSavedSnapshotReady = true;
         hasUnsavedChanges = false;
+
+        try {
+          localStorage.setItem(SAVED_SNAPSHOT_KEY, JSON.stringify(buildSharePayload(false, finalBundle)));
+        } catch (e) {}
 
         saveState();
         applyAllUI();
         updateSaveAndShareUI();
         playChime("success");
 
-        var msg = "Saved! Share Now is now unlocked. " + (lastPhotoUrlStatusNote || "");
+        var msg = "Saved! Share Now is ready. " + (lastPhotoUrlStatusNote || "");
         showStudioToast(msg.trim());
       }).catch(function () {
         var fallbackObj = buildSharePayload(false);
@@ -2816,18 +2842,52 @@ Forever Yours 💕</textarea>
         saveState();
         applyAllUI();
         updateSaveAndShareUI();
-        showStudioToast("Saved! Share Now is now unlocked.");
+        showStudioToast("Saved! Share Now is ready.");
       }).finally(function () {
         if (saveBtn) saveBtn.disabled = false;
       });
     }
 
+    function applyParsedConfigToState(parsed, fromUrlHash) {
+      if (!parsed || typeof parsed !== "object") return;
+      for (var key in parsed) {
+        if (Object.prototype.hasOwnProperty.call(parsed, key)) {
+          appState[key] = parsed[key];
+        }
+      }
+      if (!Array.isArray(appState.circlePhotos) || appState.circlePhotos.length !== 4) {
+        var cArr = Array.isArray(appState.circlePhotos) ? appState.circlePhotos.slice(0, 4) : [];
+        while (cArr.length < 4) cArr.push("");
+        appState.circlePhotos = cArr;
+      }
+      if (!Array.isArray(appState.anniversaryQuestions) || appState.anniversaryQuestions.length !== 10) {
+        appState.anniversaryQuestions = JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS));
+      }
+      if (!Array.isArray(appState.birthdayQuestions) || appState.birthdayQuestions.length !== 10) {
+        appState.birthdayQuestions = JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS));
+      }
+      if (!appState.colors || typeof appState.colors !== "object") {
+        appState.colors = JSON.parse(JSON.stringify(DEFAULT_CONFIG.colors));
+      }
+      appState.donated = !!parsed.donated;
+      appState.receiverMode = !!parsed.receiverMode;
+
+      if (fromUrlHash) {
+        isSavedSnapshotReady = true;
+        hasUnsavedChanges = false;
+        savedSharePayload = buildSharePayload(true, appState);
+      } else if (isSavedSnapshotReady && !savedSharePayload) {
+        savedSharePayload = buildSharePayload(true, appState);
+      }
+    }
+
     function loadState() {
       try {
         var parsed = null;
+        var fromUrlHash = false;
         if (window.location.hash && window.location.hash.indexOf("#cfg=") === 0) {
-          var raw = decodeURIComponent(window.location.hash.slice(5));
-          parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+          parsed = decodePayloadFromHash(window.location.hash);
+          fromUrlHash = !!parsed;
         }
         if (!parsed) {
           var savedSnap = localStorage.getItem(SAVED_SNAPSHOT_KEY);
@@ -2842,1641 +2902,19 @@ Forever Yours 💕</textarea>
           var saved = localStorage.getItem(STORAGE_KEY);
           if (saved) parsed = JSON.parse(saved);
         }
-        if (parsed && typeof parsed === "object") {
-          for (var key in parsed) {
-            if (Object.prototype.hasOwnProperty.call(parsed, key)) {
-              appState[key] = parsed[key];
-            }
-          }
-          if (!Array.isArray(appState.circlePhotos) || appState.circlePhotos.length !== 4) {
-            appState.circlePhotos = ["", "", "", ""];
-          }
-          if (!Array.isArray(appState.anniversaryQuestions) || appState.anniversaryQuestions.length !== 10) {
-            appState.anniversaryQuestions = JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS));
-          }
-          if (!Array.isArray(appState.birthdayQuestions) || appState.birthdayQuestions.length !== 10) {
-            appState.birthdayQuestions = JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS));
-          }
-          appState.donated = !!parsed.donated;
-          appState.receiverMode = !!parsed.receiverMode;
-          if (isSavedSnapshotReady && !savedSharePayload) {
-            savedSharePayload = buildSharePayload(true, appState);
-          }
-        }
+        applyParsedConfigToState(parsed, fromUrlHash);
       } catch (e) {}
     }
 
-    function loadState() {
-      try {
-        var parsed = null;
-        if (window.location.hash && window.location.hash.indexOf("#cfg=") === 0) {
-          var raw = decodeURIComponent(window.location.hash.slice(5));
-          parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
-        }
-        if (!parsed) {
-          var saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) parsed = JSON.parse(saved);
-        }
-        if (parsed && typeof parsed === "object") {
-          for (var key in parsed) {
-            if (Object.prototype.hasOwnProperty.call(parsed, key)) {
-              appState[key] = parsed[key];
-            }
-          }
-          if (!Array.isArray(appState.circlePhotos) || appState.circlePhotos.length !== 4) {
-            appState.circlePhotos = ["", "", "", ""];
-          }
-          if (!Array.isArray(appState.anniversaryQuestions) || appState.anniversaryQuestions.length !== 10) {
-            appState.anniversaryQuestions = JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS));
-          }
-          if (!Array.isArray(appState.birthdayQuestions) || appState.birthdayQuestions.length !== 10) {
-            appState.birthdayQuestions = JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS));
-          }
-          appState.donated = !!parsed.donated;
-          appState.receiverMode = !!parsed.receiverMode;
-        }
-      } catch (e) {}
-    }
-
-    function showStudioToast(msg) {
-      var el = document.getElementById("studioToast");
-      if (el) el.textContent = msg || "";
-    }
-
-    function updateDonatedUI() {
-      var badge = document.getElementById("donatedStatusBadge");
-      var btn = document.getElementById("donateOptionBtn");
-      if (appState.donated) {
-        if (badge) {
-          badge.classList.add("is-donated");
-          badge.textContent = "Donated 💖";
-        }
-        if (btn) {
-          btn.classList.add("active-toggle");
-          btn.textContent = "Donated 💖";
-        }
-      } else {
-        if (badge) {
-          badge.classList.remove("is-donated");
-          badge.textContent = "💝 Supporter";
-        }
-        if (btn) {
-          btn.classList.remove("active-toggle");
-          btn.textContent = "Donate ❤️";
-        }
-      }
-    }
-
-    function handleDonateOptionClick() {
-      appState.donated = !appState.donated;
-      markStateDirty();
-      saveState();
-      updateDonatedUI();
-      if (appState.donated) {
-        playChime("success");
-        showStudioToast("Marked as Donated 💖 — click Save if you want to lock this in your saved snapshot.");
-      } else {
-        playChime("key");
-        showStudioToast("Donation status set back to Donate ❤️");
-      }
-    }
-
-    function buildReceiverShareUrl() {
-      var payloadForUrl = savedSharePayload || buildSharePayload(true);
-      var checked = buildSharePayloadWithSizeCheck(true, payloadForUrl);
-      var baseUrl = window.location.href.split("#")[0];
-      return baseUrl + checked.hash;
-    }
-
-    function executeCopyShareLink() {
-      var url = buildReceiverShareUrl();
-      var ok = false;
-      try {
-        var ta = document.createElement("textarea");
-        ta.value = url;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "absolute";
-        ta.style.left = "-9999px";
-        document.body.appendChild(ta);
-        ta.select();
-        ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-      } catch (e) {}
-      playChime("success");
-      showStudioToast(ok ? "Share link copied! Opens directly in Receiver Mode 💌" : "Share link ready — copy from address bar!");
-    }
-
-    function executeNativeShareLink() {
-      if (!isSavedSnapshotReady || hasUnsavedChanges || !savedSharePayload) {
-        playChime("error");
-        showStudioToast("Please click Save first before using Share Now!");
-        return;
-      }
-      var url = buildReceiverShareUrl();
-      var titleText = (appState.occasion + " " + appState.name).trim() || "Special Surprise";
-      playChime("success");
-      if (navigator.share) {
-        navigator.share({
-          title: titleText,
-          text: appState.frontLine || "Open your special surprise!",
-          url: url
-        }).then(function () {
-          showStudioToast("Shared directly in Receiver Mode! 💌");
-        }).catch(function () {
-          executeCopyShareLink();
-        });
-      } else {
-        executeCopyShareLink();
-      }
-    }
-
-    function clearScheduledTimers() {
-      for (var i = 0; i < activeTimers.length; i++) {
-        clearTimeout(activeTimers[i]);
-      }
-      activeTimers = [];
-    }
-
-    function stopParticleLoop() {
-      if (fxAnimationId) {
-        cancelAnimationFrame(fxAnimationId);
-        fxAnimationId = null;
-      }
-    }
-
-    function buildOvalHearts() {
-      var group = document.getElementById("ovalHeartBorder");
-      if (!group) return;
-      group.innerHTML = "";
-      var total = 34;
-      for (var i = 0; i < total; i++) {
-        var angle = (i / total) * Math.PI * 2;
-        var x = 130 + 98 * Math.cos(angle);
-        var y = 160 + 126 * Math.sin(angle);
-        var deg = (angle * 180) / Math.PI + 90;
-        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", "M0,-5 C-3,-9 -9,-7 -9,-2 C-9,3 0,8 0,10 C0,8 9,3 9,-2 C9,-7 3,-9 0,-5 Z");
-        path.setAttribute("fill", i % 2 === 0 ? "#d96b86" : "#e88ca3");
-        path.setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") rotate(" + deg.toFixed(1) + ") scale(0.85)");
-        group.appendChild(path);
-      }
-    }
-
-    function renderCirclePhotoSlots() {
-      var grid = document.getElementById("circleSlotsGrid");
-      if (!grid) return;
-      grid.innerHTML = "";
-      var icons = ["💑", "🥰", "🌸", "💍"];
-      for (var i = 0; i < 4; i++) {
-        (function (idx) {
-          var card = document.createElement("div");
-          card.className = "circle-slot-card";
-
-          var thumb = document.createElement("div");
-          thumb.className = "circle-slot-thumb";
-          if (appState.circlePhotos[idx]) {
-            var img = document.createElement("img");
-            img.src = appState.circlePhotos[idx];
-            img.alt = "Circle " + (idx + 1);
-            thumb.appendChild(img);
-          } else {
-            thumb.textContent = icons[idx];
-          }
-
-          var label = document.createElement("div");
-          label.style.fontSize = "11px";
-          label.style.fontWeight = "700";
-          label.textContent = "Circle " + (idx + 1);
-
-          var btnWrap = document.createElement("div");
-          btnWrap.style.display = "flex";
-          btnWrap.style.gap = "4px";
-          btnWrap.style.flexWrap = "wrap";
-          btnWrap.style.justifyContent = "center";
-
-          var upLabel = document.createElement("label");
-          upLabel.className = "mini-btn";
-          upLabel.style.padding = "3px 8px";
-          upLabel.style.fontSize = "11px";
-          upLabel.style.cursor = "pointer";
-          upLabel.textContent = "Add";
-
-          var fileInp = document.createElement("input");
-          fileInp.type = "file";
-          fileInp.accept = "image/*";
-          fileInp.style.display = "none";
-          if (appState.photoSource === "photo") {
-            fileInp.setAttribute("capture", "environment");
-          }
-          fileInp.onchange = function () {
-            var f = fileInp.files && fileInp.files[0];
-            if (!f) return;
-            var reader = new FileReader();
-            reader.onload = function (ev) {
-              compressPhotoDataUrl(ev.target.result || "", 180, 0.62).then(function (compressed) {
-                appState.circlePhotos[idx] = compressed;
-                markStateDirty();
-                saveState();
-                renderCirclePhotoSlots();
-                syncCollageDisplay();
-                showStudioToast("Circle " + (idx + 1) + " photo compressed — click Save to include in Share Now.");
-              });
-            };
-            reader.readAsDataURL(f);
-          };
-          upLabel.appendChild(fileInp);
-
-          var remBtn = document.createElement("button");
-          remBtn.type = "button";
-          remBtn.className = "mini-btn";
-          remBtn.style.padding = "3px 8px";
-          remBtn.style.fontSize = "11px";
-          remBtn.textContent = "Remove";
-          remBtn.onclick = function () {
-            appState.circlePhotos[idx] = "";
-            markStateDirty();
-            saveState();
-            renderCirclePhotoSlots();
-            syncCollageDisplay();
-          };
-
-          btnWrap.appendChild(upLabel);
-          btnWrap.appendChild(remBtn);
-
-          card.appendChild(thumb);
-          card.appendChild(label);
-          card.appendChild(btnWrap);
-          grid.appendChild(card);
-        })(i);
-      }
-    }
-
-    function syncCollageDisplay() {
-      var titleEl = document.getElementById("collageArchTitle");
-      if (titleEl) titleEl.textContent = appState.heartTitle || "Our Favorite Moments";
-
-      var heartImg = document.getElementById("collageHeartImg");
-      if (heartImg) {
-        if (appState.heartPhoto) {
-          heartImg.setAttribute("href", appState.heartPhoto);
-          heartImg.style.display = "block";
-        } else {
-          heartImg.setAttribute("href", "");
-          heartImg.style.display = "none";
-        }
-      }
-
-      for (var i = 0; i < 4; i++) {
-        var cImg = document.getElementById("collageCircleImg" + (i + 1));
-        if (!cImg) continue;
-        if (appState.circlePhotos[i]) {
-          cImg.setAttribute("href", appState.circlePhotos[i]);
-          cImg.style.display = "block";
-        } else {
-          cImg.setAttribute("href", "");
-          cImg.style.display = "none";
-        }
-      }
-    }
-
-    function syncVideoTheaterDisplay() {
-      var tTitle = document.getElementById("theaterTitleHeading");
-      var tNote = document.getElementById("theaterNoteText");
-      var vidEl = document.getElementById("finalTheaterVideo");
-      var frameEl = document.getElementById("videoTheaterFrame");
-
-      if (tTitle) tTitle.textContent = appState.finalVideoTitle || "Final Surprise Video ✨";
-      if (tNote) tNote.textContent = appState.finalVideoNote || "You said YES! Here is my final surprise for you 💖";
-
-      var activeVideoSrc = runtimeVideoBlobUrl || (appState.finalVideoUrl || "").trim();
-      if (activeVideoSrc) {
-        if (vidEl) {
-          vidEl.src = activeVideoSrc;
-          vidEl.style.display = "block";
-          vidEl.load();
-        }
-        if (frameEl) frameEl.style.display = "block";
-      } else {
-        if (vidEl) {
-          try { vidEl.pause(); } catch (e) {}
-          vidEl.removeAttribute("src");
-          vidEl.style.display = "none";
-        }
-        if (frameEl) frameEl.style.display = "none";
-      }
-    }
-
-    function applyAllUI() {
-      var root = document.documentElement;
-      root.style.setProperty("--terracotta", appState.colors.primary);
-      root.style.setProperty("--terracotta-dark", appState.colors.primary);
-      root.style.setProperty("--panel-pink", appState.colors.panel);
-      root.style.setProperty("--bg-cream", appState.colors.cream);
-      root.style.setProperty("--burgundy-text", appState.colors.ink);
-      root.style.setProperty("--star-color", appState.colors.star || appState.colors.panel);
-      root.style.setProperty("--heart-watermark", appState.colors.watermark || "#f3e4e7");
-
-      document.body.classList.remove("btn-shape-pill", "btn-shape-rounded", "btn-shape-sharp");
-      document.body.classList.add("btn-shape-" + (appState.btnShape || "pill"));
-      document.body.classList.toggle("crazy-mode-active", !!appState.crazyMode);
-
-      var crazyBtn = document.getElementById("crazyToggleBtn");
-      if (crazyBtn) {
-        crazyBtn.classList.toggle("active-toggle", !!appState.crazyMode);
-        crazyBtn.textContent = appState.crazyMode ? "🤪 Crazy & Good: ON" : "✨ Crazy & Good: OFF";
-      }
-
-      var card = document.getElementById("phoneCard");
-      if (card) {
-        card.classList.remove("card-double", "card-minimal");
-        if (appState.cardFrame === "double") card.classList.add("card-double");
-        if (appState.cardFrame === "minimal") card.classList.add("card-minimal");
-      }
-
-      var fullOccasion = (appState.occasion + " " + appState.name).trim();
-      var gBadge = document.getElementById("gateOccasionBadge");
-      var fBadge = document.getElementById("frontOccasionBadge");
-      var cArch = document.getElementById("celebrationArchText");
-      if (gBadge) gBadge.textContent = fullOccasion;
-      if (fBadge) fBadge.textContent = fullOccasion;
-      if (cArch) cArch.textContent = fullOccasion;
-
-      var gLine = document.getElementById("gateFrontLine");
-      var fLine = document.getElementById("frontCustomLine");
-      if (gLine) gLine.textContent = appState.frontLine;
-      if (fLine) fLine.textContent = appState.frontLine;
-
-      var gHint = document.getElementById("gateHintBadge");
-      var lHint = document.getElementById("lockHintBtn");
-      if (gHint) gHint.textContent = "Passcode Hint: " + appState.passcode;
-      if (lHint) lHint.textContent = "Hint: " + appState.passcode;
-
-      var portraitImg = document.getElementById("customPortraitImg");
-      if (portraitImg) {
-        if (appState.portraitPhoto) {
-          portraitImg.setAttribute("href", appState.portraitPhoto);
-          portraitImg.style.display = "block";
-        } else {
-          portraitImg.setAttribute("href", "");
-          portraitImg.style.display = "none";
-        }
-      }
-
-      var heartThumb = document.getElementById("studioHeartThumb");
-      if (heartThumb) {
-        if (appState.heartPhoto) {
-          heartThumb.innerHTML = "<img src=\"" + appState.heartPhoto + "\" alt=\"Heart\" />";
-        } else {
-          heartThumb.textContent = "💖";
-        }
-      }
-
-      var isSunflower = appState.proposalFlower === "sunflower";
-      var roseBtn = document.getElementById("flowerRoseBtn");
-      var sunBtn = document.getElementById("flowerSunflowerBtn");
-      if (roseBtn) roseBtn.classList.toggle("active", !isSunflower);
-      if (sunBtn) sunBtn.classList.toggle("active", isSunflower);
-
-      var roseSvg = document.getElementById("svgFlowerRose");
-      var sunSvg = document.getElementById("svgFlowerSunflower");
-      if (roseSvg) roseSvg.style.display = isSunflower ? "none" : "block";
-      if (sunSvg) sunSvg.style.display = isSunflower ? "block" : "none";
-
-      var pTitle = document.getElementById("proposalHeading");
-      var pLine = document.getElementById("proposalCustomLine");
-      var wTitle = document.getElementById("whyNoDisplayTitle");
-      var wText = document.getElementById("whyNoDisplayText");
-      if (pTitle) pTitle.textContent = appState.proposalTitle;
-      if (pLine) pLine.textContent = appState.proposalLine;
-      if (wTitle) wTitle.textContent = appState.whyNoTitle;
-      if (wText) wText.textContent = appState.whyNoLine;
-
-      var soundText = appState.soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
-      var gSound = document.getElementById("gateSoundBtn");
-      var lSound = document.getElementById("lockSoundBtn");
-      if (gSound) gSound.textContent = soundText;
-      if (lSound) lSound.textContent = soundText;
-
-      var statusBadge = document.getElementById("photoSourceStatus");
-      if (statusBadge) {
-        statusBadge.textContent = appState.photoSource === "photo" ? "Mode: From Photo" : "Mode: From Gallery";
-      }
-
-      var quizModeBadge = document.getElementById("studioQuizModeBadge");
-      if (quizModeBadge) {
-        quizModeBadge.textContent = isBirthdayOccasion()
-          ? "Active: Birthday Happy Qs (10)"
-          : "Active: Anniversary Qs (10)";
-      }
-
-      document.body.classList.toggle("receiver-clean-mode", !!appState.receiverMode);
-
-      var openStudioGateBtn = document.getElementById("openStudioGateBtn");
-      if (openStudioGateBtn) {
-        openStudioGateBtn.style.display = appState.receiverMode ? "none" : "inline-flex";
-      }
-
-      syncCollageDisplay();
-      renderCirclePhotoSlots();
-      syncVideoTheaterDisplay();
-      updateDonatedUI();
-      updateSaveAndShareUI();
-    }
-
-    function populateStudioInputs() {
-      document.getElementById("inputOccasion").value = appState.occasion;
-      document.getElementById("inputName").value = appState.name;
-      document.getElementById("inputFrontLine").value = appState.frontLine;
-      document.getElementById("inputPasscode").value = appState.passcode;
-      document.getElementById("inputWishText").value = appState.wishText;
-      document.getElementById("inputHeartTitle").value = appState.heartTitle;
-      document.getElementById("inputProposalTitle").value = appState.proposalTitle;
-      document.getElementById("inputProposalLine").value = appState.proposalLine;
-      document.getElementById("inputWhyNoTitle").value = appState.whyNoTitle;
-      document.getElementById("inputWhyNoLine").value = appState.whyNoLine;
-      document.getElementById("inputFinalVideoTitle").value = appState.finalVideoTitle || "Final Surprise Video ✨";
-      document.getElementById("inputFinalVideoNote").value = appState.finalVideoNote || "You said YES! Here is my final surprise for you 💖";
-      document.getElementById("inputVideoUrl").value = appState.finalVideoUrl || "";
-      document.getElementById("selectCrazyMood").value = appState.crazyMood || "hype";
-      document.getElementById("colorPrimary").value = appState.colors.primary;
-      document.getElementById("colorPanel").value = appState.colors.panel;
-      document.getElementById("colorCream").value = appState.colors.cream;
-      document.getElementById("colorInk").value = appState.colors.ink;
-      document.getElementById("selectBtnShape").value = appState.btnShape;
-      document.getElementById("selectCardFrame").value = appState.cardFrame;
-      document.getElementById("selectPhotoSource").value = appState.photoSource;
-
-      var isBday = appState.occasion.toUpperCase().indexOf("BIRTHDAY") !== -1;
-      document.getElementById("occAnnivBtn").classList.toggle("active", !isBday);
-      document.getElementById("occBdayBtn").classList.toggle("active", isBday);
-
-      populateQuizStudioSelector();
-      updateStudioPasscodeDots(appState.passcode);
-    }
-
-    function updateStudioPasscodeDots(code) {
-      var slots = document.querySelectorAll("#studioSlotDots .setup-slot");
-      for (var i = 0; i < slots.length; i++) {
-        if (code[i]) {
-          slots[i].classList.add("filled");
-          slots[i].textContent = code[i];
-        } else {
-          slots[i].classList.remove("filled");
-          slots[i].textContent = "•";
-        }
-      }
-    }
-
-    function syncFromInputs() {
-      appState.occasion = document.getElementById("inputOccasion").value.trim() || "HAPPY ANNIVERSARY";
-      appState.name = document.getElementById("inputName").value.trim();
-      appState.frontLine = document.getElementById("inputFrontLine").value.trim() || "Unlock your special surprise 💌";
-      appState.wishText = document.getElementById("inputWishText").value;
-      appState.heartTitle = document.getElementById("inputHeartTitle").value.trim() || "Our Favorite Moments";
-      appState.proposalTitle = document.getElementById("inputProposalTitle").value.trim() || "A Special Question For You";
-      appState.proposalLine = document.getElementById("inputProposalLine").value.trim() || "Will you stay with me forever?";
-      appState.whyNoTitle = document.getElementById("inputWhyNoTitle").value.trim() || "Why No? 😢";
-      appState.whyNoLine = document.getElementById("inputWhyNoLine").value.trim() || DEFAULT_CONFIG.whyNoLine;
-      appState.finalVideoTitle = document.getElementById("inputFinalVideoTitle").value.trim() || "Final Surprise Video ✨";
-      appState.finalVideoNote = document.getElementById("inputFinalVideoNote").value.trim() || "You said YES! Here is my final surprise for you 💖";
-
-      var isBday = isBirthdayOccasion();
-      document.getElementById("occAnnivBtn").classList.toggle("active", !isBday);
-      document.getElementById("occBdayBtn").classList.toggle("active", isBday);
-      populateQuizStudioSelector();
-
-      markStateDirty();
-      saveState();
-      applyAllUI();
-    }
-
-    /* 10-Question Anniversary & Birthday Quiz Functions */
-    function isBirthdayOccasion() {
-      return (appState.occasion || "").toUpperCase().indexOf("BIRTHDAY") !== -1;
-    }
-
-    function getActiveQuizQuestions() {
-      var list = isBirthdayOccasion() ? appState.birthdayQuestions : appState.anniversaryQuestions;
-      if (!Array.isArray(list) || list.length !== 10) {
-        return isBirthdayOccasion()
-          ? JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS))
-          : JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS));
-      }
-      return list;
-    }
-
-    function populateQuizStudioSelector() {
-      var sel = document.getElementById("studioQuizIndexSelect");
-      if (!sel) return;
-      var prevVal = sel.value || "0";
-      sel.innerHTML = "";
-      var qs = getActiveQuizQuestions();
-      for (var i = 0; i < qs.length; i++) {
-        var opt = document.createElement("option");
-        opt.value = String(i);
-        opt.textContent = "Question " + (i + 1) + " of 10";
-        sel.appendChild(opt);
-      }
-      sel.value = prevVal;
-      loadSelectedQuizQuestionIntoStudio();
-    }
-
-    function loadSelectedQuizQuestionIntoStudio() {
-      var sel = document.getElementById("studioQuizIndexSelect");
-      var qInp = document.getElementById("inputQuizQuestionText");
-      var oInp = document.getElementById("inputQuizOptionsText");
-      if (!sel || !qInp || !oInp) return;
-      var idx = parseInt(sel.value, 10) || 0;
-      var qs = getActiveQuizQuestions();
-      var item = qs[idx] || qs[0];
-      qInp.value = item.q || "";
-      oInp.value = Array.isArray(item.options) ? item.options.join(" | ") : "";
-    }
-
-    function syncQuizQuestionFromStudio() {
-      var sel = document.getElementById("studioQuizIndexSelect");
-      var qInp = document.getElementById("inputQuizQuestionText");
-      var oInp = document.getElementById("inputQuizOptionsText");
-      if (!sel || !qInp || !oInp) return;
-      var idx = parseInt(sel.value, 10) || 0;
-      var targetArr = isBirthdayOccasion() ? appState.birthdayQuestions : appState.anniversaryQuestions;
-      if (!Array.isArray(targetArr) || targetArr.length !== 10) return;
-
-      var parsedOpts = (oInp.value || "").split("|").map(function (s) {
-        return s.trim();
-      }).filter(function (s) {
-        return s.length > 0;
-      });
-      if (parsedOpts.length < 2) {
-        parsedOpts = ["Yes! 💖", "Definitely ✨", "Of course 💕", "Always ❤️"];
-      }
-
-      targetArr[idx] = {
-        q: (qInp.value || "").trim() || ("Question " + (idx + 1)),
-        options: parsedOpts
-      };
-      markStateDirty();
-      saveState();
-      if (document.getElementById("screenQuiz") && document.getElementById("screenQuiz").classList.contains("active")) {
-        renderQuizScreen();
-      }
-    }
-
-    function resetQuizSession() {
-      currentQuizIndex = 0;
-      quizAnswers = {};
-    }
-
-    function previewQuizScreenNow() {
-      resetQuizSession();
-      document.body.classList.add("surprise-started");
-      var gate = document.getElementById("startGate");
-      if (gate) gate.classList.add("hidden-gate");
-      goToScreen("Quiz");
-    }
-
-    function renderQuizScreen() {
-      var isBday = isBirthdayOccasion();
-      var qs = getActiveQuizQuestions();
-      var tagEl = document.getElementById("quizOccasionTag");
-      var titleEl = document.getElementById("quizHeadingTitle");
-      var activeCard = document.getElementById("quizActiveCard");
-      var summaryCard = document.getElementById("quizSummaryCard");
-      var prevBtn = document.getElementById("quizPrevBtn");
-
-      if (tagEl) {
-        tagEl.textContent = isBday
-          ? "HAPPY BIRTHDAY QUESTIONS • 10 QUESTIONS"
-          : "ANNIVERSARY QUESTIONS • 10 QUESTIONS";
-      }
-      if (titleEl) {
-        titleEl.textContent = isBday
-          ? "10 Happy Birthday Questions For You 🎂✨"
-          : "10 Anniversary Questions For Us 💕";
-      }
-
-      var answeredCount = 0;
-      for (var k = 0; k < qs.length; k++) {
-        if (quizAnswers[k]) answeredCount++;
-      }
-
-      if (currentQuizIndex >= qs.length) {
-        if (activeCard) activeCard.style.display = "none";
-        if (summaryCard) summaryCard.style.display = "block";
-        if (prevBtn) prevBtn.style.display = "none";
-
-        var sHeading = document.getElementById("quizSummaryHeading");
-        var sSub = document.getElementById("quizSummarySub");
-        var sList = document.getElementById("quizAnswersSummaryList");
-
-        if (sHeading) {
-          sHeading.textContent = isBday
-            ? "All 10 Happy Birthday Questions Done! 🎂🎉"
-            : "All 10 Anniversary Questions Done! 💖✨";
-        }
-        if (sSub) {
-          sSub.textContent = "Answered " + answeredCount + " of 10 questions — now see what else I made for you!";
-        }
-        if (sList) {
-          var html = "";
-          for (var i = 0; i < qs.length; i++) {
-            var qItem = qs[i];
-            var chosen = quizAnswers[i] || "Skipped";
-            var safeQ = String(qItem.q || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            var safeA = String(chosen).replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            html += "<div class=\"quiz-summary-item\"><div><strong>" + safeQ + "</strong></div><div style=\"color:var(--burgundy-text);margin-top:2px;\">→ " + safeA + "</div></div>";
-          }
-          sList.innerHTML = html;
-        }
-        return;
-      }
-
-      if (activeCard) activeCard.style.display = "block";
-      if (summaryCard) summaryCard.style.display = "none";
-      if (prevBtn) prevBtn.style.display = currentQuizIndex > 0 ? "inline-flex" : "none";
-
-      var qObj = qs[currentQuizIndex] || qs[0];
-      var pLabel = document.getElementById("quizProgressLabel");
-      var sBadge = document.getElementById("quizScoreBadge");
-      var pBar = document.getElementById("quizProgressBar");
-      var promptEl = document.getElementById("quizQuestionPrompt");
-      var optsBox = document.getElementById("quizOptionsContainer");
-
-      if (pLabel) pLabel.textContent = "Question " + (currentQuizIndex + 1) + " of 10";
-      if (sBadge) sBadge.textContent = "Answered: " + answeredCount + " / 10";
-      if (pBar) pBar.style.width = (((currentQuizIndex + 1) / 10) * 100) + "%";
-      if (promptEl) promptEl.textContent = qObj.q || ("Question " + (currentQuizIndex + 1));
-
-      if (optsBox) {
-        optsBox.innerHTML = "";
-        var optionsList = Array.isArray(qObj.options) ? qObj.options : [];
-        for (var j = 0; j < optionsList.length; j++) {
-          (function (optText) {
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "quiz-option-btn";
-            if (quizAnswers[currentQuizIndex] === optText) {
-              btn.classList.add("selected");
-            }
-            btn.textContent = optText;
-            btn.onclick = function () {
-              selectQuizAnswer(optText);
-            };
-            optsBox.appendChild(btn);
-          })(optionsList[j]);
-        }
-      }
-    }
-
-    function selectQuizAnswer(choiceText) {
-      playChime("key");
-      quizAnswers[currentQuizIndex] = choiceText;
-      renderQuizScreen();
-      var timer = setTimeout(function () {
-        if (currentQuizIndex < 10) {
-          currentQuizIndex++;
-          renderQuizScreen();
-        }
-      }, 240);
-      activeTimers.push(timer);
-    }
-
-    function prevQuizQuestion() {
-      if (currentQuizIndex > 0) {
-        currentQuizIndex--;
-        renderQuizScreen();
-      }
-    }
-
-    function skipQuizToScreen3() {
-      playChime("key");
-      goToScreen(3);
-    }
-
-    function continueAfterQuizToScreen3() {
-      playChime("success");
-      goToScreen(3);
-    }
-
-    function handleVideoUrlInput(input) {
-      appState.finalVideoUrl = (input.value || "").trim();
-      if (appState.finalVideoUrl && runtimeVideoBlobUrl) {
-        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
-        runtimeVideoBlobUrl = "";
-      }
-      var st = document.getElementById("finalVideoStatus");
-      if (st) st.textContent = appState.finalVideoUrl ? "Video URL ready" : "No video selected yet";
-      markStateDirty();
-      saveState();
-      syncVideoTheaterDisplay();
-    }
-
-    function handleFinalVideoFile(input) {
-      var file = input.files && input.files[0];
-      if (!file) return;
-      if (runtimeVideoBlobUrl) {
-        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
-      }
-      var objectUrl = "";
-      try {
-        if (window.URL && typeof window.URL.createObjectURL === "function") {
-          objectUrl = window.URL.createObjectURL(file);
-        }
-      } catch (e) {}
-
-      if (objectUrl) {
-        runtimeVideoBlobUrl = objectUrl;
-        appState.finalVideoUrl = "";
-        var urlInp = document.getElementById("inputVideoUrl");
-        if (urlInp) urlInp.value = "";
-        var st = document.getElementById("finalVideoStatus");
-        if (st) st.textContent = "Video file loaded: " + file.name;
-        saveState();
-        syncVideoTheaterDisplay();
-        showStudioToast("Final surprise video file ready!");
-      } else if (file.size <= 15 * 1024 * 1024) {
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          runtimeVideoBlobUrl = ev.target.result || "";
-          appState.finalVideoUrl = "";
-          var urlInp2 = document.getElementById("inputVideoUrl");
-          if (urlInp2) urlInp2.value = "";
-          var st2 = document.getElementById("finalVideoStatus");
-          if (st2) st2.textContent = "Video file loaded: " + file.name;
-          saveState();
-          syncVideoTheaterDisplay();
-          showStudioToast("Final surprise video file ready!");
-        };
-        reader.readAsDataURL(file);
-      }
-    }
-
-    function clearFinalVideo() {
-      if (runtimeVideoBlobUrl && runtimeVideoBlobUrl.indexOf("blob:") === 0) {
-        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
-      }
-      runtimeVideoBlobUrl = "";
-      appState.finalVideoUrl = "";
-      var urlInp = document.getElementById("inputVideoUrl");
-      if (urlInp) urlInp.value = "";
-      var fileInp = document.getElementById("uploadFinalVideoInput");
-      if (fileInp) fileInp.value = "";
-      var st = document.getElementById("finalVideoStatus");
-      if (st) st.textContent = "No video selected yet";
-      markStateDirty();
-      saveState();
-      syncVideoTheaterDisplay();
-    }
-
-    function toggleCrazyMode() {
-      appState.crazyMode = !appState.crazyMode;
-      markStateDirty();
-      saveState();
-      applyAllUI();
-      showStudioToast(appState.crazyMode ? "Crazy & Good mode ON (" + appState.crazyMood + ")" : "Crazy & Good mode OFF");
-    }
-
-    function handleCrazyMoodChange() {
-      appState.crazyMood = document.getElementById("selectCrazyMood").value;
-      markStateDirty();
-      saveState();
-      applyAllUI();
-    }
-
-    function setOccasionPreset(val) {
-      appState.occasion = val;
-      document.getElementById("inputOccasion").value = val;
-      var isBday = val.indexOf("BIRTHDAY") !== -1;
-      document.getElementById("occAnnivBtn").classList.toggle("active", !isBday);
-      document.getElementById("occBdayBtn").classList.toggle("active", isBday);
-      populateQuizStudioSelector();
-      markStateDirty();
-      saveState();
-      applyAllUI();
-    }
-
-    function handlePasscodeSetupInput(el) {
-      var clean = (el.value || "").replace(/\D/g, "").slice(0, 4);
-      el.value = clean;
-      updateStudioPasscodeDots(clean);
-      if (clean.length === 4) {
-        appState.passcode = clean;
-        enteredCode = "";
-        updatePasscodeBoxes(false);
-        markStateDirty();
-        saveState();
-        applyAllUI();
-        showStudioToast("Passcode updated to " + clean + " — click Save to enable Share Now.");
-      }
-    }
-
-    function setProposalFlower(flower) {
-      appState.proposalFlower = flower === "sunflower" ? "sunflower" : "rose";
-      markStateDirty();
-      saveState();
-      applyAllUI();
-    }
-
-    function handlePortraitUpload(input) {
-      var file = input.files && input.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        compressPhotoDataUrl(ev.target.result || "", 260, 0.65).then(function (compressed) {
-          appState.portraitPhoto = compressed;
-          markStateDirty();
-          saveState();
+    window.addEventListener("hashchange", function () {
+      if (window.location.hash && window.location.hash.indexOf("#cfg=") === 0) {
+        var hashCfg = decodePayloadFromHash(window.location.hash);
+        if (hashCfg) {
+          applyParsedConfigToState(hashCfg, true);
+          populateStudioInputs();
           applyAllUI();
-          showStudioToast("Oval portrait photo compressed — click Save to include in Share Now.");
-        });
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removePortraitPhoto() {
-      appState.portraitPhoto = "";
-      markStateDirty();
-      saveState();
-      applyAllUI();
-      showStudioToast("Restored default chibi kitten portrait.");
-    }
-
-    function handleHeartPhotoUpload(input) {
-      var file = input.files && input.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        compressPhotoDataUrl(ev.target.result || "", 320, 0.66).then(function (compressed) {
-          appState.heartPhoto = compressed;
-          markStateDirty();
-          saveState();
-          applyAllUI();
-          showStudioToast("Center heart photo compressed — click Save to include in Share Now.");
-        });
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removeHeartPhoto() {
-      appState.heartPhoto = "";
-      markStateDirty();
-      saveState();
-      applyAllUI();
-      showStudioToast("Center heart photo removed.");
-    }
-
-    function applyThemePreset(key) {
-      if (!THEME_PRESETS[key]) return;
-      appState.colors = JSON.parse(JSON.stringify(THEME_PRESETS[key]));
-      document.getElementById("colorPrimary").value = appState.colors.primary;
-      document.getElementById("colorPanel").value = appState.colors.panel;
-      document.getElementById("colorCream").value = appState.colors.cream;
-      document.getElementById("colorInk").value = appState.colors.ink;
-      markStateDirty();
-      saveState();
-      applyAllUI();
-    }
-
-    function handleCustomColorChange() {
-      appState.colors.primary = document.getElementById("colorPrimary").value;
-      appState.colors.panel = document.getElementById("colorPanel").value;
-      appState.colors.cream = document.getElementById("colorCream").value;
-      appState.colors.ink = document.getElementById("colorInk").value;
-      appState.colors.star = appState.colors.panel;
-      markStateDirty();
-      saveState();
-      applyAllUI();
-    }
-
-    function handleStyleSelectChange() {
-      appState.btnShape = document.getElementById("selectBtnShape").value;
-      appState.cardFrame = document.getElementById("selectCardFrame").value;
-      markStateDirty();
-      saveState();
-      applyAllUI();
-    }
-
-    function handlePhotoSourceChange() {
-      appState.photoSource = document.getElementById("selectPhotoSource").value;
-      var up1 = document.getElementById("uploadPortraitInput");
-      var up2 = document.getElementById("uploadHeartInput");
-      if (appState.photoSource === "photo") {
-        if (up1) up1.setAttribute("capture", "environment");
-        if (up2) up2.setAttribute("capture", "environment");
-      } else {
-        if (up1) up1.removeAttribute("capture");
-        if (up2) up2.removeAttribute("capture");
-      }
-      markStateDirty();
-      saveState();
-      applyAllUI();
-    }
-
-    function setOccasionPreset(val) {
-      appState.occasion = val;
-      document.getElementById("inputOccasion").value = val;
-      var isBday = val.indexOf("BIRTHDAY") !== -1;
-      document.getElementById("occAnnivBtn").classList.toggle("active", !isBday);
-      document.getElementById("occBdayBtn").classList.toggle("active", isBday);
-      populateQuizStudioSelector();
-      saveState();
-      applyAllUI();
-    }
-
-    function handlePasscodeSetupInput(el) {
-      var clean = (el.value || "").replace(/\D/g, "").slice(0, 4);
-      el.value = clean;
-      updateStudioPasscodeDots(clean);
-      if (clean.length === 4) {
-        appState.passcode = clean;
-        enteredCode = "";
-        updatePasscodeBoxes(false);
-        saveState();
-        applyAllUI();
-        showStudioToast("Passcode updated to " + clean);
-      }
-    }
-
-    function setProposalFlower(flower) {
-      appState.proposalFlower = flower === "sunflower" ? "sunflower" : "rose";
-      saveState();
-      applyAllUI();
-    }
-
-    function handlePortraitUpload(input) {
-      var file = input.files && input.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        appState.portraitPhoto = ev.target.result || "";
-        saveState();
-        applyAllUI();
-        showStudioToast("Oval portrait photo updated!");
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removePortraitPhoto() {
-      appState.portraitPhoto = "";
-      saveState();
-      applyAllUI();
-      showStudioToast("Restored default chibi kitten portrait.");
-    }
-
-    function handleHeartPhotoUpload(input) {
-      var file = input.files && input.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        appState.heartPhoto = ev.target.result || "";
-        saveState();
-        applyAllUI();
-        showStudioToast("Center heart photo updated!");
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removeHeartPhoto() {
-      appState.heartPhoto = "";
-      saveState();
-      applyAllUI();
-      showStudioToast("Center heart photo removed.");
-    }
-
-    function applyThemePreset(key) {
-      if (!THEME_PRESETS[key]) return;
-      appState.colors = JSON.parse(JSON.stringify(THEME_PRESETS[key]));
-      document.getElementById("colorPrimary").value = appState.colors.primary;
-      document.getElementById("colorPanel").value = appState.colors.panel;
-      document.getElementById("colorCream").value = appState.colors.cream;
-      document.getElementById("colorInk").value = appState.colors.ink;
-      saveState();
-      applyAllUI();
-    }
-
-    function handleCustomColorChange() {
-      appState.colors.primary = document.getElementById("colorPrimary").value;
-      appState.colors.panel = document.getElementById("colorPanel").value;
-      appState.colors.cream = document.getElementById("colorCream").value;
-      appState.colors.ink = document.getElementById("colorInk").value;
-      appState.colors.star = appState.colors.panel;
-      saveState();
-      applyAllUI();
-    }
-
-    function handleStyleSelectChange() {
-      appState.btnShape = document.getElementById("selectBtnShape").value;
-      appState.cardFrame = document.getElementById("selectCardFrame").value;
-      saveState();
-      applyAllUI();
-    }
-
-    function handlePhotoSourceChange() {
-      appState.photoSource = document.getElementById("selectPhotoSource").value;
-      var up1 = document.getElementById("uploadPortraitInput");
-      var up2 = document.getElementById("uploadHeartInput");
-      if (appState.photoSource === "photo") {
-        if (up1) up1.setAttribute("capture", "environment");
-        if (up2) up2.setAttribute("capture", "environment");
-      } else {
-        if (up1) up1.removeAttribute("capture");
-        if (up2) up2.removeAttribute("capture");
-      }
-      saveState();
-      applyAllUI();
-    }
-
-    /* Start Gate & Receiver Mode Controls */
-    function startSurpriseNow() {
-      playChime("success");
-      document.body.classList.add("surprise-started");
-      var gate = document.getElementById("startGate");
-      if (gate) gate.classList.add("hidden-gate");
-      goToScreen(1);
-    }
-
-    function openStudioFromGate() {
-      document.body.classList.remove("surprise-started", "receiver-clean-mode");
-      appState.receiverMode = false;
-      var gate = document.getElementById("startGate");
-      if (gate) gate.classList.add("hidden-gate");
-      var bar = document.getElementById("studioBar");
-      if (bar) bar.classList.remove("collapsed");
-      var cBtn = document.getElementById("collapseStudioBtn");
-      if (cBtn) cBtn.textContent = "Hide Studio";
-    }
-
-    function enableReceiverMode() {
-      appState.receiverMode = true;
-      document.body.classList.add("receiver-clean-mode");
-      saveState();
-      showStudioToast("Receiver Mode ON");
-    }
-
-    function reopenStudioBar() {
-      appState.receiverMode = false;
-      document.body.classList.remove("receiver-clean-mode", "surprise-started");
-      var bar = document.getElementById("studioBar");
-      if (bar) bar.classList.remove("collapsed");
-      var cBtn = document.getElementById("collapseStudioBtn");
-      if (cBtn) cBtn.textContent = "Hide Studio";
-    }
-
-    function toggleStudioCollapse() {
-      var bar = document.getElementById("studioBar");
-      var btn = document.getElementById("collapseStudioBtn");
-      if (!bar) return;
-      bar.classList.toggle("collapsed");
-      if (btn) btn.textContent = bar.classList.contains("collapsed") ? "Show Studio" : "Hide Studio";
-    }
-
-    function resetAllSettings() {
-      var keepDonated = !!appState.donated;
-      clearFinalVideo();
-      appState = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-      appState.donated = keepDonated;
-      enteredCode = "";
-      noClickCount = 0;
-      isSavedSnapshotReady = false;
-      hasUnsavedChanges = true;
-      savedSharePayload = null;
-      resetQuizSession();
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(SAVED_SNAPSHOT_KEY);
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-      } catch (e) {}
-      populateStudioInputs();
-      applyAllUI();
-      updateSaveAndShareUI();
-      showStudioToast("Reset studio settings — click Save before sharing.");
-    }
-
-    function toggleAudio() {
-      appState.soundEnabled = !appState.soundEnabled;
-      saveState();
-      applyAllUI();
-      if (appState.soundEnabled) playChime("key");
-    }
-
-    /* Screen 1 Passcode Logic */
-    function showPasscodeHint() {
-      var fb = document.getElementById("lockFeedback");
-      if (fb) fb.textContent = "Passcode is: " + appState.passcode;
-    }
-
-    function skipPasscodeNow() {
-      playChime("success");
-      enteredCode = "";
-      updatePasscodeBoxes(false);
-      resetQuizSession();
-      goToScreen("Quiz");
-    }
-
-    function updatePasscodeBoxes(matched) {
-      var boxes = document.querySelectorAll("#passcodeBoxes .passcode-box");
-      var status = document.getElementById("lockSlotStatus");
-      var unlockBtn = document.getElementById("quickUnlockBtn");
-      var activeSlot = Math.min(enteredCode.length + 1, 4);
-
-      for (var i = 0; i < boxes.length; i++) {
-        boxes[i].classList.remove("is-active", "is-filled", "is-matched");
-        if (i < enteredCode.length) {
-          boxes[i].textContent = "•";
-          boxes[i].classList.add("is-filled");
-          if (matched) boxes[i].classList.add("is-matched");
-        } else {
-          boxes[i].textContent = "";
-          if (!matched && i === enteredCode.length) {
-            boxes[i].classList.add("is-active");
-          }
-        }
-      }
-
-      if (status) {
-        status.innerHTML = enteredCode.length === 4
-          ? "All <strong>4 of 4</strong> digits entered • Verifying..."
-          : "Slot <strong>" + activeSlot + " of 4</strong> • Tap digits below";
-      }
-
-      if (unlockBtn) {
-        unlockBtn.style.display = enteredCode.length === 4 ? "inline-block" : "none";
-      }
-    }
-
-    function pressDigit(d) {
-      if (enteredCode.length >= 4) return;
-      playChime("key");
-      var fb = document.getElementById("lockFeedback");
-      if (fb) fb.textContent = "";
-      enteredCode += d;
-      updatePasscodeBoxes(false);
-
-      if (enteredCode.length === 4) {
-        var timer = setTimeout(function () {
-          verifyPasscode();
-        }, 220);
-        activeTimers.push(timer);
-      }
-    }
-
-    function clearDigits() {
-      playChime("key");
-      enteredCode = "";
-      var fb = document.getElementById("lockFeedback");
-      if (fb) fb.textContent = "";
-      updatePasscodeBoxes(false);
-    }
-
-    function verifyPasscode() {
-      if (!enteredCode.length) return;
-      if (enteredCode === appState.passcode) {
-        playChime("success");
-        updatePasscodeBoxes(true);
-        var fb = document.getElementById("lockFeedback");
-        if (fb) fb.textContent = "Unlocked! 💖";
-        var timer = setTimeout(function () {
-          enteredCode = "";
           updatePasscodeBoxes(false);
-          if (fb) fb.textContent = "";
-          resetQuizSession();
-          goToScreen("Quiz");
-        }, 420);
-        activeTimers.push(timer);
-      } else {
-        playChime("error");
-        var card = document.getElementById("phoneCard");
-        if (card) {
-          card.classList.remove("shake-card");
-          void card.offsetWidth;
-          card.classList.add("shake-card");
         }
-        var fb2 = document.getElementById("lockFeedback");
-        if (fb2) fb2.textContent = "Wrong code! Try " + appState.passcode;
-        var timer2 = setTimeout(function () {
-          enteredCode = "";
-          updatePasscodeBoxes(false);
-          if (fb2) fb2.textContent = "";
-          goToScreen(2);
-        }, 380);
-        activeTimers.push(timer2);
-      }
-    }
-
-    function retryFromWrongPasscode() {
-      enteredCode = "";
-      updatePasscodeBoxes(false);
-      goToScreen(1);
-    }
-
-    /* Screen 3 Typewriter */
-    function runSpecialQuestionTypewriter() {
-      var l1 = document.getElementById("specialLine1");
-      var l2 = document.getElementById("specialLine2");
-      var t1 = "I made something special for u";
-      var t2 = "do u wanna see it?";
-      if (l1) l1.textContent = "";
-      if (l2) l2.textContent = "";
-
-      var i = 0;
-      function typeFirst() {
-        if (!l1) return;
-        if (i < t1.length) {
-          l1.textContent += t1.charAt(i);
-          i++;
-          activeTimers.push(setTimeout(typeFirst, 34));
-        } else {
-          var j = 0;
-          function typeSecond() {
-            if (!l2) return;
-            if (j < t2.length) {
-              l2.textContent += t2.charAt(j);
-              j++;
-              activeTimers.push(setTimeout(typeSecond, 34));
-            }
-          }
-          activeTimers.push(setTimeout(typeSecond, 180));
-        }
-      }
-      typeFirst();
-    }
-
-    /* Screen 6 Wish Letter Line-by-Line Reveal */
-    function runWishLetterReveal() {
-      var box = document.getElementById("wishLetterBox");
-      if (!box) return;
-      box.innerHTML = "";
-      var lines = (appState.wishText || "").split(/\r?\n/).filter(function (line) {
-        return line.trim().length > 0;
-      });
-      if (!lines.length) lines = ["Forever Yours 💕"];
-
-      for (var idx = 0; idx < lines.length; idx++) {
-        (function (text, order) {
-          var p = document.createElement("p");
-          p.className = "wish-line";
-          p.textContent = text;
-          box.appendChild(p);
-          activeTimers.push(setTimeout(function () {
-            p.classList.add("visible");
-          }, 260 + order * 620));
-        })(lines[idx], idx);
-      }
-    }
-
-    /* Canvas Floating Hearts & Confetti */
-    function startCanvasParticles(canvasId, heartsOnly) {
-      stopParticleLoop();
-      var canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      var ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      var width = (canvas.width = canvas.offsetWidth || 600);
-      var height = (canvas.height = canvas.offsetHeight || 500);
-
-      var isCrazy = !!appState.crazyMode;
-      var count = isCrazy ? 42 : 24;
-      var palette = [appState.colors.primary, appState.colors.panel, "#ff8da1", "#ffd166", "#ffffff"];
-      if (isCrazy && appState.crazyMood === "magic") {
-        palette = ["#c084fc", "#f472b6", "#fde047", "#93c5fd", "#ffffff"];
-      } else if (isCrazy && appState.crazyMood === "chaotic") {
-        palette = ["#ff4d6d", "#ffbe0b", "#3a86ff", "#06d6a0", "#ff9f1c"];
-      }
-
-      var items = [];
-      for (var i = 0; i < count; i++) {
-        items.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          size: (isCrazy ? 9 : 7) + Math.random() * 9,
-          vy: -(0.7 + Math.random() * (isCrazy ? 2.2 : 1.4)),
-          vx: (Math.random() - 0.5) * (isCrazy ? 1.5 : 0.8),
-          rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.06,
-          color: palette[i % palette.length],
-          isHeart: heartsOnly || i % 2 === 0
-        });
-      }
-
-      function drawHeart(x, y, s, color, rot) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        var k = s * 0.06;
-        ctx.moveTo(0, 3 * k);
-        ctx.bezierCurveTo(-5 * k, -4 * k, -14 * k, 2 * k, 0, 12 * k);
-        ctx.bezierCurveTo(14 * k, 2 * k, 5 * k, -4 * k, 0, 3 * k);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function step() {
-        width = canvas.width = canvas.offsetWidth || width;
-        height = canvas.height = canvas.offsetHeight || height;
-        ctx.clearRect(0, 0, width, height);
-
-        for (var i = 0; i < items.length; i++) {
-          var p = items[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rot += p.vRot;
-          if (p.y < -24) {
-            p.y = height + 20;
-            p.x = Math.random() * width;
-          }
-          if (p.x < -20) p.x = width + 20;
-          if (p.x > width + 20) p.x = -20;
-
-          if (p.isHeart) {
-            drawHeart(p.x, p.y, p.size, p.color, Math.sin(p.rot) * 0.25);
-          } else {
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rot);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.size * 0.45, -p.size * 0.25, p.size * 0.9, p.size * 0.5);
-            ctx.restore();
-          }
-        }
-        fxAnimationId = requestAnimationFrame(step);
-      }
-      step();
-    }
-
-    /* Screen 9 Proposal Finale */
-    function resetProposalStage() {
-      var stage = document.getElementById("proposalStage");
-      if (stage) stage.classList.remove("is-celebrating", "is-sad");
-
-      var heading = document.getElementById("proposalHeading");
-      if (heading) heading.textContent = appState.proposalTitle;
-
-      var rBox = document.getElementById("girlResponseBox");
-      var wCard = document.getElementById("whyNoCard");
-      var rDisp = document.getElementById("girlReplyDisplay");
-      var fRow = document.getElementById("finalSurpriseLaunchRow");
-      var tease = document.getElementById("crazyTeaseBanner");
-      if (rBox) rBox.style.display = "block";
-      if (wCard) wCard.style.display = "none";
-      if (fRow) fRow.style.display = "none";
-      if (tease) tease.textContent = "";
-      if (rDisp) {
-        rDisp.style.display = "none";
-        rDisp.textContent = "";
-      }
-    }
-
-    function acceptProposal() {
-      playChime("success");
-      var stage = document.getElementById("proposalStage");
-      if (stage) {
-        stage.classList.remove("is-sad");
-        stage.classList.add("is-celebrating");
-      }
-
-      var heading = document.getElementById("proposalHeading");
-      if (heading) {
-        heading.textContent = "Together Forever " + (appState.name ? appState.name + " " : "") + "💕";
-      }
-
-      var rBox = document.getElementById("girlResponseBox");
-      var wCard = document.getElementById("whyNoCard");
-      if (rBox) rBox.style.display = "none";
-      if (wCard) wCard.style.display = "none";
-
-      var input = document.getElementById("girlReplyInput");
-      var replyText = input ? input.value.trim() : "";
-      var rDisp = document.getElementById("girlReplyDisplay");
-      if (rDisp) {
-        rDisp.style.display = "block";
-        if (replyText) {
-          var safeText = replyText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          rDisp.innerHTML = "<strong>Her Keepsake Note 💌:</strong> \"" + safeText + "\"";
-        } else {
-          rDisp.innerHTML = "<strong>She Accepted 💖:</strong> Holding hands forever and always!";
-        }
-      }
-
-      var fRow = document.getElementById("finalSurpriseLaunchRow");
-      if (fRow) fRow.style.display = "flex";
-
-      startCanvasParticles("proposalCanvas", false);
-    }
-
-    function rejectProposal() {
-      playChime("error");
-      noClickCount++;
-      var stage = document.getElementById("proposalStage");
-      if (stage) {
-        stage.classList.remove("is-celebrating");
-        stage.classList.add("is-sad");
-      }
-
-      var tease = document.getElementById("crazyTeaseBanner");
-      if (tease && appState.crazyMode) {
-        var lines = [
-          "Are you 100% sure?! The flower is looking right at you 🌹🥺",
-          "Plot twist: YES is secretly extra cozy 💖✨",
-          "Crazy alert: No take-backs on cuddles if you click YES! 🤪💕"
-        ];
-        tease.textContent = lines[(noClickCount - 1) % lines.length];
-      }
-
-      var rBox = document.getElementById("girlResponseBox");
-      var wCard = document.getElementById("whyNoCard");
-      if (rBox) rBox.style.display = "none";
-      if (wCard) wCard.style.display = "block";
-    }
-
-    function returnFromWhyNo() {
-      playChime("key");
-      var stage = document.getElementById("proposalStage");
-      if (stage) stage.classList.remove("is-sad");
-      var wCard = document.getElementById("whyNoCard");
-      var rBox = document.getElementById("girlResponseBox");
-      if (wCard) wCard.style.display = "none";
-      if (rBox) rBox.style.display = "block";
-    }
-
-    function openFinalVideoTheater() {
-      playChime("success");
-      syncVideoTheaterDisplay();
-      goToScreen("Video");
-      var vidEl = document.getElementById("finalTheaterVideo");
-      if (vidEl && vidEl.style.display !== "none" && vidEl.src) {
-        try {
-          var playPromise = vidEl.play();
-          if (playPromise && playPromise.catch) {
-            playPromise.catch(function () {});
-          }
-        } catch (e) {}
-      }
-    }
-
-    function replayEntireSurprise() {
-      playChime("key");
-      var vidEl = document.getElementById("finalTheaterVideo");
-      if (vidEl) {
-        try { vidEl.pause(); } catch (e) {}
-      }
-      enteredCode = "";
-      noClickCount = 0;
-      resetQuizSession();
-      updatePasscodeBoxes(false);
-      document.body.classList.remove("surprise-started");
-      var gate = document.getElementById("startGate");
-      if (gate) gate.classList.remove("hidden-gate");
-      goToScreen(1);
-    }
-
-    /* Central Screen Router */
-    function goToScreen(num) {
-      clearScheduledTimers();
-      stopParticleLoop();
-      playChime("key");
-
-      var vidEl = document.getElementById("finalTheaterVideo");
-      if (num !== "Video" && num !== 10 && vidEl) {
-        try { vidEl.pause(); } catch (e) {}
-      }
-
-      var screens = document.querySelectorAll(".screen");
-      for (var i = 0; i < screens.length; i++) {
-        screens[i].classList.remove("active");
-      }
-      var target = document.getElementById("screen" + num);
-      if (target) target.classList.add("active");
-
-      if (num === "Quiz") {
-        renderQuizScreen();
-        startCanvasParticles("quizCanvas", true);
-      } else if (num === 3) {
-        runSpecialQuestionTypewriter();
-      } else if (num === 5) {
-        applyAllUI();
-        startCanvasParticles("celebrationCanvas", false);
-      } else if (num === 6) {
-        runWishLetterReveal();
-      } else if (num === 8) {
-        syncCollageDisplay();
-        startCanvasParticles("collageCanvas", true);
-      } else if (num === 9) {
-        resetProposalStage();
-        startCanvasParticles("proposalCanvas", true);
-      } else if (num === "Video" || num === 10) {
-        syncVideoTheaterDisplay();
-        startCanvasParticles("videoTheaterCanvas", false);
-      }
-    }
-
-    function bindExplicitDomListeners() {
-      var saveBtn = document.getElementById("saveStudioBtn");
-      if (saveBtn) {
-        saveBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          saveStudioSnapshot();
-        });
-      }
-
-      var startBtn = document.getElementById("startSurpriseBtn");
-      if (startBtn) {
-        startBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          startSurpriseNow();
-        });
-      }
-
-      var editPill = document.getElementById("floatingEditBtn");
-      if (editPill) {
-        editPill.addEventListener("click", function (e) {
-          e.preventDefault();
-          reopenStudioBar();
-        });
-      }
-
-      var crazyBtn = document.getElementById("crazyToggleBtn");
-      if (crazyBtn) {
-        crazyBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          toggleCrazyMode();
-        });
-      }
-
-      var recBtn = document.getElementById("receiverModeBtn");
-      if (recBtn) {
-        recBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          enableReceiverMode();
-        });
-      }
-
-      var copyBtn = document.getElementById("copyShareBtn");
-      if (copyBtn) {
-        copyBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          executeCopyShareLink();
-        });
-      }
-
-      var shareBtn = document.getElementById("nativeShareBtn");
-      if (shareBtn) {
-        shareBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          executeNativeShareLink();
-        });
-      }
-
-      var donateBtn = document.getElementById("donateOptionBtn");
-      if (donateBtn) {
-        donateBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          handleDonateOptionClick();
-        });
-      }
-
-      var resetBtn = document.getElementById("resetAllBtn");
-      if (resetBtn) {
-        resetBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          resetAllSettings();
-        });
-      }
-
-      var colBtn = document.getElementById("collapseStudioBtn");
-      if (colBtn) {
-        colBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          toggleStudioCollapse();
-        });
-      }
-    }
-
-    /* Physical Keyboard Support */
-    document.addEventListener("keydown", function (e) {
-      var tag = document.activeElement && document.activeElement.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-
-      var gate = document.getElementById("startGate");
-      if (gate && !gate.classList.contains("hidden-gate")) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          startSurpriseNow();
-        }
-        return;
-      }
-
-      var screen1 = document.getElementById("screen1");
-      if (!screen1 || !screen1.classList.contains("active")) return;
-
-      if (e.key >= "0" && e.key <= "9") {
-        pressDigit(e.key);
-      } else if (e.key === "Backspace" || e.key === "*") {
-        clearDigits();
-      } else if (e.key === "Enter" || e.key === "#") {
-        verifyPasscode();
       }
     });
 
@@ -4505,3 +2943,5 @@ Forever Yours 💕</textarea>
   </script>
 </body>
 </html>
+
+                                                                                                    
