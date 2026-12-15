@@ -2464,9 +2464,10 @@ Forever Yours 💕</textarea>
   </div>
 
   <script>
-    // Storage keys and share URL budget constants
-    var STORAGE_KEY = "anniversary_proposal_surprise_v12";
-    var SAVED_SNAPSHOT_KEY = "anniversary_proposal_saved_snapshot_v4";
+    // Storage keys and compact share link budget constants
+    var STORAGE_KEY = "anniversary_proposal_surprise_v13";
+    var SAVED_SNAPSHOT_KEY = "anniversary_proposal_saved_snapshot_v5";
+    var SHORT_LINK_MAP_KEY = "anniversary_proposal_short_links_v1";
     var MAX_SHARE_HASH_CHARS = 950000;
     var lastShareTrimSummary = "";
 
@@ -2549,6 +2550,8 @@ Forever Yours 💕</textarea>
     var isSavedSnapshotReady = false;
     var hasUnsavedChanges = true;
     var savedSharePayload = null;
+    var preparedCompactShareUrl = "";
+    var preparedFullShareHash = "";
 
     // Synthesize gentle sound effects using Web Audio API
     function playChime(type) {
@@ -2624,13 +2627,14 @@ Forever Yours 💕</textarea>
         shareBtn.classList.toggle("is-locked-share", !canShare);
         shareBtn.textContent = canShare ? "🚀 Share Now" : "🔒 Share Now";
         shareBtn.title = canShare
-          ? "Share link in Receiver Mode with all saved settings & photos"
+          ? "Share compact Receiver Mode link with all saved settings & photos"
           : "Click Save 💾 first to enable Share Now";
       }
     }
 
     function markStateDirty() {
       hasUnsavedChanges = true;
+      preparedCompactShareUrl = "";
       updateSaveAndShareUI();
     }
 
@@ -2666,8 +2670,121 @@ Forever Yours 💕</textarea>
         btnShape: src.btnShape || "pill",
         cardFrame: src.cardFrame || "shadow",
         donated: !!src.donated,
-        receiverMode: forceReceiverMode ? true : !!src.receiverMode
+        receiverMode: forceReceiverMode ? true : !!src.receiverMode,
+        recv: 1
       };
+    }
+
+    // Build a compact payload that strips untouched defaults so the share hash stays short
+    function buildCompactReceiverPayload(fullPayload) {
+      var p = fullPayload || buildSharePayload(true);
+      var compact = {
+        rm: 1,
+        recv: 1,
+        mode: "receiver"
+      };
+
+      if (p.occasion !== DEFAULT_CONFIG.occasion) compact.oc = p.occasion;
+      if (p.name !== DEFAULT_CONFIG.name) compact.nm = p.name;
+      if (p.frontLine !== DEFAULT_CONFIG.frontLine) compact.fl = p.frontLine;
+      if (p.passcode !== DEFAULT_CONFIG.passcode) compact.pc = p.passcode;
+      if (p.wishText !== DEFAULT_CONFIG.wishText) compact.wt = p.wishText;
+      if (p.heartTitle !== DEFAULT_CONFIG.heartTitle) compact.ht = p.heartTitle;
+
+      if (p.portraitPhoto) compact.pp = p.portraitPhoto;
+      if (p.heartPhoto) compact.hp = p.heartPhoto;
+
+      var circles = Array.isArray(p.circlePhotos) ? p.circlePhotos.slice(0, 4) : ["", "", "", ""];
+      while (circles.length < 4) circles.push("");
+      if (circles[0] || circles[1] || circles[2] || circles[3]) {
+        compact.cp = circles;
+      }
+
+      if (p.proposalTitle !== DEFAULT_CONFIG.proposalTitle) compact.pt = p.proposalTitle;
+      if (p.proposalLine !== DEFAULT_CONFIG.proposalLine) compact.pl = p.proposalLine;
+      if (p.proposalFlower !== DEFAULT_CONFIG.proposalFlower) compact.pf = p.proposalFlower;
+      if (p.whyNoTitle !== DEFAULT_CONFIG.whyNoTitle) compact.wnt = p.whyNoTitle;
+      if (p.whyNoLine !== DEFAULT_CONFIG.whyNoLine) compact.wnl = p.whyNoLine;
+
+      if (p.finalVideoTitle !== DEFAULT_CONFIG.finalVideoTitle) compact.fvt = p.finalVideoTitle;
+      if (p.finalVideoNote !== DEFAULT_CONFIG.finalVideoNote) compact.fvn = p.finalVideoNote;
+      if (p.finalVideoUrl) compact.fvu = p.finalVideoUrl;
+
+      if (JSON.stringify(p.anniversaryQuestions) !== JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS)) {
+        compact.aq = p.anniversaryQuestions;
+      }
+      if (JSON.stringify(p.birthdayQuestions) !== JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS)) {
+        compact.bq = p.birthdayQuestions;
+      }
+
+      if (!!p.crazyMode !== !!DEFAULT_CONFIG.crazyMode) compact.cm = p.crazyMode ? 1 : 0;
+      if (p.crazyMood !== DEFAULT_CONFIG.crazyMood) compact.cmd = p.crazyMood;
+
+      var col = p.colors || DEFAULT_CONFIG.colors;
+      var defCol = DEFAULT_CONFIG.colors;
+      var colorDiff = {};
+      var hasColorDiff = false;
+      var cKeys = ["primary", "panel", "cream", "ink", "star", "watermark"];
+      for (var i = 0; i < cKeys.length; i++) {
+        var k = cKeys[i];
+        if (col[k] && col[k] !== defCol[k]) {
+          colorDiff[k] = col[k];
+          hasColorDiff = true;
+        }
+      }
+      if (hasColorDiff) compact.cl = colorDiff;
+
+      if (p.btnShape !== DEFAULT_CONFIG.btnShape) compact.bs = p.btnShape;
+      if (p.cardFrame !== DEFAULT_CONFIG.cardFrame) compact.cf = p.cardFrame;
+      if (p.donated) compact.dn = 1;
+
+      return compact;
+    }
+
+    // Expand compact receiver payload back into a full config object
+    function expandCompactPayload(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      if (raw.rm === 1 || raw.oc !== undefined || raw.nm !== undefined || raw.fl !== undefined || raw.pp !== undefined || raw.hp !== undefined || raw.cp !== undefined) {
+        var base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        if (raw.oc !== undefined) base.occasion = raw.oc;
+        if (raw.nm !== undefined) base.name = raw.nm;
+        if (raw.fl !== undefined) base.frontLine = raw.fl;
+        if (raw.pc !== undefined) base.passcode = raw.pc;
+        if (raw.wt !== undefined) base.wishText = raw.wt;
+        if (raw.ht !== undefined) base.heartTitle = raw.ht;
+        if (raw.pp !== undefined) base.portraitPhoto = raw.pp;
+        if (raw.hp !== undefined) base.heartPhoto = raw.hp;
+        if (Array.isArray(raw.cp)) {
+          var c = raw.cp.slice(0, 4);
+          while (c.length < 4) c.push("");
+          base.circlePhotos = c;
+        }
+        if (raw.pt !== undefined) base.proposalTitle = raw.pt;
+        if (raw.pl !== undefined) base.proposalLine = raw.pl;
+        if (raw.pf !== undefined) base.proposalFlower = raw.pf;
+        if (raw.wnt !== undefined) base.whyNoTitle = raw.wnt;
+        if (raw.wnl !== undefined) base.whyNoLine = raw.wnl;
+        if (raw.fvt !== undefined) base.finalVideoTitle = raw.fvt;
+        if (raw.fvn !== undefined) base.finalVideoNote = raw.fvn;
+        if (raw.fvu !== undefined) base.finalVideoUrl = raw.fvu;
+        if (Array.isArray(raw.aq) && raw.aq.length === 10) base.anniversaryQuestions = raw.aq;
+        if (Array.isArray(raw.bq) && raw.bq.length === 10) base.birthdayQuestions = raw.bq;
+        if (raw.cm !== undefined) base.crazyMode = !!raw.cm;
+        if (raw.cmd !== undefined) base.crazyMood = raw.cmd;
+        if (raw.cl && typeof raw.cl === "object") {
+          for (var ck in raw.cl) {
+            if (Object.prototype.hasOwnProperty.call(raw.cl, ck)) {
+              base.colors[ck] = raw.cl[ck];
+            }
+          }
+        }
+        if (raw.bs !== undefined) base.btnShape = raw.bs;
+        if (raw.cf !== undefined) base.cardFrame = raw.cf;
+        if (raw.dn !== undefined) base.donated = !!raw.dn;
+        base.receiverMode = true;
+        return base;
+      }
+      return raw;
     }
 
     // Encode UTF-8 payload safely into URL-safe base64 #cfg= hash
@@ -2687,15 +2804,34 @@ Forever Yours 💕</textarea>
       return "#cfg=" + encodeURIComponent(b64);
     }
 
-    // Decode #cfg= URL hash back into configuration object
+    // Decode #cfg= or #r= URL hash back into configuration object
     function decodePayloadFromHash(hashStr) {
       if (!hashStr || typeof hashStr !== "string") return null;
-      var idx = hashStr.indexOf("#cfg=");
-      if (idx === -1) return null;
-      var rawToken = hashStr.slice(idx + 5);
+      var rawToken = "";
+      var idxCfg = hashStr.indexOf("#cfg=");
+      var idxShort = hashStr.indexOf("#r=");
+      if (idxCfg !== -1) {
+        rawToken = hashStr.slice(idxCfg + 5);
+      } else if (idxShort !== -1) {
+        rawToken = hashStr.slice(idxShort + 3);
+      } else {
+        return null;
+      }
+
       var ampIdx = rawToken.indexOf("&");
       if (ampIdx !== -1) rawToken = rawToken.slice(0, ampIdx);
       if (!rawToken) return null;
+
+      // Check local short-link registry if a short ID was used
+      try {
+        var shortMapRaw = localStorage.getItem(SHORT_LINK_MAP_KEY);
+        if (shortMapRaw) {
+          var shortMap = JSON.parse(shortMapRaw);
+          if (shortMap && typeof shortMap[rawToken] === "string") {
+            return decodePayloadFromHash(shortMap[rawToken]);
+          }
+        }
+      } catch (eShort) {}
 
       var decoded = rawToken;
       try {
@@ -2712,7 +2848,8 @@ Forever Yours 💕</textarea>
         bytes[i] = binStr.charCodeAt(i);
       }
       var jsonStr = new TextDecoder().decode(bytes);
-      return JSON.parse(jsonStr);
+      var parsed = JSON.parse(jsonStr);
+      return expandCompactPayload(parsed);
     }
 
     function constructShareUrlFromHash(hashStr) {
@@ -2723,7 +2860,73 @@ Forever Yours 💕</textarea>
       if (!baseUrl) {
         baseUrl = (window.location.origin || "") + (window.location.pathname || "") + (window.location.search || "");
       }
-      return baseUrl + cleanHash;
+      var sep = baseUrl.indexOf("?") === -1 ? "?" : "&";
+      var receiverQuery = (baseUrl.indexOf("mode=receiver") === -1 && baseUrl.indexOf("recv=1") === -1)
+        ? (sep + "mode=receiver&recv=1")
+        : "";
+      return baseUrl + receiverQuery + cleanHash;
+    }
+
+    // Prepare a compact/shortened Receiver Mode URL with automatic fallback
+    function prepareCompactReceiverLink(fullPayload) {
+      var compactObj = buildCompactReceiverPayload(fullPayload);
+      var compactHash = encodePayloadToHash(compactObj);
+      var fullHash = encodePayloadToHash(fullPayload);
+      var chosenHash = compactHash.length <= fullHash.length ? compactHash : fullHash;
+      var directUrl = constructShareUrlFromHash(chosenHash);
+
+      // Register a short local #r= token if available and URL is under safe limits
+      try {
+        var code = "s" + (Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
+        var mapRaw = localStorage.getItem(SHORT_LINK_MAP_KEY);
+        var map = mapRaw ? JSON.parse(mapRaw) : {};
+        if (!map || typeof map !== "object") map = {};
+        var keys = Object.keys(map);
+        if (keys.length > 12) {
+          delete map[keys[0]];
+        }
+        map[code] = chosenHash;
+        localStorage.setItem(SHORT_LINK_MAP_KEY, JSON.stringify(map));
+        var shortLocalUrl = constructShareUrlFromHash("#r=" + code);
+        if (chosenHash.length < 3200) {
+          return Promise.resolve({ url: chosenHash.length < 900 ? shortLocalUrl : directUrl, hash: chosenHash });
+        }
+      } catch (eLocal) {}
+
+      // Try compact URL shortener endpoint only when hosted over http(s) and reasonably sized
+      var canCallShortener = (window.location.protocol === "https:" || window.location.protocol === "http:") &&
+        directUrl.length > 260 &&
+        directUrl.length <= 16000 &&
+        typeof fetch === "function";
+
+      if (!canCallShortener) {
+        return Promise.resolve({ url: directUrl, hash: chosenHash });
+      }
+
+      var controller = typeof AbortController === "function" ? new AbortController() : null;
+      var timeoutId = setTimeout(function () {
+        if (controller) {
+          try { controller.abort(); } catch (eAb) {}
+        }
+      }, 1600);
+
+      return fetch("https://is.gd/create.php?format=json&url=" + encodeURIComponent(directUrl), {
+        signal: controller ? controller.signal : undefined
+      }).then(function (resp) {
+        clearTimeout(timeoutId);
+        if (!resp || !resp.ok) return { url: directUrl, hash: chosenHash };
+        return resp.json().then(function (data) {
+          if (data && typeof data.shorturl === "string" && data.shorturl.indexOf("http") === 0) {
+            return { url: data.shorturl, hash: chosenHash };
+          }
+          return { url: directUrl, hash: chosenHash };
+        }).catch(function () {
+          return { url: directUrl, hash: chosenHash };
+        });
+      }).catch(function () {
+        clearTimeout(timeoutId);
+        return { url: directUrl, hash: chosenHash };
+      });
     }
 
     function safelyWriteHash(hashStr) {
@@ -2759,9 +2962,9 @@ Forever Yours 💕</textarea>
           resolve(dataUrl || "");
           return;
         }
-        var startDim = maxDim || 280;
-        var startQ = typeof quality === "number" ? quality : 0.74;
-        var limit = maxChars || 95000;
+        var startDim = maxDim || 260;
+        var startQ = typeof quality === "number" ? quality : 0.72;
+        var limit = maxChars || 85000;
 
         try {
           var img = new Image();
@@ -2771,12 +2974,12 @@ Forever Yours 💕</textarea>
               var natH = img.naturalHeight || img.height || 1;
               var dims = [
                 startDim,
-                Math.round(startDim * 0.84),
-                Math.round(startDim * 0.68),
-                Math.round(startDim * 0.52),
-                120
+                Math.round(startDim * 0.82),
+                Math.round(startDim * 0.65),
+                Math.round(startDim * 0.5),
+                116
               ];
-              var qualities = [startQ, 0.66, 0.54, 0.42, 0.3];
+              var qualities = [startQ, 0.64, 0.52, 0.4, 0.28];
               var fallback = "";
 
               for (var d = 0; d < dims.length; d++) {
@@ -2823,16 +3026,16 @@ Forever Yours 💕</textarea>
 
     // Compress portrait, center heart, and all 4 circle collage photos for saving
     function compressAllPhotosForSave(tier) {
-      var dim = tier === "ultra" ? 140 : (tier === "compact" ? 200 : 280);
-      var q = tier === "ultra" ? 0.52 : (tier === "compact" ? 0.64 : 0.74);
-      var cap = tier === "ultra" ? 26000 : (tier === "compact" ? 52000 : 95000);
+      var dim = tier === "ultra" ? 132 : (tier === "compact" ? 190 : 250);
+      var q = tier === "ultra" ? 0.48 : (tier === "compact" ? 0.6 : 0.72);
+      var cap = tier === "ultra" ? 22000 : (tier === "compact" ? 46000 : 80000);
 
       var circles = Array.isArray(appState.circlePhotos) ? appState.circlePhotos.slice(0, 4) : ["", "", "", ""];
       while (circles.length < 4) circles.push("");
 
       return Promise.all([
         compressPhotoDataUrl(appState.portraitPhoto || "", dim, q, cap),
-        compressPhotoDataUrl(appState.heartPhoto || "", dim + 30, q + 0.02, cap + 20000),
+        compressPhotoDataUrl(appState.heartPhoto || "", dim + 24, q + 0.02, cap + 18000),
         compressPhotoDataUrl(circles[0] || "", dim, q, cap),
         compressPhotoDataUrl(circles[1] || "", dim, q, cap),
         compressPhotoDataUrl(circles[2] || "", dim, q, cap),
@@ -2850,6 +3053,7 @@ Forever Yours 💕</textarea>
     function packShareHash(obj) {
       var candidate = JSON.parse(JSON.stringify(obj || {}));
       candidate.receiverMode = true;
+      candidate.recv = 1;
       lastShareTrimSummary = "";
 
       if (encodePayloadToHash(candidate).length <= MAX_SHARE_HASH_CHARS) {
@@ -2883,7 +3087,7 @@ Forever Yours 💕</textarea>
       return candidate;
     }
 
-    // Save workflow: compress photos, persist snapshot, pack #cfg= link, unlock Share Now
+    // Save workflow: compress photos, persist snapshot, prepare compact Receiver Mode link, unlock Share Now
     function saveCurrentConfiguration() {
       syncFromInputs();
       var saveBtn = document.getElementById("saveStudioBtn");
@@ -2892,7 +3096,7 @@ Forever Yours 💕</textarea>
       var wantedPhotos = countPhotosInPayload(appState);
 
       compressAllPhotosForSave("standard").then(function (bundle) {
-        var fullPayload = buildSharePayload(false, {
+        var fullPayload = buildSharePayload(true, {
           occasion: appState.occasion,
           name: appState.name,
           frontLine: appState.frontLine,
@@ -2918,13 +3122,13 @@ Forever Yours 💕</textarea>
           btnShape: appState.btnShape,
           cardFrame: appState.cardFrame,
           donated: appState.donated,
-          receiverMode: appState.receiverMode
+          receiverMode: true
         });
 
         var packedReceiver = packShareHash(fullPayload);
         if (wantedPhotos > 0 && countPhotosInPayload(packedReceiver) < wantedPhotos) {
           return compressAllPhotosForSave("compact").then(function (compactBundle) {
-            var compactPayload = buildSharePayload(false, Object.assign({}, fullPayload, {
+            var compactPayload = buildSharePayload(true, Object.assign({}, fullPayload, {
               portraitPhoto: compactBundle.portraitPhoto,
               heartPhoto: compactBundle.heartPhoto,
               circlePhotos: compactBundle.circlePhotos
@@ -2932,7 +3136,7 @@ Forever Yours 💕</textarea>
             var packedCompact = packShareHash(compactPayload);
             if (countPhotosInPayload(packedCompact) < wantedPhotos) {
               return compressAllPhotosForSave("ultra").then(function (ultraBundle) {
-                var ultraPayload = buildSharePayload(false, Object.assign({}, fullPayload, {
+                var ultraPayload = buildSharePayload(true, Object.assign({}, fullPayload, {
                   portraitPhoto: ultraBundle.portraitPhoto,
                   heartPhoto: ultraBundle.heartPhoto,
                   circlePhotos: ultraBundle.circlePhotos
@@ -2951,6 +3155,7 @@ Forever Yours 💕</textarea>
         appState.circlePhotos = Array.isArray(res.bundle.circlePhotos)
           ? res.bundle.circlePhotos.slice(0, 4)
           : ["", "", "", ""];
+        appState.receiverMode = true;
 
         savedSharePayload = res.packed;
         isSavedSnapshotReady = true;
@@ -2961,29 +3166,54 @@ Forever Yours 💕</textarea>
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         } catch (e) {}
 
-        var hashStr = encodePayloadToHash(savedSharePayload);
-        safelyWriteHash(hashStr);
+        var compactObj = buildCompactReceiverPayload(savedSharePayload);
+        var compactHash = encodePayloadToHash(compactObj);
+        var fullHash = encodePayloadToHash(savedSharePayload);
+        preparedFullShareHash = compactHash.length <= fullHash.length ? compactHash : fullHash;
+        preparedCompactShareUrl = constructShareUrlFromHash(preparedFullShareHash);
 
-        updateSaveAndShareUI();
-        applyAllUI();
-        playChime("success");
+        return prepareCompactReceiverLink(savedSharePayload).then(function (linkInfo) {
+          preparedCompactShareUrl = linkInfo.url || preparedCompactShareUrl;
+          preparedFullShareHash = linkInfo.hash || preparedFullShareHash;
+          safelyWriteHash(preparedFullShareHash);
 
-        if (lastShareTrimSummary) {
-          showStudioToast("Saved! (" + lastShareTrimSummary + ") Share Now is ready.");
-        } else {
-          showStudioToast("Saved! All settings & photos packed in #cfg= link. Share Now is ready!");
-        }
+          updateSaveAndShareUI();
+          applyAllUI();
+          playChime("success");
+
+          if (lastShareTrimSummary) {
+            showStudioToast("Saved in Receiver Mode! (" + lastShareTrimSummary + ") Click Share Now.");
+          } else {
+            showStudioToast("Saved in Receiver Mode! Compact link ready — click Share Now.");
+          }
+        });
       }).catch(function () {
         var fallbackPayload = packShareHash(buildSharePayload(true));
         savedSharePayload = fallbackPayload;
         isSavedSnapshotReady = true;
         hasUnsavedChanges = false;
-        safelyWriteHash(encodePayloadToHash(savedSharePayload));
+        preparedFullShareHash = encodePayloadToHash(fallbackPayload);
+        preparedCompactShareUrl = constructShareUrlFromHash(preparedFullShareHash);
+        safelyWriteHash(preparedFullShareHash);
         updateSaveAndShareUI();
-        showStudioToast("Saved! Share Now is ready.");
+        showStudioToast("Saved in Receiver Mode! Click Share Now.");
       }).finally(function () {
         if (saveBtn) saveBtn.disabled = false;
       });
+    }
+
+    function hasReceiverUrlFlag() {
+      var href = window.location.href || "";
+      var search = window.location.search || "";
+      var hash = window.location.hash || "";
+      return (
+        search.indexOf("mode=receiver") !== -1 ||
+        search.indexOf("recv=1") !== -1 ||
+        hash.indexOf("#cfg=") !== -1 ||
+        hash.indexOf("#r=") !== -1 ||
+        href.indexOf("mode=receiver") !== -1 ||
+        href.indexOf("recv=1") !== -1
+      );
     }
 
     function applyParsedConfig(parsed, fromUrlHash) {
@@ -3008,14 +3238,18 @@ Forever Yours 💕</textarea>
         appState.colors = JSON.parse(JSON.stringify(DEFAULT_CONFIG.colors));
       }
       appState.donated = !!parsed.donated;
-      appState.receiverMode = fromUrlHash ? true : !!parsed.receiverMode;
+      appState.receiverMode = fromUrlHash || hasReceiverUrlFlag() ? true : !!parsed.receiverMode;
 
-      if (fromUrlHash) {
+      if (fromUrlHash || hasReceiverUrlFlag()) {
         isSavedSnapshotReady = true;
         hasUnsavedChanges = false;
         savedSharePayload = buildSharePayload(true, appState);
+        var cObj = buildCompactReceiverPayload(savedSharePayload);
+        var cHash = encodePayloadToHash(cObj);
+        preparedFullShareHash = cHash;
+        preparedCompactShareUrl = constructShareUrlFromHash(cHash);
         try {
-          localStorage.setItem(SAVED_SNAPSHOT_KEY, JSON.stringify(buildSharePayload(false, appState)));
+          localStorage.setItem(SAVED_SNAPSHOT_KEY, JSON.stringify(buildSharePayload(true, appState)));
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         } catch (e) {}
       } else if (isSavedSnapshotReady && !savedSharePayload) {
@@ -3027,8 +3261,9 @@ Forever Yours 💕</textarea>
       try {
         var parsed = null;
         var fromHash = false;
-        if (window.location.hash && window.location.hash.indexOf("#cfg=") !== -1) {
-          parsed = decodePayloadFromHash(window.location.hash);
+        var currentHash = window.location.hash || "";
+        if (currentHash.indexOf("#cfg=") !== -1 || currentHash.indexOf("#r=") !== -1) {
+          parsed = decodePayloadFromHash(currentHash);
           fromHash = !!parsed;
         }
         if (!parsed) {
@@ -3038,6 +3273,9 @@ Forever Yours 💕</textarea>
             isSavedSnapshotReady = true;
             hasUnsavedChanges = false;
             savedSharePayload = buildSharePayload(true, parsed);
+            var cObj = buildCompactReceiverPayload(savedSharePayload);
+            preparedFullShareHash = encodePayloadToHash(cObj);
+            preparedCompactShareUrl = constructShareUrlFromHash(preparedFullShareHash);
           }
         }
         if (!parsed) {
@@ -3048,11 +3286,12 @@ Forever Yours 💕</textarea>
       } catch (e) {}
     }
 
-    // Hydrate saved settings & photos whenever #cfg= hash changes
+    // Hydrate saved settings & photos whenever #cfg= or #r= hash changes
     window.addEventListener("hashchange", function () {
       try {
-        if (window.location.hash && window.location.hash.indexOf("#cfg=") !== -1) {
-          var hashCfg = decodePayloadFromHash(window.location.hash);
+        var h = window.location.hash || "";
+        if (h.indexOf("#cfg=") !== -1 || h.indexOf("#r=") !== -1) {
+          var hashCfg = decodePayloadFromHash(h);
           if (hashCfg) {
             applyParsedConfig(hashCfg, true);
             populateStudioInputs();
@@ -3114,7 +3353,7 @@ Forever Yours 💕</textarea>
         }, 40);
       }
       if (st) {
-        st.textContent = statusMsg || "Link ready below — copy or share anywhere!";
+        st.textContent = statusMsg || "Compact Receiver Mode link ready below!";
       }
       if (modal) {
         modal.classList.add("is-open");
@@ -3128,29 +3367,38 @@ Forever Yours 💕</textarea>
       }
     }
 
+    function getBestReceiverShareUrl() {
+      var payload = savedSharePayload || packShareHash(buildSharePayload(true));
+      payload.receiverMode = true;
+      var compactObj = buildCompactReceiverPayload(payload);
+      var compactHash = encodePayloadToHash(compactObj);
+      var fullHash = encodePayloadToHash(payload);
+      var bestHash = preparedFullShareHash || (compactHash.length <= fullHash.length ? compactHash : fullHash);
+      var bestUrl = preparedCompactShareUrl || constructShareUrlFromHash(bestHash);
+      return { url: bestUrl, hash: bestHash };
+    }
+
     function copyShareLink() {
       try {
-        var payload = savedSharePayload || packShareHash(buildSharePayload(true));
-        var hash = encodePayloadToHash(payload);
-        var url = constructShareUrlFromHash(hash);
-        safelyWriteHash(hash);
-        var ok = copyTextToClipboard(url);
+        var info = getBestReceiverShareUrl();
+        safelyWriteHash(info.hash);
+        var ok = copyTextToClipboard(info.url);
         playChime(ok ? "success" : "key");
         if (ok) {
-          showStudioToast("Share link copied! 📋");
+          showStudioToast("Compact Receiver Mode link copied! 📋");
         } else {
-          showStudioToast("Share link ready — copy from box below.");
+          showStudioToast("Receiver Mode link ready — copy from box below.");
         }
         openShareFallbackModal(
-          url,
-          ok ? "Copied to clipboard! 📋" : "Clipboard restricted here — copy link manually below."
+          info.url,
+          ok ? "Compact Receiver Mode link copied! 📋" : "Clipboard restricted here — copy link manually below."
         );
       } catch (err) {
         openShareFallbackModal(window.location.href || "", "Link ready below.");
       }
     }
 
-    // Share Now: gated until Save, generates clean Receiver Mode URL with all saved photos
+    // Share Now: immediately opens native Share option when available, with instant fallback to clipboard + modal
     function shareNowLink() {
       try {
         if (!isSavedSnapshotReady || hasUnsavedChanges || !savedSharePayload) {
@@ -3160,20 +3408,16 @@ Forever Yours 💕</textarea>
           return;
         }
 
-        var receiverPayload = packShareHash(savedSharePayload);
-        receiverPayload.receiverMode = true;
-        var hash = encodePayloadToHash(receiverPayload);
-        var url = constructShareUrlFromHash(hash);
+        var info = getBestReceiverShareUrl();
+        var url = info.url;
+        var hash = info.hash;
         safelyWriteHash(hash);
 
         var copied = copyTextToClipboard(url);
         var titleText = ((appState.occasion || "") + " " + (appState.name || "")).trim() || "Special Surprise";
         var shareText = (appState.frontLine || "Open your special surprise!") + " — " + url;
 
-        var canNativeShare = typeof navigator.share === "function" &&
-          (window.location.protocol === "https:" || window.location.protocol === "http:");
-
-        if (canNativeShare) {
+        if (typeof navigator.share === "function") {
           var shareData = {
             title: titleText,
             text: appState.frontLine || "Open your special surprise!",
@@ -3191,31 +3435,31 @@ Forever Yours 💕</textarea>
           if (canShareCheck) {
             navigator.share(shareData).then(function () {
               playChime("success");
-              showStudioToast("Shared in Receiver Mode with all saved photos! 💌");
+              showStudioToast("Shared compact Receiver Mode link! 💌");
             }).catch(function (shareErr) {
               if (shareErr && shareErr.name === "AbortError") {
                 openShareFallbackModal(
                   url,
-                  copied ? "Share sheet closed — link is copied! 📋" : "Share sheet closed — link ready below."
+                  copied ? "Share sheet closed — compact link is copied! 📋" : "Share sheet closed — link ready below."
                 );
                 return;
               }
               try {
                 navigator.share({ title: titleText, text: shareText }).then(function () {
                   playChime("success");
-                  showStudioToast("Shared in Receiver Mode! 💌");
+                  showStudioToast("Shared compact Receiver Mode link! 💌");
                 }).catch(function () {
                   playChime("key");
                   openShareFallbackModal(
                     url,
-                    copied ? "Link copied! 📋 You can also paste it from here." : "Copy link below to share in Receiver Mode."
+                    copied ? "Compact link copied! 📋" : "Copy link below to share in Receiver Mode."
                   );
                 });
               } catch (eFallbackShare) {
                 playChime("key");
                 openShareFallbackModal(
                   url,
-                  copied ? "Link copied! 📋" : "Copy link below to share in Receiver Mode."
+                  copied ? "Compact link copied! 📋" : "Copy link below to share in Receiver Mode."
                 );
               }
             });
@@ -3226,13 +3470,13 @@ Forever Yours 💕</textarea>
         playChime(copied ? "success" : "key");
         showStudioToast(
           copied
-            ? "Receiver Mode link copied with all saved photos! 💌"
-            : "Receiver Mode link ready below! 💌"
+            ? "Compact Receiver Mode link copied! 📋"
+            : "Compact Receiver Mode link ready below! 💌"
         );
         openShareFallbackModal(
           url,
           copied
-            ? "Receiver Mode link copied to clipboard! 📋"
+            ? "Compact Receiver Mode link copied to clipboard! 📋"
             : "Copy link below to share in Receiver Mode."
         );
       } catch (err) {
@@ -3590,7 +3834,7 @@ Forever Yours 💕</textarea>
             var reader = new FileReader();
             reader.onload = function (ev) {
               var rawUrl = ev.target.result || "";
-              compressPhotoDataUrl(rawUrl, 260, 0.74, 90000).then(function (compressed) {
+              compressPhotoDataUrl(rawUrl, 240, 0.72, 80000).then(function (compressed) {
                 if (!Array.isArray(appState.circlePhotos) || appState.circlePhotos.length !== 4) {
                   appState.circlePhotos = ["", "", "", ""];
                 }
@@ -3787,7 +4031,7 @@ Forever Yours 💕</textarea>
         statusBadge.textContent = appState.photoSource === "photo" ? "Mode: From Photo" : "Mode: From Gallery";
       }
 
-      var isRec = !!appState.receiverMode;
+      var isRec = !!appState.receiverMode || hasReceiverUrlFlag();
       document.body.classList.toggle("receiver-clean-mode", isRec);
       var openStudioGateBtn = document.getElementById("openStudioGateBtn");
       if (openStudioGateBtn) {
@@ -3982,7 +4226,7 @@ Forever Yours 💕</textarea>
       var reader = new FileReader();
       reader.onload = function (ev) {
         var rawUrl = ev.target.result || "";
-        compressPhotoDataUrl(rawUrl, 280, 0.74, 95000).then(function (compressed) {
+        compressPhotoDataUrl(rawUrl, 250, 0.72, 80000).then(function (compressed) {
           appState.portraitPhoto = compressed || rawUrl;
           markStateDirty();
           applyAllUI();
@@ -4010,7 +4254,7 @@ Forever Yours 💕</textarea>
       var reader = new FileReader();
       reader.onload = function (ev) {
         var rawUrl = ev.target.result || "";
-        compressPhotoDataUrl(rawUrl, 310, 0.76, 115000).then(function (compressed) {
+        compressPhotoDataUrl(rawUrl, 275, 0.74, 98000).then(function (compressed) {
           appState.heartPhoto = compressed || rawUrl;
           markStateDirty();
           applyAllUI();
@@ -4085,7 +4329,7 @@ Forever Yours 💕</textarea>
     }
 
     function openStudioFromGate() {
-      if (appState.receiverMode) return;
+      if (appState.receiverMode || hasReceiverUrlFlag()) return;
       document.body.classList.remove("surprise-started", "receiver-clean-mode");
       appState.receiverMode = false;
       var gate = document.getElementById("startGate");
@@ -4132,6 +4376,8 @@ Forever Yours 💕</textarea>
       isSavedSnapshotReady = false;
       hasUnsavedChanges = true;
       savedSharePayload = null;
+      preparedCompactShareUrl = "";
+      preparedFullShareHash = "";
       try {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(SAVED_SNAPSHOT_KEY);
@@ -4675,8 +4921,6 @@ Forever Yours 💕</textarea>
             ta.focus();
             ta.select();
             ta.setSelectionRange(0, ta.value.length);
-            var st = document.getElementById("shareFallbackStatus");
-            if (st) st.textContent = "Link selected — press Copy or Ctrl/Cmd+C";
           }
         });
       }
@@ -4686,29 +4930,36 @@ Forever Yours 💕</textarea>
         copyModalBtn.addEventListener("click", function (e) {
           e.preventDefault();
           var ta = document.getElementById("shareFallbackTextarea");
-          var val = ta ? ta.value : "";
-          if (!val) return;
-          var ok = copyTextToClipboard(val);
           var st = document.getElementById("shareFallbackStatus");
-          if (st) {
-            st.textContent = ok ? "Copied to clipboard! ✅" : "Select the box above and press Ctrl/Cmd+C";
+          if (ta && ta.value) {
+            var ok = copyTextToClipboard(ta.value);
+            if (st) {
+              st.textContent = ok ? "Copied! 📋" : "Link selected — press Ctrl/Cmd+C to copy.";
+            }
           }
-          playChime(ok ? "success" : "key");
         });
       }
     }
 
     function initApp() {
-      document.body.classList.remove("surprise-started");
-      var gate = document.getElementById("startGate");
-      if (gate) gate.classList.remove("hidden-gate");
-
-      buildOvalHearts();
-      loadState();
-      populateStudioInputs();
-      applyAllUI();
-      updatePasscodeBoxes(false);
-      bindExplicitDomListeners();
+      try {
+        buildOvalHearts();
+        loadState();
+        populateStudioInputs();
+        applyAllUI();
+        updatePasscodeBoxes(false);
+        updateDonatedUI();
+        updateSaveAndShareUI();
+        bindExplicitDomListeners();
+        document.body.classList.remove("surprise-started");
+        var gate = document.getElementById("startGate");
+        if (gate) {
+          gate.classList.remove("hidden-gate");
+          gate.style.display = "flex";
+        }
+      } catch (err) {
+        console.error("Init error:", err);
+      }
     }
 
     if (document.readyState === "loading") {
