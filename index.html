@@ -1452,73 +1452,11 @@
       }
     }
 
-    /* Rs 50 NPR eSewa QR Payment & Password Unlock Modal */
-    .pay-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 95;
-      background: rgba(20, 11, 15, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      overflow-y: auto;
-    }
-
-    .pay-modal-backdrop.open {
-      display: flex;
-    }
-
-    .pay-modal-card {
-      width: 100%;
-      max-width: 450px;
-      background: var(--bg-cream);
-      color: var(--body-ink);
-      border: 2.5px solid var(--panel-pink);
-      border-radius: 24px;
-      padding: 18px 16px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-      text-align: center;
-      position: relative;
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-
-    .qr-showcase-box {
-      background: #1a2126;
-      color: #ffffff;
-      border-radius: 18px;
-      padding: 12px;
-      margin: 10px 0;
-      border: 2px solid #2e3a42;
-    }
-
-    .qr-image-holder {
-      width: 216px;
-      max-width: 100%;
-      margin: 0 auto 8px;
-      border-radius: 12px;
-      background: #ffffff;
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .qr-image-holder img {
-      width: 100%;
-      height: auto;
-      max-height: 245px;
-      border-radius: 8px;
-      display: block;
-      object-fit: contain;
-    }
-
-    .pay-status-pill {
+    .donated-badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -1527,71 +1465,10 @@
       border: 1.5px solid var(--badge-border);
     }
 
-    .pay-status-pill.unlocked {
+    .donated-badge.is-donated {
       background: #e6faef;
       color: #166534;
       border-color: #6ee7b7;
-    }
-
-    .screenshot-preview-box {
-      margin-top: 8px;
-      border: 1.5px dashed var(--panel-pink);
-      border-radius: 12px;
-      padding: 8px;
-      background: #ffffff;
-      display: none;
-    }
-
-    .screenshot-preview-box img {
-      max-width: 100%;
-      max-height: 140px;
-      border-radius: 8px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
-    }
-
-    .password-unlock-box {
-      background: #fff9fb;
-      border: 1.5px solid #e6c6d0;
-      border-radius: 14px;
-      padding: 10px 12px;
-      text-align: left;
-      margin-top: 10px;
-    }
-
-    .password-input-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .password-field-wrap {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
-    }
-
-    .password-field-wrap .studio-input {
-      padding-right: 38px;
-    }
-
-    .eye-toggle-btn {
-      position: absolute;
-      right: 6px;
-      border: none;
-      background: transparent;
-      color: var(--burgundy-text);
-      cursor: pointer;
-      padding: 4px 6px;
-      font-size: 15px;
-      line-height: 1;
-      border-radius: 8px;
-    }
-
-    .eye-toggle-btn:hover {
-      background: rgba(184, 61, 53, 0.1);
     }
   </style>
 </head>
@@ -1610,10 +1487,11 @@
         <p class="studio-subtitle">Personalize occasion, passcode, 10 questions, wish letter, collage, proposal &amp; video</p>
       </div>
       <div class="studio-actions">
-        <span id="headerShareLockBadge" class="pay-status-pill">🔒 Rs 50 NPR Share Lock</span>
+        <span id="donatedStatusBadge" class="donated-badge">💝 Supporter</span>
+        <button type="button" id="donateOptionBtn" class="mini-btn">Donate ❤️</button>
         <button type="button" id="crazyToggleBtn" class="mini-btn active-toggle">🤪 Crazy &amp; Good: ON</button>
         <button type="button" id="receiverModeBtn" class="mini-btn">Receiver Mode</button>
-        <button type="button" id="copyShareBtn" class="mini-btn">🔒 Copy Share Link (Rs 50)</button>
+        <button type="button" id="copyShareBtn" class="mini-btn">📋 Copy Share Link</button>
         <button type="button" id="nativeShareBtn" class="mini-btn">📤 Share Now</button>
         <button type="button" id="resetAllBtn" class="mini-btn">Reset All</button>
         <button type="button" id="collapseStudioBtn" class="mini-btn">Hide Studio</button>
@@ -2456,84 +2334,8 @@ Forever Yours 💕</textarea>
 
   </main>
 
-  <!-- RS 50 NPR ESEWA QR PAYMENT & PASSWORD FALLBACK MODAL -->
-  <div id="paymentUnlockModal" class="pay-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
-    <div class="pay-modal-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-        <span class="pay-status-pill" id="modalPayStatusPill">🔒 NPR Rs. 50 Required</span>
-        <button type="button" id="closePayModalBtn" class="mini-btn" onclick="closePaymentModal()">✕ Close</button>
-      </div>
-
-      <h2 id="payModalTitle" class="font-bubbly" style="margin:4px 0;font-size:24px;color:var(--burgundy-text);">
-        Pay NPR Rs. 50 via eSewa
-      </h2>
-      <p style="margin:0 0 8px;font-size:13px;color:var(--muted-ink);line-height:1.4;">
-        Scan the eSewa QR below, pay <strong>NPR Rs. 50</strong>, and upload your screenshot to automatically unlock copying &amp; sharing—or enter your unlock password below if automatic unlock didn&apos;t open.
-      </p>
-
-      <div class="qr-showcase-box">
-        <div id="qrImageHolder" class="qr-image-holder">
-          <img id="esewaQrImg" src="" alt="eSewa QR Code — Prabesh Rajbahak (9824291003)" />
-        </div>
-        <div style="font-size:15px;font-weight:700;">Prabesh Rajbahak</div>
-        <div style="font-size:13px;opacity:0.92;">eSewa: 9824291003 • Amount: <strong>NPR Rs. 50</strong></div>
-        <div style="margin-top:6px;">
-          <label class="mini-btn" style="cursor:pointer;padding:3px 10px;font-size:11px;">
-            📷 Upload / Replace QR Photo
-            <input id="customQrPhotoInput" type="file" accept="image/*" style="display:none;" onchange="handleCustomQrPhotoUpload(this)" />
-          </label>
-        </div>
-      </div>
-
-      <!-- Screenshot Upload & Automatic Unlock -->
-      <div style="background:#ffffff;border:1px solid #ecd4dc;border-radius:14px;padding:10px;text-align:left;margin-bottom:8px;">
-        <label class="studio-label" style="margin-bottom:6px;">Upload Rs. 50 Screenshot (Auto-Unlocks)</label>
-        <input id="paymentScreenshotInput" type="file" accept="image/*" class="studio-input" style="padding:5px;font-size:12px;" onchange="handlePaymentScreenshotUpload(this)" />
-        <div id="screenshotPreviewBox" class="screenshot-preview-box">
-          <img id="paymentScreenshotPreview" src="" alt="Uploaded Payment Screenshot" />
-          <div id="paymentScreenshotName" style="font-size:11px;color:var(--muted-ink);margin-top:4px;text-align:center;"></div>
-        </div>
-      </div>
-
-      <!-- Masked Password Unlock Fallback with Eye Toggle -->
-      <div class="password-unlock-box">
-        <label for="unlockPasswordInput" class="studio-label" style="margin-bottom:5px;">
-          Unlock with Password (if automatic unlock didn&apos;t open)
-        </label>
-        <div class="password-input-row">
-          <div class="password-field-wrap">
-            <input id="unlockPasswordInput" type="password" inputmode="numeric" autocomplete="off" class="studio-input"
-              placeholder="Enter unlock password" oninput="clearPaymentModalError()" />
-            <button type="button" id="toggleUnlockPasswordEyeBtn" class="eye-toggle-btn"
-              aria-label="Show or hide unlock password" aria-pressed="false" onclick="toggleUnlockPasswordVisibility()">
-              👁️
-            </button>
-          </div>
-          <button type="button" id="submitUnlockPasswordBtn" class="mini-btn active-toggle" style="white-space:nowrap;padding:8px 12px;" onclick="verifyUnlockPassword()">
-            Unlock 🔑
-          </button>
-        </div>
-      </div>
-
-      <div id="paymentModalError" style="min-height:18px;font-size:12px;font-weight:700;color:var(--terracotta);margin:8px 0;"></div>
-
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <button type="button" id="confirmPaymentUnlockBtn" class="pill-btn font-bubbly" style="width:100%;padding:10px 18px;font-size:15px;" onclick="confirmScreenshotAndUnlock()">
-          ✅ Confirm Screenshot &amp; Unlock
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    var STORAGE_KEY = "anniversary_proposal_surprise_v8";
-    var QR_PERSIST_KEY = "anniversary_esewa_qr_persistent_v1";
-    var SHARE_COST_NPR = 50;
-    var SHARE_UNLOCK_PASSWORD = "9824291003143";
-    var REPO_QR_FILES = [
-      "1000059108.jpg",
-      "Messenger_creation_C0F4FAAB-EA1D-462E-9DDD-818AD55F4003.jpeg"
-    ];
+    var STORAGE_KEY = "anniversary_proposal_surprise_v9";
 
     var DEFAULT_ANNIVERSARY_QUESTIONS = [
       { q: "1. What is my favorite memory with you so far?", options: ["Our first laugh together", "Late night talks", "Every single moment", "Our next adventure"] },
@@ -2673,7 +2475,7 @@ Forever Yours 💕</textarea>
       finalVideoUrl: "",
       anniversaryQuestions: JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS)),
       birthdayQuestions: JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS)),
-      customQrPhoto: "",
+      donated: false,
       crazyMode: true,
       crazyMood: "hype",
       colors: { primary: "#b83d35", panel: "#dfa3b3", cream: "#faf6f5", ink: "#8c2323", star: "#d16b86", watermark: "#f3e4e7" },
@@ -2691,30 +2493,8 @@ Forever Yours 💕</textarea>
     var fxAnimationId = null;
     var audioContext = null;
     var runtimeVideoBlobUrl = "";
-    var isShareUnlocked = false;
-    var uploadedPaymentScreenshotData = "";
-    var uploadedPaymentScreenshotName = "";
-    var pendingShareAction = "copy";
     var currentQuizIndex = 0;
     var quizAnswers = {};
-
-    function loadPersistentQr() {
-      try {
-        var savedQr = localStorage.getItem(QR_PERSIST_KEY);
-        if (savedQr && savedQr.indexOf("data:image/") === 0) {
-          return savedQr;
-        }
-      } catch (e) {}
-      return "";
-    }
-
-    function savePersistentQr(dataUrl) {
-      try {
-        if (dataUrl && dataUrl.indexOf("data:image/") === 0 && dataUrl.length <= 1500000) {
-          localStorage.setItem(QR_PERSIST_KEY, dataUrl);
-        }
-      } catch (e) {}
-    }
 
     function playChime(type) {
       if (!appState.soundEnabled) return;
@@ -2796,11 +2576,7 @@ Forever Yours 💕</textarea>
 
     function saveState() {
       try {
-        if (appState.customQrPhoto) {
-          savePersistentQr(appState.customQrPhoto);
-        }
         var storable = JSON.parse(JSON.stringify(appState));
-        storable.customQrPhoto = "";
         if (storable.portraitPhoto && storable.portraitPhoto.length > 350000) storable.portraitPhoto = "";
         if (storable.heartPhoto && storable.heartPhoto.length > 350000) storable.heartPhoto = "";
         storable.circlePhotos = storable.circlePhotos.map(function (src) {
@@ -2841,12 +2617,8 @@ Forever Yours 💕</textarea>
           if (!Array.isArray(appState.birthdayQuestions) || appState.birthdayQuestions.length !== 10) {
             appState.birthdayQuestions = JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS));
           }
-          // Respect receiverMode strictly from the loaded config (false on normal studio saves/reloads, true on shared links)
+          appState.donated = !!parsed.donated;
           appState.receiverMode = !!parsed.receiverMode;
-        }
-        var persistedQr = loadPersistentQr();
-        if (persistedQr) {
-          appState.customQrPhoto = persistedQr;
         }
       } catch (e) {}
     }
@@ -2856,208 +2628,40 @@ Forever Yours 💕</textarea>
       if (el) el.textContent = msg || "";
     }
 
-    function applyQrImageDisplay() {
-      var qrImg = document.getElementById("esewaQrImg");
-      if (!qrImg) return;
-
-      var activeCustomQr = appState.customQrPhoto || loadPersistentQr();
-      if (activeCustomQr) {
-        qrImg.onerror = function () {
-          qrImg.onerror = null;
-          qrImg.src = EMBEDDED_QR_DATA_URL;
-        };
-        qrImg.src = activeCustomQr;
-        return;
-      }
-
-      var candidateIdx = 0;
-      function tryNextRepoFile() {
-        if (candidateIdx < REPO_QR_FILES.length) {
-          var nextSrc = REPO_QR_FILES[candidateIdx++];
-          qrImg.onerror = tryNextRepoFile;
-          qrImg.src = nextSrc;
-        } else {
-          qrImg.onerror = null;
-          qrImg.src = EMBEDDED_QR_DATA_URL;
-        }
-      }
-
-      qrImg.src = EMBEDDED_QR_DATA_URL;
-      if (window.location.protocol !== "file:") {
-        var probe = new Image();
-        probe.onload = function () {
-          qrImg.onerror = function () {
-            qrImg.onerror = null;
-            qrImg.src = EMBEDDED_QR_DATA_URL;
-          };
-          qrImg.src = REPO_QR_FILES[0];
-        };
-        probe.onerror = function () {
-          var probe2 = new Image();
-          probe2.onload = function () {
-            qrImg.onerror = function () {
-              qrImg.onerror = null;
-              qrImg.src = EMBEDDED_QR_DATA_URL;
-            };
-            qrImg.src = REPO_QR_FILES[1];
-          };
-          probe2.src = REPO_QR_FILES[1];
-        };
-        probe.src = REPO_QR_FILES[0];
-      } else {
-        qrImg.onerror = tryNextRepoFile;
-      }
-    }
-
-    function handleCustomQrPhotoUpload(input) {
-      var file = input.files && input.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        var dataUrl = ev.target.result || "";
-        appState.customQrPhoto = dataUrl;
-        savePersistentQr(dataUrl);
-        saveState();
-        applyQrImageDisplay();
-        showStudioToast("Custom eSewa QR photo saved permanently!");
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function toggleUnlockPasswordVisibility() {
-      var pwInput = document.getElementById("unlockPasswordInput");
-      var eyeBtn = document.getElementById("toggleUnlockPasswordEyeBtn");
-      if (!pwInput) return;
-
-      var currentlyHidden = pwInput.type === "password";
-      pwInput.type = currentlyHidden ? "text" : "password";
-      if (eyeBtn) {
-        eyeBtn.textContent = currentlyHidden ? "🙈" : "👁️";
-        eyeBtn.setAttribute("aria-pressed", currentlyHidden ? "true" : "false");
-      }
-    }
-
-    function updateShareLockUI() {
-      var badge = document.getElementById("headerShareLockBadge");
-      var copyBtn = document.getElementById("copyShareBtn");
-      var modalPill = document.getElementById("modalPayStatusPill");
-
-      if (isShareUnlocked) {
+    function updateDonatedUI() {
+      var badge = document.getElementById("donatedStatusBadge");
+      var btn = document.getElementById("donateOptionBtn");
+      if (appState.donated) {
         if (badge) {
-          badge.classList.add("unlocked");
-          badge.textContent = "🔓 Rs. 50 NPR Unlocked";
+          badge.classList.add("is-donated");
+          badge.textContent = "Donated 💖";
         }
-        if (copyBtn) {
-          copyBtn.textContent = "📋 Copy Share Link";
-        }
-        if (modalPill) {
-          modalPill.classList.add("unlocked");
-          modalPill.textContent = "✅ Rs. 50 NPR Unlocked";
+        if (btn) {
+          btn.classList.add("active-toggle");
+          btn.textContent = "Donated 💖";
         }
       } else {
         if (badge) {
-          badge.classList.remove("unlocked");
-          badge.textContent = "🔒 Rs 50 NPR Share Lock";
+          badge.classList.remove("is-donated");
+          badge.textContent = "💝 Supporter";
         }
-        if (copyBtn) {
-          copyBtn.textContent = "🔒 Copy Share Link (Rs 50)";
-        }
-        if (modalPill) {
-          modalPill.classList.remove("unlocked");
-          modalPill.textContent = "🔒 NPR Rs. 50 Required";
+        if (btn) {
+          btn.classList.remove("active-toggle");
+          btn.textContent = "Donate ❤️";
         }
       }
     }
 
-    function clearPaymentModalError() {
-      var errEl = document.getElementById("paymentModalError");
-      if (errEl) errEl.textContent = "";
-    }
-
-    function openPaymentModal(actionType) {
-      pendingShareAction = actionType === "share" ? "share" : "copy";
-      clearPaymentModalError();
-      var pwInput = document.getElementById("unlockPasswordInput");
-      var eyeBtn = document.getElementById("toggleUnlockPasswordEyeBtn");
-      if (pwInput) {
-        pwInput.value = "";
-        pwInput.type = "password";
-      }
-      if (eyeBtn) {
-        eyeBtn.textContent = "👁️";
-        eyeBtn.setAttribute("aria-pressed", "false");
-      }
-      applyQrImageDisplay();
-      updateShareLockUI();
-      var modal = document.getElementById("paymentUnlockModal");
-      if (modal) modal.classList.add("open");
-    }
-
-    function closePaymentModal() {
-      var modal = document.getElementById("paymentUnlockModal");
-      if (modal) modal.classList.remove("open");
-    }
-
-    function completeShareUnlockAndExecute(methodLabel) {
-      isShareUnlocked = true;
-      playChime("success");
-      updateShareLockUI();
-      closePaymentModal();
-      showStudioToast("Unlocked via " + (methodLabel || "Rs. 50 NPR") + "! Share link opens directly in Receiver Mode.");
-
-      if (pendingShareAction === "share") {
-        executeNativeShareLink();
+    function handleDonateOptionClick() {
+      appState.donated = !appState.donated;
+      saveState();
+      updateDonatedUI();
+      if (appState.donated) {
+        playChime("success");
+        showStudioToast("Thank you so much for your love & support! Marked as Donated 💖");
       } else {
-        executeCopyShareLink();
-      }
-    }
-
-    function handlePaymentScreenshotUpload(input) {
-      var file = input.files && input.files[0];
-      clearPaymentModalError();
-      if (!file) return;
-
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        uploadedPaymentScreenshotData = ev.target.result || "";
-        uploadedPaymentScreenshotName = file.name || "payment-screenshot.png";
-
-        var previewBox = document.getElementById("screenshotPreviewBox");
-        var previewImg = document.getElementById("paymentScreenshotPreview");
-        var nameEl = document.getElementById("paymentScreenshotName");
-        if (previewBox) previewBox.style.display = "block";
-        if (previewImg) previewImg.src = uploadedPaymentScreenshotData;
-        if (nameEl) nameEl.textContent = "Attached: " + uploadedPaymentScreenshotName + " (NPR Rs. " + SHARE_COST_NPR + ")";
-
-        completeShareUnlockAndExecute("Screenshot Upload");
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function confirmScreenshotAndUnlock() {
-      var errEl = document.getElementById("paymentModalError");
-      if (!uploadedPaymentScreenshotData) {
-        playChime("error");
-        if (errEl) {
-          errEl.textContent = "Upload a screenshot or enter your unlock password to continue.";
-        }
-        return;
-      }
-      completeShareUnlockAndExecute("Rs. 50 Screenshot");
-    }
-
-    function verifyUnlockPassword() {
-      var pwInput = document.getElementById("unlockPasswordInput");
-      var errEl = document.getElementById("paymentModalError");
-      var typed = pwInput ? (pwInput.value || "").trim() : "";
-
-      if (typed === SHARE_UNLOCK_PASSWORD) {
-        completeShareUnlockAndExecute("Password");
-      } else {
-        playChime("error");
-        if (errEl) {
-          errEl.textContent = "Incorrect password. Please try again or upload your Rs. 50 screenshot.";
-        }
+        playChime("key");
+        showStudioToast("Donation status set back to Donate ❤️");
       }
     }
 
@@ -3081,40 +2685,26 @@ Forever Yours 💕</textarea>
         ok = document.execCommand("copy");
         document.body.removeChild(ta);
       } catch (e) {}
-      showStudioToast(ok ? "Receiver share link copied! Opens directly in Receiver Mode 💌" : "Receiver share link generated — copy from address bar!");
+      playChime("success");
+      showStudioToast(ok ? "Share link copied! Opens directly in Receiver Mode 💌" : "Share link ready — copy from address bar!");
     }
 
     function executeNativeShareLink() {
       var url = buildReceiverShareUrl();
       var titleText = (appState.occasion + " " + appState.name).trim() || "Special Surprise";
+      playChime("success");
       if (navigator.share) {
         navigator.share({
           title: titleText,
           text: appState.frontLine || "Open your special surprise!",
           url: url
         }).then(function () {
-          showStudioToast("Shared in Receiver Mode! 💌");
+          showStudioToast("Shared directly in Receiver Mode! 💌");
         }).catch(function () {
           executeCopyShareLink();
         });
       } else {
         executeCopyShareLink();
-      }
-    }
-
-    function requestCopyShareLink() {
-      if (isShareUnlocked) {
-        executeCopyShareLink();
-      } else {
-        openPaymentModal("copy");
-      }
-    }
-
-    function requestNativeShareLink() {
-      if (isShareUnlocked) {
-        executeNativeShareLink();
-      } else {
-        openPaymentModal("share");
       }
     }
 
@@ -3402,7 +2992,7 @@ Forever Yours 💕</textarea>
       syncCollageDisplay();
       renderCirclePhotoSlots();
       syncVideoTheaterDisplay();
-      applyQrImageDisplay();
+      updateDonatedUI();
     }
 
     function populateStudioInputs() {
@@ -3918,13 +3508,10 @@ Forever Yours 💕</textarea>
     }
 
     function resetAllSettings() {
-      var preservedQr = appState.customQrPhoto || loadPersistentQr();
+      var keepDonated = !!appState.donated;
       clearFinalVideo();
       appState = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-      if (preservedQr) {
-        appState.customQrPhoto = preservedQr;
-        savePersistentQr(preservedQr);
-      }
+      appState.donated = keepDonated;
       enteredCode = "";
       noClickCount = 0;
       resetQuizSession();
@@ -3935,7 +3522,7 @@ Forever Yours 💕</textarea>
       populateStudioInputs();
       applyAllUI();
       updatePasscodeBoxes(false);
-      showStudioToast("Reset studio settings (QR preserved).");
+      showStudioToast("Reset studio settings.");
     }
 
     function toggleAudio() {
@@ -4395,7 +3982,7 @@ Forever Yours 💕</textarea>
       if (copyBtn) {
         copyBtn.addEventListener("click", function (e) {
           e.preventDefault();
-          requestCopyShareLink();
+          executeCopyShareLink();
         });
       }
 
@@ -4403,7 +3990,15 @@ Forever Yours 💕</textarea>
       if (shareBtn) {
         shareBtn.addEventListener("click", function (e) {
           e.preventDefault();
-          requestNativeShareLink();
+          executeNativeShareLink();
+        });
+      }
+
+      var donateBtn = document.getElementById("donateOptionBtn");
+      if (donateBtn) {
+        donateBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          handleDonateOptionClick();
         });
       }
 
@@ -4428,14 +4023,6 @@ Forever Yours 💕</textarea>
     document.addEventListener("keydown", function (e) {
       var tag = document.activeElement && document.activeElement.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-
-      var modal = document.getElementById("paymentUnlockModal");
-      if (modal && modal.classList.contains("open")) {
-        if (e.key === "Escape") {
-          closePaymentModal();
-        }
-        return;
-      }
 
       var gate = document.getElementById("startGate");
       if (gate && !gate.classList.contains("hidden-gate")) {
@@ -4465,7 +4052,7 @@ Forever Yours 💕</textarea>
         buildOvalHearts();
         populateStudioInputs();
         applyAllUI();
-        updateShareLockUI();
+        updateDonatedUI();
         updatePasscodeBoxes(false);
         resetQuizSession();
         bindExplicitDomListeners();
