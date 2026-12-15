@@ -70,21 +70,21 @@
       font-weight: 700;
     }
 
-    /* Discreet Floating Edit Pill when Studio Bar is Hidden */
+    /* Top-left Floating Edit Pill when Studio Bar is Hidden */
     .floating-edit-pill {
       position: fixed;
       top: 10px;
       left: 10px;
       z-index: 60;
       border: 1.5px solid var(--badge-border);
-      background: rgba(255, 246, 248, 0.94);
+      background: rgba(255, 246, 248, 0.96);
       color: var(--burgundy-text);
       border-radius: 999px;
-      padding: 7px 13px;
+      padding: 8px 14px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 6px 16px rgba(140, 35, 35, 0.22);
       display: none;
     }
 
@@ -93,6 +93,49 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+    }
+
+    /* Post-Save Receiver Share Bar & Floating Share Option Button */
+    .receiver-share-banner {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: rgba(255, 252, 253, 0.95);
+      border: 1.5px solid var(--badge-border);
+      box-shadow: 0 8px 20px rgba(140, 35, 35, 0.14);
+      max-width: 92vw;
+    }
+
+    body.post-save-receiver-ready .receiver-share-banner {
+      display: flex;
+    }
+
+    .floating-receiver-share-pill {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 60;
+      border: 1.5px solid var(--terracotta-dark);
+      background: linear-gradient(180deg, var(--terracotta) 0%, var(--terracotta-dark) 100%);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(140, 35, 35, 0.28);
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+
+    body.post-save-receiver-ready .floating-receiver-share-pill {
+      display: inline-flex;
     }
 
     @media (max-width: 760px) {
@@ -104,6 +147,17 @@
         left: 6px;
         padding: 6px 11px;
         font-size: 11px;
+      }
+      .floating-receiver-share-pill {
+        top: 6px;
+        right: 6px;
+        padding: 6px 11px;
+        font-size: 11px;
+      }
+      .receiver-share-banner {
+        padding: 8px 10px;
+        gap: 6px;
+        margin-top: 10px;
       }
     }
 
@@ -169,6 +223,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      text-decoration: none;
       transition: transform 0.14s ease, filter 0.14s ease;
     }
 
@@ -509,7 +564,7 @@
       position: absolute;
       inset: 0;
       z-index: 30;
-      background: radial-gradient(circle at 50% 35%, rgba(255, 252, 253, 0.97) 0%, rgba(250, 240, 243, 0.99) 100%);
+      background: radial-gradient(circle at 50% 35%, rgba(255, 248, 250, 0.96) 0%, rgba(248, 228, 234, 0.98) 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1355,7 +1410,7 @@
       width: 100%;
     }
 
-    /* Share Fallback Modal for Sandboxed / Restricted Environments */
+    /* Share Option Modal */
     .share-fallback-backdrop {
       position: fixed;
       inset: 0;
@@ -1399,7 +1454,7 @@
       margin: 8px 0 12px;
     }
 
-    /* 10-Question Post-Unlock Quiz & Summary ("screenQuiz" & "screenQuizSummary") */
+    /* 10-Question Post-Unlock Quiz & Summary */
     .quiz-card-shell {
       width: 100%;
       max-width: 560px;
@@ -1524,7 +1579,7 @@
       }
     }
 
-    /* Clean Final Surprise Video Theater ("screenVideo") */
+    /* Clean Final Surprise Video Theater */
     .video-theater-frame {
       width: 100%;
       max-width: 760px;
@@ -1555,9 +1610,14 @@
 </head>
 <body>
 
-  <!-- Discreet Floating Edit Pill when Studio Bar is Hidden -->
-  <button type="button" id="floatingEditBtn" class="floating-edit-pill">
+  <!-- Top-left Floating Edit Button when Studio Bar is Hidden -->
+  <button type="button" id="floatingEditBtn" class="floating-edit-pill" onclick="reopenStudioBar()">
     ⚙️ Edit
+  </button>
+
+  <!-- Floating Quick Share Option Button on Post-Save Receiver Screen -->
+  <button type="button" id="floatingShareBtn" class="floating-receiver-share-pill" onclick="openShareOptionFlow()">
+    📤 Share Option
   </button>
 
   <!-- TOP STUDIO BAR -->
@@ -1569,17 +1629,17 @@
       </div>
       <div class="studio-actions">
         <span id="saveStateBadge" class="save-status-pill is-unsaved">💾 Unsaved changes</span>
-        <button type="button" id="saveStudioBtn" class="mini-btn active-toggle">Save 💾</button>
+        <button type="button" id="saveStudioBtn" class="mini-btn active-toggle" onclick="saveCurrentConfiguration()">Save 💾</button>
         <span id="donatedStatusBadge" class="donated-badge">💝 Supporter</span>
-        <button type="button" id="donateOptionBtn" class="mini-btn">Donate ❤️</button>
-        <button type="button" id="crazyToggleBtn" class="mini-btn active-toggle">🤪 Crazy &amp; Good: ON</button>
-        <button type="button" id="receiverModeBtn" class="mini-btn">Receiver Mode</button>
-        <button type="button" id="copyShareBtn" class="mini-btn">📋 Copy Share Link</button>
-        <button type="button" id="nativeShareBtn" class="mini-btn is-locked-share" disabled aria-disabled="true" title="Click Save 💾 first to enable Share Now">
-          🔒 Share Now
+        <button type="button" id="donateOptionBtn" class="mini-btn" onclick="toggleDonatedOption()">Donate ❤️</button>
+        <button type="button" id="crazyToggleBtn" class="mini-btn active-toggle" onclick="toggleCrazyMode()">🤪 Crazy &amp; Good: ON</button>
+        <button type="button" id="receiverModeBtn" class="mini-btn" onclick="enableReceiverMode()">Receiver Mode</button>
+        <button type="button" id="nativeShareBtn" class="mini-btn is-locked-share" disabled aria-disabled="true"
+          title="Click Save 💾 first to enable Share Option" onclick="openShareOptionFlow()">
+          🔒 Share Option
         </button>
-        <button type="button" id="resetAllBtn" class="mini-btn">Reset All</button>
-        <button type="button" id="collapseStudioBtn" class="mini-btn">Hide Studio</button>
+        <button type="button" id="resetAllBtn" class="mini-btn" onclick="resetAllSettings()">Reset All</button>
+        <button type="button" id="collapseStudioBtn" class="mini-btn" onclick="toggleStudioCollapse()">Hide Studio</button>
       </div>
     </div>
 
@@ -1781,7 +1841,7 @@ Forever Yours 💕</textarea>
   <!-- MAIN PHONE CARD -->
   <main id="phoneCard" class="phone-card">
 
-    <!-- START GATE OVERLAY -->
+    <!-- START GATE OVERLAY (RECEIVER VIEW AFTER SAVE) -->
     <div id="startGate" class="start-gate-overlay" role="dialog" aria-label="Start Surprise">
       <div style="font-size:28px;margin-bottom:8px;" class="animate-float">💖 ✨ 💌 ✨ 💖</div>
       <span id="gateOccasionBadge" class="start-gate-badge font-bubbly">HAPPY ANNIVERSARY baby</span>
@@ -1800,6 +1860,14 @@ Forever Yours 💕</textarea>
       <div style="margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;">
         <span id="gateHintBadge" class="occasion-badge" style="margin:0;font-size:12px;">Passcode Hint: 1212</span>
         <button type="button" id="gateSoundBtn" class="mini-btn" onclick="toggleAudio()">🔊 Sound: ON</button>
+      </div>
+
+      <!-- Receiver View Share Option Bar after Save -->
+      <div id="receiverShareBanner" class="receiver-share-banner" aria-label="Receiver Mode Share Option">
+        <span style="font-size:12px;font-weight:700;color:var(--burgundy-text);">✅ Saved in Receiver View</span>
+        <button type="button" id="gateShareOptionBtn" class="pill-btn font-bubbly" style="padding:7px 18px;font-size:13px;" onclick="openShareOptionFlow()">
+          📤 Share Option
+        </button>
       </div>
     </div>
 
@@ -2412,7 +2480,7 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- CLEAN FINAL SURPRISE VIDEO THEATER ("screenVideo") -->
+    <!-- CLEAN FINAL SURPRISE VIDEO THEATER -->
     <section id="screenVideo" class="screen center-screen">
       <canvas id="videoTheaterCanvas" class="fx-canvas"></canvas>
       <div class="screen-content">
@@ -2438,24 +2506,35 @@ Forever Yours 💕</textarea>
 
   </main>
 
-  <!-- Share Fallback Box when Clipboard or Web Share is Restricted -->
+  <!-- Share Option Modal (Native Share Sheet + WhatsApp + Messenger + Copy Fallback) -->
   <div id="shareFallbackModal" class="share-fallback-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareFallbackTitle">
     <div class="share-fallback-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <h3 id="shareFallbackTitle" class="font-bubbly" style="margin:0;font-size:19px;color:var(--burgundy-text);">
-          💌 Receiver Mode Share Link
+          📤 Share Option
         </h3>
-        <button type="button" id="closeShareFallbackBtn" class="mini-btn" style="padding:4px 10px;">✕</button>
+        <button type="button" id="closeShareFallbackBtn" class="mini-btn" style="padding:4px 10px;" onclick="closeShareFallbackModal()">✕</button>
       </div>
       <p id="shareFallbackDesc" style="margin:6px 0 0;font-size:13px;color:var(--muted-ink);">
-        Copy or select the link below to send it in clean Receiver Mode with all saved settings &amp; photos:
+        Share your Receiver Mode link via device share sheet, WhatsApp, Messenger, or copy below:
       </p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px;">
+        <button type="button" id="modalNativeShareBtn" class="pill-btn font-bubbly" style="padding:7px 16px;font-size:13px;" onclick="triggerShareSheetFromModal()">
+          🚀 Share Sheet
+        </button>
+        <a id="modalWhatsAppShareLink" href="#" target="_blank" rel="noopener noreferrer" class="mini-btn active-toggle" style="padding:8px 14px;">
+          💬 WhatsApp
+        </a>
+        <a id="modalMessengerShareLink" href="#" target="_blank" rel="noopener noreferrer" class="mini-btn" style="padding:8px 14px;">
+          💙 Messenger
+        </a>
+      </div>
       <textarea id="shareFallbackTextarea" class="share-link-box" readonly></textarea>
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
         <span id="shareFallbackStatus" style="font-size:12px;font-weight:700;color:var(--burgundy-text);"></span>
         <div style="display:flex;gap:8px;">
-          <button type="button" id="selectShareLinkBtn" class="mini-btn">Select All</button>
-          <button type="button" id="copyShareModalBtn" class="pill-btn font-bubbly" style="padding:7px 18px;font-size:14px;">
+          <button type="button" id="selectShareLinkBtn" class="mini-btn" onclick="selectShareModalText()">Select All</button>
+          <button type="button" id="copyShareModalBtn" class="mini-btn" onclick="copyShareModalText()">
             Copy Link 📋
           </button>
         </div>
@@ -2464,10 +2543,9 @@ Forever Yours 💕</textarea>
   </div>
 
   <script>
-    // Storage keys and compact share link budget constants
-    var STORAGE_KEY = "anniversary_proposal_surprise_v13";
-    var SAVED_SNAPSHOT_KEY = "anniversary_proposal_saved_snapshot_v5";
-    var SHORT_LINK_MAP_KEY = "anniversary_proposal_short_links_v1";
+    // Storage keys and share URL budget constants
+    var STORAGE_KEY = "anniversary_proposal_surprise_v14";
+    var SAVED_SNAPSHOT_KEY = "anniversary_proposal_saved_snapshot_v6";
     var MAX_SHARE_HASH_CHARS = 950000;
     var lastShareTrimSummary = "";
 
@@ -2550,10 +2628,10 @@ Forever Yours 💕</textarea>
     var isSavedSnapshotReady = false;
     var hasUnsavedChanges = true;
     var savedSharePayload = null;
-    var preparedCompactShareUrl = "";
-    var preparedFullShareHash = "";
+    var preparedReceiverShareUrl = "";
+    var preparedReceiverShareHash = "";
 
-    // Synthesize gentle sound effects using Web Audio API
+    // Gentle sound synthesis with Web Audio API
     function playChime(type) {
       if (!appState.soundEnabled) return;
       try {
@@ -2604,7 +2682,7 @@ Forever Yours 💕</textarea>
       if (el) el.textContent = msg || "";
     }
 
-    // Update Save status pill and gate/enable Share Now button
+    // Update Save indicator and Share Option button availability
     function updateSaveAndShareUI() {
       var badge = document.getElementById("saveStateBadge");
       var shareBtn = document.getElementById("nativeShareBtn");
@@ -2625,20 +2703,20 @@ Forever Yours 💕</textarea>
         shareBtn.disabled = !canShare;
         shareBtn.setAttribute("aria-disabled", canShare ? "false" : "true");
         shareBtn.classList.toggle("is-locked-share", !canShare);
-        shareBtn.textContent = canShare ? "🚀 Share Now" : "🔒 Share Now";
+        shareBtn.textContent = canShare ? "📤 Share Option" : "🔒 Share Option";
         shareBtn.title = canShare
-          ? "Share compact Receiver Mode link with all saved settings & photos"
-          : "Click Save 💾 first to enable Share Now";
+          ? "Open Share Option for saved Receiver View link"
+          : "Click Save 💾 first to enable Share Option";
       }
     }
 
     function markStateDirty() {
       hasUnsavedChanges = true;
-      preparedCompactShareUrl = "";
+      preparedReceiverShareUrl = "";
       updateSaveAndShareUI();
     }
 
-    // Construct shareable configuration object including all photos and settings
+    // Build full shareable configuration object with all photos and settings
     function buildSharePayload(forceReceiverMode, sourceState) {
       var src = sourceState || appState;
       var circles = Array.isArray(src.circlePhotos) ? src.circlePhotos.slice(0, 4) : ["", "", "", ""];
@@ -2675,7 +2753,7 @@ Forever Yours 💕</textarea>
       };
     }
 
-    // Build a compact payload that strips untouched defaults so the share hash stays short
+    // Compact payload stripping untouched defaults so #cfg= URLs stay concise
     function buildCompactReceiverPayload(fullPayload) {
       var p = fullPayload || buildSharePayload(true);
       var compact = {
@@ -2804,16 +2882,13 @@ Forever Yours 💕</textarea>
       return "#cfg=" + encodeURIComponent(b64);
     }
 
-    // Decode #cfg= or #r= URL hash back into configuration object
+    // Decode #cfg= URL hash back into configuration object
     function decodePayloadFromHash(hashStr) {
       if (!hashStr || typeof hashStr !== "string") return null;
       var rawToken = "";
       var idxCfg = hashStr.indexOf("#cfg=");
-      var idxShort = hashStr.indexOf("#r=");
       if (idxCfg !== -1) {
         rawToken = hashStr.slice(idxCfg + 5);
-      } else if (idxShort !== -1) {
-        rawToken = hashStr.slice(idxShort + 3);
       } else {
         return null;
       }
@@ -2821,17 +2896,6 @@ Forever Yours 💕</textarea>
       var ampIdx = rawToken.indexOf("&");
       if (ampIdx !== -1) rawToken = rawToken.slice(0, ampIdx);
       if (!rawToken) return null;
-
-      // Check local short-link registry if a short ID was used
-      try {
-        var shortMapRaw = localStorage.getItem(SHORT_LINK_MAP_KEY);
-        if (shortMapRaw) {
-          var shortMap = JSON.parse(shortMapRaw);
-          if (shortMap && typeof shortMap[rawToken] === "string") {
-            return decodePayloadFromHash(shortMap[rawToken]);
-          }
-        }
-      } catch (eShort) {}
 
       var decoded = rawToken;
       try {
@@ -2867,68 +2931,6 @@ Forever Yours 💕</textarea>
       return baseUrl + receiverQuery + cleanHash;
     }
 
-    // Prepare a compact/shortened Receiver Mode URL with automatic fallback
-    function prepareCompactReceiverLink(fullPayload) {
-      var compactObj = buildCompactReceiverPayload(fullPayload);
-      var compactHash = encodePayloadToHash(compactObj);
-      var fullHash = encodePayloadToHash(fullPayload);
-      var chosenHash = compactHash.length <= fullHash.length ? compactHash : fullHash;
-      var directUrl = constructShareUrlFromHash(chosenHash);
-
-      // Register a short local #r= token if available and URL is under safe limits
-      try {
-        var code = "s" + (Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
-        var mapRaw = localStorage.getItem(SHORT_LINK_MAP_KEY);
-        var map = mapRaw ? JSON.parse(mapRaw) : {};
-        if (!map || typeof map !== "object") map = {};
-        var keys = Object.keys(map);
-        if (keys.length > 12) {
-          delete map[keys[0]];
-        }
-        map[code] = chosenHash;
-        localStorage.setItem(SHORT_LINK_MAP_KEY, JSON.stringify(map));
-        var shortLocalUrl = constructShareUrlFromHash("#r=" + code);
-        if (chosenHash.length < 3200) {
-          return Promise.resolve({ url: chosenHash.length < 900 ? shortLocalUrl : directUrl, hash: chosenHash });
-        }
-      } catch (eLocal) {}
-
-      // Try compact URL shortener endpoint only when hosted over http(s) and reasonably sized
-      var canCallShortener = (window.location.protocol === "https:" || window.location.protocol === "http:") &&
-        directUrl.length > 260 &&
-        directUrl.length <= 16000 &&
-        typeof fetch === "function";
-
-      if (!canCallShortener) {
-        return Promise.resolve({ url: directUrl, hash: chosenHash });
-      }
-
-      var controller = typeof AbortController === "function" ? new AbortController() : null;
-      var timeoutId = setTimeout(function () {
-        if (controller) {
-          try { controller.abort(); } catch (eAb) {}
-        }
-      }, 1600);
-
-      return fetch("https://is.gd/create.php?format=json&url=" + encodeURIComponent(directUrl), {
-        signal: controller ? controller.signal : undefined
-      }).then(function (resp) {
-        clearTimeout(timeoutId);
-        if (!resp || !resp.ok) return { url: directUrl, hash: chosenHash };
-        return resp.json().then(function (data) {
-          if (data && typeof data.shorturl === "string" && data.shorturl.indexOf("http") === 0) {
-            return { url: data.shorturl, hash: chosenHash };
-          }
-          return { url: directUrl, hash: chosenHash };
-        }).catch(function () {
-          return { url: directUrl, hash: chosenHash };
-        });
-      }).catch(function () {
-        clearTimeout(timeoutId);
-        return { url: directUrl, hash: chosenHash };
-      });
-    }
-
     function safelyWriteHash(hashStr) {
       var cleanHash = hashStr && hashStr.charAt(0) === "#" ? hashStr : ("#" + (hashStr || ""));
       try {
@@ -2962,9 +2964,9 @@ Forever Yours 💕</textarea>
           resolve(dataUrl || "");
           return;
         }
-        var startDim = maxDim || 260;
+        var startDim = maxDim || 250;
         var startQ = typeof quality === "number" ? quality : 0.72;
-        var limit = maxChars || 85000;
+        var limit = maxChars || 80000;
 
         try {
           var img = new Image();
@@ -3024,7 +3026,7 @@ Forever Yours 💕</textarea>
       });
     }
 
-    // Compress portrait, center heart, and all 4 circle collage photos for saving
+    // Compress portrait, center heart, and all 4 circle collage photos
     function compressAllPhotosForSave(tier) {
       var dim = tier === "ultra" ? 132 : (tier === "compact" ? 190 : 250);
       var q = tier === "ultra" ? 0.48 : (tier === "compact" ? 0.6 : 0.72);
@@ -3049,7 +3051,7 @@ Forever Yours 💕</textarea>
       });
     }
 
-    // Pack configuration into Receiver Mode payload within hash size limit
+    // Pack configuration into Receiver Mode payload within URL hash size budget
     function packShareHash(obj) {
       var candidate = JSON.parse(JSON.stringify(obj || {}));
       candidate.receiverMode = true;
@@ -3087,7 +3089,181 @@ Forever Yours 💕</textarea>
       return candidate;
     }
 
-    // Save workflow: compress photos, persist snapshot, prepare compact Receiver Mode link, unlock Share Now
+    function getBestReceiverShareInfo() {
+      var payload = savedSharePayload || packShareHash(buildSharePayload(true));
+      payload.receiverMode = true;
+      var compactObj = buildCompactReceiverPayload(payload);
+      var compactHash = encodePayloadToHash(compactObj);
+      var fullHash = encodePayloadToHash(payload);
+      var bestHash = preparedReceiverShareHash || (compactHash.length <= fullHash.length ? compactHash : fullHash);
+      var bestUrl = preparedReceiverShareUrl || constructShareUrlFromHash(bestHash);
+      return { url: bestUrl, hash: bestHash };
+    }
+
+    function syncShareModalTargets(url) {
+      var msg = (appState.frontLine || "Open your special surprise!") + " " + url;
+      var waLink = document.getElementById("modalWhatsAppShareLink");
+      var msgLink = document.getElementById("modalMessengerShareLink");
+      var ta = document.getElementById("shareFallbackTextarea");
+      if (waLink) {
+        waLink.href = "https://wa.me/?text=" + encodeURIComponent(msg);
+      }
+      if (msgLink) {
+        msgLink.href = "https://www.facebook.com/dialog/send?link=" + encodeURIComponent(url) + "&redirect_uri=" + encodeURIComponent(url) + "&app_id=291494419107518";
+      }
+      if (ta) {
+        ta.value = url;
+      }
+    }
+
+    function openShareFallbackModal(url, statusMsg) {
+      var modal = document.getElementById("shareFallbackModal");
+      var st = document.getElementById("shareFallbackStatus");
+      syncShareModalTargets(url);
+      if (st) {
+        st.textContent = statusMsg || "Choose Share Sheet, WhatsApp, Messenger, or copy below.";
+      }
+      if (modal) {
+        modal.classList.add("is-open");
+      }
+    }
+
+    function closeShareFallbackModal() {
+      var modal = document.getElementById("shareFallbackModal");
+      if (modal) {
+        modal.classList.remove("is-open");
+      }
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function selectShareModalText() {
+      var ta = document.getElementById("shareFallbackTextarea");
+      if (ta) {
+        try {
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+        } catch (e) {}
+      }
+    }
+
+    function copyShareModalText() {
+      var ta = document.getElementById("shareFallbackTextarea");
+      var st = document.getElementById("shareFallbackStatus");
+      if (!ta || !ta.value) return;
+      var ok = copyTextToClipboard(ta.value);
+      playChime(ok ? "success" : "key");
+      if (st) {
+        st.textContent = ok ? "Copied link! 📋" : "Select the link above and copy.";
+      }
+    }
+
+    function attemptNativeDeviceShare(url, onOutcome) {
+      var titleText = ((appState.occasion || "") + " " + (appState.name || "")).trim() || "Special Surprise";
+      var combinedText = (appState.frontLine || "Open your special surprise!") + " — " + url;
+
+      if (typeof navigator.share === "function") {
+        var payload = {
+          title: titleText,
+          text: appState.frontLine || "Open your special surprise!",
+          url: url
+        };
+        var allowed = true;
+        try {
+          if (typeof navigator.canShare === "function" && !navigator.canShare(payload)) {
+            allowed = false;
+          }
+        } catch (eCan) {
+          allowed = true;
+        }
+
+        if (allowed) {
+          navigator.share(payload).then(function () {
+            playChime("success");
+            showStudioToast("Shared successfully! 💌");
+            if (typeof onOutcome === "function") onOutcome(true, "Shared! 💌");
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") {
+              if (typeof onOutcome === "function") onOutcome(false, "Share dismissed — pick an option below.");
+              return;
+            }
+            try {
+              navigator.share({ title: titleText, text: combinedText }).then(function () {
+                playChime("success");
+                showStudioToast("Shared successfully! 💌");
+                if (typeof onOutcome === "function") onOutcome(true, "Shared! 💌");
+              }).catch(function () {
+                if (typeof onOutcome === "function") onOutcome(false, "Native share unavailable — use WhatsApp, Messenger, or Copy.");
+              });
+            } catch (e2) {
+              if (typeof onOutcome === "function") onOutcome(false, "Native share unavailable — use WhatsApp, Messenger, or Copy.");
+            }
+          });
+          return true;
+        }
+      }
+
+      if (typeof onOutcome === "function") {
+        onOutcome(false, "Use Share Sheet, WhatsApp, Messenger, or Copy below.");
+      }
+      return false;
+    }
+
+    function triggerShareSheetFromModal() {
+      var ta = document.getElementById("shareFallbackTextarea");
+      var url = (ta && ta.value) ? ta.value : getBestReceiverShareInfo().url;
+      attemptNativeDeviceShare(url, function (sharedOk, msg) {
+        var st = document.getElementById("shareFallbackStatus");
+        if (st && !sharedOk) {
+          st.textContent = msg || "Use WhatsApp, Messenger, or Copy below.";
+        }
+      });
+    }
+
+    // Share Option flow: tries native device share sheet first and falls back to Share Option modal
+    function openShareOptionFlow() {
+      if (!isSavedSnapshotReady || hasUnsavedChanges || !savedSharePayload) {
+        playChime("error");
+        updateSaveAndShareUI();
+        showStudioToast("Click Save 💾 first to enable Share Option!");
+        return;
+      }
+
+      var info = getBestReceiverShareInfo();
+      safelyWriteHash(info.hash);
+      syncShareModalTargets(info.url);
+
+      var openedSheet = attemptNativeDeviceShare(info.url, function (sharedOk, statusText) {
+        if (!sharedOk) {
+          openShareFallbackModal(info.url, statusText);
+        }
+      });
+
+      if (!openedSheet) {
+        openShareFallbackModal(info.url, "Choose WhatsApp, Messenger, or Copy Link below.");
+      }
+    }
+
+    // Save workflow: compress photos, persist to localStorage, build #cfg= URL, enter Receiver View with Edit & Share Option
     function saveCurrentConfiguration() {
       syncFromInputs();
       var saveBtn = document.getElementById("saveStudioBtn");
@@ -3169,22 +3345,35 @@ Forever Yours 💕</textarea>
         var compactObj = buildCompactReceiverPayload(savedSharePayload);
         var compactHash = encodePayloadToHash(compactObj);
         var fullHash = encodePayloadToHash(savedSharePayload);
-        preparedFullShareHash = compactHash.length <= fullHash.length ? compactHash : fullHash;
-        preparedCompactShareUrl = constructShareUrlFromHash(preparedFullShareHash);
+        preparedReceiverShareHash = compactHash.length <= fullHash.length ? compactHash : fullHash;
+        preparedReceiverShareUrl = constructShareUrlFromHash(preparedReceiverShareHash);
+        safelyWriteHash(preparedReceiverShareHash);
 
-        return prepareCompactReceiverLink(savedSharePayload).then(function (linkInfo) {
-          preparedCompactShareUrl = linkInfo.url || preparedCompactShareUrl;
-          preparedFullShareHash = linkInfo.hash || preparedFullShareHash;
-          safelyWriteHash(preparedFullShareHash);
+        // Enter Receiver View with top-left Edit button and Share Option ready
+        document.body.classList.add("receiver-clean-mode", "post-save-receiver-ready");
+        document.body.classList.remove("surprise-started");
+        var bar = document.getElementById("studioBar");
+        if (bar) bar.classList.add("collapsed");
+        var gate = document.getElementById("startGate");
+        if (gate) {
+          gate.classList.remove("hidden-gate");
+          gate.style.display = "flex";
+        }
 
-          updateSaveAndShareUI();
-          applyAllUI();
-          playChime("success");
+        updateSaveAndShareUI();
+        applyAllUI();
+        playChime("success");
 
-          if (lastShareTrimSummary) {
-            showStudioToast("Saved in Receiver Mode! (" + lastShareTrimSummary + ") Click Share Now.");
-          } else {
-            showStudioToast("Saved in Receiver Mode! Compact link ready — click Share Now.");
+        if (lastShareTrimSummary) {
+          showStudioToast("Saved in Receiver View! (" + lastShareTrimSummary + ") Share Option ready.");
+        } else {
+          showStudioToast("Saved in Receiver View! Share Option ready.");
+        }
+
+        syncShareModalTargets(preparedReceiverShareUrl);
+        attemptNativeDeviceShare(preparedReceiverShareUrl, function (sharedOk, statusText) {
+          if (!sharedOk) {
+            openShareFallbackModal(preparedReceiverShareUrl, statusText || "Saved! Choose a share option below.");
           }
         });
       }).catch(function () {
@@ -3192,11 +3381,11 @@ Forever Yours 💕</textarea>
         savedSharePayload = fallbackPayload;
         isSavedSnapshotReady = true;
         hasUnsavedChanges = false;
-        preparedFullShareHash = encodePayloadToHash(fallbackPayload);
-        preparedCompactShareUrl = constructShareUrlFromHash(preparedFullShareHash);
-        safelyWriteHash(preparedFullShareHash);
+        preparedReceiverShareHash = encodePayloadToHash(fallbackPayload);
+        preparedReceiverShareUrl = constructShareUrlFromHash(preparedReceiverShareHash);
+        safelyWriteHash(preparedReceiverShareHash);
         updateSaveAndShareUI();
-        showStudioToast("Saved in Receiver Mode! Click Share Now.");
+        showStudioToast("Saved in Receiver View! Share Option ready.");
       }).finally(function () {
         if (saveBtn) saveBtn.disabled = false;
       });
@@ -3210,7 +3399,6 @@ Forever Yours 💕</textarea>
         search.indexOf("mode=receiver") !== -1 ||
         search.indexOf("recv=1") !== -1 ||
         hash.indexOf("#cfg=") !== -1 ||
-        hash.indexOf("#r=") !== -1 ||
         href.indexOf("mode=receiver") !== -1 ||
         href.indexOf("recv=1") !== -1
       );
@@ -3246,8 +3434,8 @@ Forever Yours 💕</textarea>
         savedSharePayload = buildSharePayload(true, appState);
         var cObj = buildCompactReceiverPayload(savedSharePayload);
         var cHash = encodePayloadToHash(cObj);
-        preparedFullShareHash = cHash;
-        preparedCompactShareUrl = constructShareUrlFromHash(cHash);
+        preparedReceiverShareHash = cHash;
+        preparedReceiverShareUrl = constructShareUrlFromHash(cHash);
         try {
           localStorage.setItem(SAVED_SNAPSHOT_KEY, JSON.stringify(buildSharePayload(true, appState)));
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -3262,7 +3450,7 @@ Forever Yours 💕</textarea>
         var parsed = null;
         var fromHash = false;
         var currentHash = window.location.hash || "";
-        if (currentHash.indexOf("#cfg=") !== -1 || currentHash.indexOf("#r=") !== -1) {
+        if (currentHash.indexOf("#cfg=") !== -1) {
           parsed = decodePayloadFromHash(currentHash);
           fromHash = !!parsed;
         }
@@ -3274,8 +3462,8 @@ Forever Yours 💕</textarea>
             hasUnsavedChanges = false;
             savedSharePayload = buildSharePayload(true, parsed);
             var cObj = buildCompactReceiverPayload(savedSharePayload);
-            preparedFullShareHash = encodePayloadToHash(cObj);
-            preparedCompactShareUrl = constructShareUrlFromHash(preparedFullShareHash);
+            preparedReceiverShareHash = encodePayloadToHash(cObj);
+            preparedReceiverShareUrl = constructShareUrlFromHash(preparedReceiverShareHash);
           }
         }
         if (!parsed) {
@@ -3286,11 +3474,11 @@ Forever Yours 💕</textarea>
       } catch (e) {}
     }
 
-    // Hydrate saved settings & photos whenever #cfg= or #r= hash changes
+    // Instant hydration on hashchange
     window.addEventListener("hashchange", function () {
       try {
         var h = window.location.hash || "";
-        if (h.indexOf("#cfg=") !== -1 || h.indexOf("#r=") !== -1) {
+        if (h.indexOf("#cfg=") !== -1) {
           var hashCfg = decodePayloadFromHash(h);
           if (hashCfg) {
             applyParsedConfig(hashCfg, true);
@@ -3303,186 +3491,6 @@ Forever Yours 💕</textarea>
         }
       } catch (e) {}
     });
-
-    // Reliable clipboard helper with textarea selection fallback
-    function copyTextToClipboard(text) {
-      var ok = false;
-      try {
-        var ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.top = "-9999px";
-        ta.style.left = "-9999px";
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        ta.setSelectionRange(0, text.length);
-        ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-      } catch (e) {
-        ok = false;
-      }
-
-      if (!ok && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        try {
-          if (document.hasFocus && !document.hasFocus()) {
-            window.focus();
-          }
-          navigator.clipboard.writeText(text).then(function () {
-            var fbStatus = document.getElementById("shareFallbackStatus");
-            if (fbStatus) fbStatus.textContent = "Copied to clipboard! ✅";
-          }).catch(function () {});
-        } catch (e2) {}
-      }
-      return ok;
-    }
-
-    function openShareFallbackModal(url, statusMsg) {
-      var modal = document.getElementById("shareFallbackModal");
-      var ta = document.getElementById("shareFallbackTextarea");
-      var st = document.getElementById("shareFallbackStatus");
-      if (ta) {
-        ta.value = url;
-        setTimeout(function () {
-          try {
-            ta.focus();
-            ta.select();
-            ta.setSelectionRange(0, url.length);
-          } catch (e) {}
-        }, 40);
-      }
-      if (st) {
-        st.textContent = statusMsg || "Compact Receiver Mode link ready below!";
-      }
-      if (modal) {
-        modal.classList.add("is-open");
-      }
-    }
-
-    function closeShareFallbackModal() {
-      var modal = document.getElementById("shareFallbackModal");
-      if (modal) {
-        modal.classList.remove("is-open");
-      }
-    }
-
-    function getBestReceiverShareUrl() {
-      var payload = savedSharePayload || packShareHash(buildSharePayload(true));
-      payload.receiverMode = true;
-      var compactObj = buildCompactReceiverPayload(payload);
-      var compactHash = encodePayloadToHash(compactObj);
-      var fullHash = encodePayloadToHash(payload);
-      var bestHash = preparedFullShareHash || (compactHash.length <= fullHash.length ? compactHash : fullHash);
-      var bestUrl = preparedCompactShareUrl || constructShareUrlFromHash(bestHash);
-      return { url: bestUrl, hash: bestHash };
-    }
-
-    function copyShareLink() {
-      try {
-        var info = getBestReceiverShareUrl();
-        safelyWriteHash(info.hash);
-        var ok = copyTextToClipboard(info.url);
-        playChime(ok ? "success" : "key");
-        if (ok) {
-          showStudioToast("Compact Receiver Mode link copied! 📋");
-        } else {
-          showStudioToast("Receiver Mode link ready — copy from box below.");
-        }
-        openShareFallbackModal(
-          info.url,
-          ok ? "Compact Receiver Mode link copied! 📋" : "Clipboard restricted here — copy link manually below."
-        );
-      } catch (err) {
-        openShareFallbackModal(window.location.href || "", "Link ready below.");
-      }
-    }
-
-    // Share Now: immediately opens native Share option when available, with instant fallback to clipboard + modal
-    function shareNowLink() {
-      try {
-        if (!isSavedSnapshotReady || hasUnsavedChanges || !savedSharePayload) {
-          playChime("error");
-          updateSaveAndShareUI();
-          showStudioToast("Click Save 💾 first to enable Share Now!");
-          return;
-        }
-
-        var info = getBestReceiverShareUrl();
-        var url = info.url;
-        var hash = info.hash;
-        safelyWriteHash(hash);
-
-        var copied = copyTextToClipboard(url);
-        var titleText = ((appState.occasion || "") + " " + (appState.name || "")).trim() || "Special Surprise";
-        var shareText = (appState.frontLine || "Open your special surprise!") + " — " + url;
-
-        if (typeof navigator.share === "function") {
-          var shareData = {
-            title: titleText,
-            text: appState.frontLine || "Open your special surprise!",
-            url: url
-          };
-          var canShareCheck = true;
-          try {
-            if (typeof navigator.canShare === "function" && !navigator.canShare(shareData)) {
-              canShareCheck = false;
-            }
-          } catch (eCan) {
-            canShareCheck = true;
-          }
-
-          if (canShareCheck) {
-            navigator.share(shareData).then(function () {
-              playChime("success");
-              showStudioToast("Shared compact Receiver Mode link! 💌");
-            }).catch(function (shareErr) {
-              if (shareErr && shareErr.name === "AbortError") {
-                openShareFallbackModal(
-                  url,
-                  copied ? "Share sheet closed — compact link is copied! 📋" : "Share sheet closed — link ready below."
-                );
-                return;
-              }
-              try {
-                navigator.share({ title: titleText, text: shareText }).then(function () {
-                  playChime("success");
-                  showStudioToast("Shared compact Receiver Mode link! 💌");
-                }).catch(function () {
-                  playChime("key");
-                  openShareFallbackModal(
-                    url,
-                    copied ? "Compact link copied! 📋" : "Copy link below to share in Receiver Mode."
-                  );
-                });
-              } catch (eFallbackShare) {
-                playChime("key");
-                openShareFallbackModal(
-                  url,
-                  copied ? "Compact link copied! 📋" : "Copy link below to share in Receiver Mode."
-                );
-              }
-            });
-            return;
-          }
-        }
-
-        playChime(copied ? "success" : "key");
-        showStudioToast(
-          copied
-            ? "Compact Receiver Mode link copied! 📋"
-            : "Compact Receiver Mode link ready below! 💌"
-        );
-        openShareFallbackModal(
-          url,
-          copied
-            ? "Compact Receiver Mode link copied to clipboard! 📋"
-            : "Copy link below to share in Receiver Mode."
-        );
-      } catch (err) {
-        openShareFallbackModal(window.location.href || "", "Link ready below.");
-      }
-    }
 
     function updateDonatedUI() {
       var badge = document.getElementById("donatedStatusBadge");
@@ -4319,7 +4327,7 @@ Forever Yours 💕</textarea>
       applyAllUI();
     }
 
-    /* Start Gate & Receiver Mode Controls */
+    /* Start Gate & Receiver View Controls */
     function startSurpriseNow() {
       playChime("success");
       document.body.classList.add("surprise-started");
@@ -4343,6 +4351,9 @@ Forever Yours 💕</textarea>
     function enableReceiverMode() {
       appState.receiverMode = true;
       document.body.classList.add("receiver-clean-mode");
+      if (isSavedSnapshotReady && savedSharePayload) {
+        document.body.classList.add("post-save-receiver-ready");
+      }
       var openStudioGateBtn = document.getElementById("openStudioGateBtn");
       if (openStudioGateBtn) openStudioGateBtn.style.display = "none";
       showStudioToast("Receiver Mode ON");
@@ -4350,7 +4361,7 @@ Forever Yours 💕</textarea>
 
     function reopenStudioBar() {
       appState.receiverMode = false;
-      document.body.classList.remove("receiver-clean-mode", "surprise-started");
+      document.body.classList.remove("receiver-clean-mode", "surprise-started", "post-save-receiver-ready");
       var bar = document.getElementById("studioBar");
       if (bar) bar.classList.remove("collapsed");
       var cBtn = document.getElementById("collapseStudioBtn");
@@ -4376,17 +4387,20 @@ Forever Yours 💕</textarea>
       isSavedSnapshotReady = false;
       hasUnsavedChanges = true;
       savedSharePayload = null;
-      preparedCompactShareUrl = "";
-      preparedFullShareHash = "";
+      preparedReceiverShareUrl = "";
+      preparedReceiverShareHash = "";
+      document.body.classList.remove("post-save-receiver-ready");
       try {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(SAVED_SNAPSHOT_KEY);
-        history.replaceState(null, "", window.location.pathname + window.location.search);
+        if (window.location.protocol !== "file:" && window.history && typeof window.history.replaceState === "function") {
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
       } catch (e) {}
       populateStudioInputs();
       applyAllUI();
       updatePasscodeBoxes(false);
-      showStudioToast("Reset studio settings. Click Save 💾 to enable Share Now.");
+      showStudioToast("Reset studio settings. Click Save 💾 to enable Share Option.");
     }
 
     function toggleAudio() {
@@ -4814,135 +4828,9 @@ Forever Yours 💕</textarea>
       }
     }
 
-    function bindExplicitDomListeners() {
-      var startBtn = document.getElementById("startSurpriseBtn");
-      if (startBtn) {
-        startBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          startSurpriseNow();
-        });
-      }
-
-      var editPill = document.getElementById("floatingEditBtn");
-      if (editPill) {
-        editPill.addEventListener("click", function (e) {
-          e.preventDefault();
-          reopenStudioBar();
-        });
-      }
-
-      var saveBtn = document.getElementById("saveStudioBtn");
-      if (saveBtn) {
-        saveBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          saveCurrentConfiguration();
-        });
-      }
-
-      var donBtn = document.getElementById("donateOptionBtn");
-      if (donBtn) {
-        donBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          toggleDonatedOption();
-        });
-      }
-
-      var crazyBtn = document.getElementById("crazyToggleBtn");
-      if (crazyBtn) {
-        crazyBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          toggleCrazyMode();
-        });
-      }
-
-      var recBtn = document.getElementById("receiverModeBtn");
-      if (recBtn) {
-        recBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          enableReceiverMode();
-        });
-      }
-
-      var copyBtn = document.getElementById("copyShareBtn");
-      if (copyBtn) {
-        copyBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          copyShareLink();
-        });
-      }
-
-      var shareBtn = document.getElementById("nativeShareBtn");
-      if (shareBtn) {
-        shareBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          shareNowLink();
-        });
-      }
-
-      var resetBtn = document.getElementById("resetAllBtn");
-      if (resetBtn) {
-        resetBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          resetAllSettings();
-        });
-      }
-
-      var colBtn = document.getElementById("collapseStudioBtn");
-      if (colBtn) {
-        colBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          toggleStudioCollapse();
-        });
-      }
-
-      var closeModalBtn = document.getElementById("closeShareFallbackBtn");
-      if (closeModalBtn) {
-        closeModalBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          closeShareFallbackModal();
-        });
-      }
-
-      var shareModalBackdrop = document.getElementById("shareFallbackModal");
-      if (shareModalBackdrop) {
-        shareModalBackdrop.addEventListener("click", function (e) {
-          if (e.target === shareModalBackdrop) {
-            closeShareFallbackModal();
-          }
-        });
-      }
-
-      var selectLinkBtn = document.getElementById("selectShareLinkBtn");
-      if (selectLinkBtn) {
-        selectLinkBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          var ta = document.getElementById("shareFallbackTextarea");
-          if (ta) {
-            ta.focus();
-            ta.select();
-            ta.setSelectionRange(0, ta.value.length);
-          }
-        });
-      }
-
-      var copyModalBtn = document.getElementById("copyShareModalBtn");
-      if (copyModalBtn) {
-        copyModalBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          var ta = document.getElementById("shareFallbackTextarea");
-          var st = document.getElementById("shareFallbackStatus");
-          if (ta && ta.value) {
-            var ok = copyTextToClipboard(ta.value);
-            if (st) {
-              st.textContent = ok ? "Copied! 📋" : "Link selected — press Ctrl/Cmd+C to copy.";
-            }
-          }
-        });
-      }
-    }
-
     function initApp() {
       try {
+        document.body.classList.remove("surprise-started");
         buildOvalHearts();
         loadState();
         populateStudioInputs();
@@ -4950,8 +4838,6 @@ Forever Yours 💕</textarea>
         updatePasscodeBoxes(false);
         updateDonatedUI();
         updateSaveAndShareUI();
-        bindExplicitDomListeners();
-        document.body.classList.remove("surprise-started");
         var gate = document.getElementById("startGate");
         if (gate) {
           gate.classList.remove("hidden-gate");
