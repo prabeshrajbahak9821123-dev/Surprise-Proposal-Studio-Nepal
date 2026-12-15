@@ -183,6 +183,38 @@
       color: #ffffff;
     }
 
+    .mini-btn:disabled,
+    .mini-btn.is-locked-share {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.25);
+    }
+
+    .save-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff2f5;
+      color: var(--burgundy-text);
+      border: 1.5px solid var(--badge-border);
+    }
+
+    .save-status-pill.is-saved {
+      background: #e6faef;
+      color: #166534;
+      border-color: #6ee7b7;
+    }
+
+    .save-status-pill.is-unsaved {
+      background: #fff8e6;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
     .studio-body {
       margin-top: 12px;
       padding-top: 12px;
@@ -1487,12 +1519,14 @@
         <p class="studio-subtitle">Personalize occasion, passcode, 10 questions, wish letter, collage, proposal &amp; video</p>
       </div>
       <div class="studio-actions">
+        <span id="saveStateBadge" class="save-status-pill is-unsaved">💾 Unsaved Changes</span>
+        <button type="button" id="saveStudioBtn" class="mini-btn active-toggle">💾 Save</button>
         <span id="donatedStatusBadge" class="donated-badge">💝 Supporter</span>
         <button type="button" id="donateOptionBtn" class="mini-btn">Donate ❤️</button>
         <button type="button" id="crazyToggleBtn" class="mini-btn active-toggle">🤪 Crazy &amp; Good: ON</button>
         <button type="button" id="receiverModeBtn" class="mini-btn">Receiver Mode</button>
         <button type="button" id="copyShareBtn" class="mini-btn">📋 Copy Share Link</button>
-        <button type="button" id="nativeShareBtn" class="mini-btn">📤 Share Now</button>
+        <button type="button" id="nativeShareBtn" class="mini-btn is-locked-share" aria-disabled="true" title="Click Save first to enable Share Now">🔒 Share Now (Save First)</button>
         <button type="button" id="resetAllBtn" class="mini-btn">Reset All</button>
         <button type="button" id="collapseStudioBtn" class="mini-btn">Hide Studio</button>
       </div>
@@ -2336,6 +2370,8 @@ Forever Yours 💕</textarea>
 
   <script>
     var STORAGE_KEY = "anniversary_proposal_surprise_v9";
+    var SAVED_SNAPSHOT_KEY = "anniversary_proposal_saved_snapshot_v1";
+    var MAX_SHARE_HASH_CHARS = 32000;
 
     var DEFAULT_ANNIVERSARY_QUESTIONS = [
       { q: "1. What is my favorite memory with you so far?", options: ["Our first laugh together", "Late night talks", "Every single moment", "Our next adventure"] },
@@ -2495,6 +2531,124 @@ Forever Yours 💕</textarea>
     var runtimeVideoBlobUrl = "";
     var currentQuizIndex = 0;
     var quizAnswers = {};
+    var isSavedSnapshotReady = false;
+    var hasUnsavedChanges = true;
+    var savedSharePayload = null;
+    var lastPhotoUrlStatusNote = "";
+
+    function compressPhotoDataUrl(dataUrl, maxDim, quality) {
+      return new Promise(function (resolve) {
+        if (!dataUrl || typeof dataUrl !== "string") {
+          resolve("");
+          return;
+        }
+        if (dataUrl.indexOf("data:image/") !== 0) {
+          resolve(dataUrl);
+          return;
+        }
+        var targetMax = maxDim || 320;
+        var targetQuality = typeof quality === "number" ? quality : 0.68;
+
+        try {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth || img.width || 1;
+              var h = img.naturalHeight || img.height || 1;
+              var scale = Math.min(1, targetMax / Math.max(w, h));
+              var outW = Math.max(1, Math.round(w * scale));
+              var outH = Math.max(1, Math.round(h * scale));
+
+              var canvas = document.createElement("canvas");
+              canvas.width = outW;
+              canvas.height = outH;
+              var ctx = canvas.getContext("2d");
+              if (!ctx) {
+                resolve(dataUrl.length <= 45000 ? dataUrl : "");
+                return;
+              }
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, outW, outH);
+              ctx.drawImage(img, 0, 0, outW, outH);
+              var compressed = canvas.toDataURL("image/jpeg", targetQuality);
+              if (compressed && compressed.length < dataUrl.length) {
+                resolve(compressed);
+              } else {
+                resolve(dataUrl);
+              }
+            } catch (err) {
+              resolve(dataUrl.length <= 45000 ? dataUrl : "");
+            }
+          };
+          img.onerror = function () {
+            resolve(dataUrl.length <= 45000 ? dataUrl : "");
+          };
+          img.src = dataUrl;
+        } catch (e) {
+          resolve(dataUrl.length <= 45000 ? dataUrl : "");
+        }
+      });
+    }
+
+    function compressAllStatePhotos() {
+      var portraitPromise = appState.portraitPhoto
+        ? compressPhotoDataUrl(appState.portraitPhoto, 260, 0.65)
+        : Promise.resolve("");
+      var heartPromise = appState.heartPhoto
+        ? compressPhotoDataUrl(appState.heartPhoto, 320, 0.66)
+        : Promise.resolve("");
+      var circlePromises = (appState.circlePhotos || ["", "", "", ""]).map(function (src) {
+        return src ? compressPhotoDataUrl(src, 180, 0.62) : Promise.resolve("");
+      });
+
+      return Promise.all([portraitPromise, heartPromise, Promise.all(circlePromises)]).then(function (res) {
+        appState.portraitPhoto = res[0] || "";
+        appState.heartPhoto = res[1] || "";
+        appState.circlePhotos = Array.isArray(res[2]) ? res[2] : ["", "", "", ""];
+        return {
+          portraitPhoto: appState.portraitPhoto,
+          heartPhoto: appState.heartPhoto,
+          circlePhotos: appState.circlePhotos.slice()
+        };
+      });
+    }
+
+    function markStateDirty() {
+      hasUnsavedChanges = true;
+      isSavedSnapshotReady = false;
+      savedSharePayload = null;
+      updateSaveAndShareUI();
+    }
+
+    function updateSaveAndShareUI() {
+      var saveBadge = document.getElementById("saveStateBadge");
+      var shareBtn = document.getElementById("nativeShareBtn");
+
+      if (saveBadge) {
+        saveBadge.classList.remove("is-saved", "is-unsaved");
+        if (isSavedSnapshotReady && !hasUnsavedChanges) {
+          saveBadge.classList.add("is-saved");
+          saveBadge.textContent = "✅ Saved";
+        } else {
+          saveBadge.classList.add("is-unsaved");
+          saveBadge.textContent = "💾 Unsaved Changes";
+        }
+      }
+
+      if (shareBtn) {
+        var canShare = isSavedSnapshotReady && !hasUnsavedChanges && !!savedSharePayload;
+        shareBtn.disabled = !canShare;
+        shareBtn.setAttribute("aria-disabled", canShare ? "false" : "true");
+        shareBtn.classList.toggle("is-locked-share", !canShare);
+        if (canShare) {
+          shareBtn.textContent = "📤 Share Now";
+          shareBtn.title = "Share directly in Receiver Mode";
+        } else {
+          shareBtn.textContent = "🔒 Share Now (Save First)";
+          shareBtn.title = "Click Save first to enable Share Now";
+        }
+      }
+    }
 
     function playChime(type) {
       if (!appState.soundEnabled) return;
@@ -2542,7 +2696,12 @@ Forever Yours 💕</textarea>
     }
 
     // Builds the shareable configuration object; passes forReceiverMode: true only when sharing via "Share Now"
-    function buildSharePayload(forReceiverMode) {
+    function buildSharePayload(forReceiverMode, photoBundle) {
+      var photos = photoBundle || {
+        portraitPhoto: appState.portraitPhoto || "",
+        heartPhoto: appState.heartPhoto || "",
+        circlePhotos: Array.isArray(appState.circlePhotos) ? appState.circlePhotos.slice() : ["", "", "", ""]
+      };
       return {
         occasion: appState.occasion,
         name: appState.name,
@@ -2550,6 +2709,9 @@ Forever Yours 💕</textarea>
         passcode: appState.passcode,
         wishText: appState.wishText,
         heartTitle: appState.heartTitle,
+        portraitPhoto: photos.portraitPhoto || "",
+        heartPhoto: photos.heartPhoto || "",
+        circlePhotos: photos.circlePhotos || ["", "", "", ""],
         proposalTitle: appState.proposalTitle,
         proposalLine: appState.proposalLine,
         proposalFlower: appState.proposalFlower,
@@ -2569,24 +2731,137 @@ Forever Yours 💕</textarea>
       };
     }
 
-    function buildEncodedShareHash(forReceiverMode) {
-      var shareObj = buildSharePayload(forReceiverMode);
-      return "#cfg=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(shareObj)))));
+    function encodePayloadToHash(payloadObj) {
+      return "#cfg=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payloadObj)))));
+    }
+
+    function buildSharePayloadWithSizeCheck(forReceiverMode, basePayload) {
+      var candidate = JSON.parse(JSON.stringify(basePayload || buildSharePayload(forReceiverMode)));
+      candidate.receiverMode = !!forReceiverMode;
+
+      var fullHash = encodePayloadToHash(candidate);
+      if (fullHash.length <= MAX_SHARE_HASH_CHARS) {
+        var hasAnyPhoto = !!(candidate.portraitPhoto || candidate.heartPhoto || (candidate.circlePhotos || []).some(Boolean));
+        lastPhotoUrlStatusNote = hasAnyPhoto
+          ? "Saved photos compressed & included in share link."
+          : "No custom photos set.";
+        return { payload: candidate, hash: fullHash, photosIncluded: hasAnyPhoto };
+      }
+
+      // If all photos together exceed URL length limit, try keeping portrait + heart photo first
+      var partial = JSON.parse(JSON.stringify(candidate));
+      partial.circlePhotos = ["", "", "", ""];
+      var partialHash = encodePayloadToHash(partial);
+      if (partialHash.length <= MAX_SHARE_HASH_CHARS) {
+        lastPhotoUrlStatusNote = "Portrait & heart photos fit in link; some circle photos were too large for URL.";
+        return { payload: partial, hash: partialHash, photosIncluded: !!(partial.portraitPhoto || partial.heartPhoto) };
+      }
+
+      // Fallback: strip photos from URL hash so the link stays shareable on all messengers
+      partial.portraitPhoto = "";
+      partial.heartPhoto = "";
+      var strippedHash = encodePayloadToHash(partial);
+      lastPhotoUrlStatusNote = "Photos saved locally, but total image size was too large for a share link URL.";
+      return { payload: partial, hash: strippedHash, photosIncluded: false };
     }
 
     function saveState() {
       try {
         var storable = JSON.parse(JSON.stringify(appState));
-        if (storable.portraitPhoto && storable.portraitPhoto.length > 350000) storable.portraitPhoto = "";
-        if (storable.heartPhoto && storable.heartPhoto.length > 350000) storable.heartPhoto = "";
+        if (storable.portraitPhoto && storable.portraitPhoto.length > 220000) storable.portraitPhoto = "";
+        if (storable.heartPhoto && storable.heartPhoto.length > 220000) storable.heartPhoto = "";
         storable.circlePhotos = storable.circlePhotos.map(function (src) {
-          return src && src.length <= 250000 ? src : "";
+          return src && src.length <= 160000 ? src : "";
         });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(storable));
 
-        var encodedHash = buildEncodedShareHash(false);
-        if (encodedHash.length < 18000) {
+        var encodedHash = encodePayloadToHash(buildSharePayload(false, storable));
+        if (encodedHash.length <= MAX_SHARE_HASH_CHARS) {
           history.replaceState(null, "", encodedHash);
+        }
+      } catch (e) {}
+    }
+
+    function saveStudioSnapshot() {
+      syncFromInputs();
+      var saveBtn = document.getElementById("saveStudioBtn");
+      if (saveBtn) saveBtn.disabled = true;
+
+      compressAllStatePhotos().then(function (photoBundle) {
+        var snapshotObj = buildSharePayload(false, photoBundle);
+        snapshotObj.donated = !!appState.donated;
+
+        try {
+          localStorage.setItem(SAVED_SNAPSHOT_KEY, JSON.stringify(snapshotObj));
+        } catch (e) {}
+
+        var built = buildSharePayloadWithSizeCheck(true, snapshotObj);
+        savedSharePayload = built.payload;
+        isSavedSnapshotReady = true;
+        hasUnsavedChanges = false;
+
+        saveState();
+        applyAllUI();
+        updateSaveAndShareUI();
+        playChime("success");
+
+        var msg = "Saved! Share Now is now unlocked. " + (lastPhotoUrlStatusNote || "");
+        showStudioToast(msg.trim());
+      }).catch(function () {
+        var fallbackObj = buildSharePayload(false);
+        var built2 = buildSharePayloadWithSizeCheck(true, fallbackObj);
+        savedSharePayload = built2.payload;
+        isSavedSnapshotReady = true;
+        hasUnsavedChanges = false;
+        saveState();
+        applyAllUI();
+        updateSaveAndShareUI();
+        showStudioToast("Saved! Share Now is now unlocked.");
+      }).finally(function () {
+        if (saveBtn) saveBtn.disabled = false;
+      });
+    }
+
+    function loadState() {
+      try {
+        var parsed = null;
+        if (window.location.hash && window.location.hash.indexOf("#cfg=") === 0) {
+          var raw = decodeURIComponent(window.location.hash.slice(5));
+          parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        }
+        if (!parsed) {
+          var savedSnap = localStorage.getItem(SAVED_SNAPSHOT_KEY);
+          if (savedSnap) {
+            parsed = JSON.parse(savedSnap);
+            isSavedSnapshotReady = true;
+            hasUnsavedChanges = false;
+            savedSharePayload = buildSharePayload(true, parsed);
+          }
+        }
+        if (!parsed) {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) parsed = JSON.parse(saved);
+        }
+        if (parsed && typeof parsed === "object") {
+          for (var key in parsed) {
+            if (Object.prototype.hasOwnProperty.call(parsed, key)) {
+              appState[key] = parsed[key];
+            }
+          }
+          if (!Array.isArray(appState.circlePhotos) || appState.circlePhotos.length !== 4) {
+            appState.circlePhotos = ["", "", "", ""];
+          }
+          if (!Array.isArray(appState.anniversaryQuestions) || appState.anniversaryQuestions.length !== 10) {
+            appState.anniversaryQuestions = JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS));
+          }
+          if (!Array.isArray(appState.birthdayQuestions) || appState.birthdayQuestions.length !== 10) {
+            appState.birthdayQuestions = JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS));
+          }
+          appState.donated = !!parsed.donated;
+          appState.receiverMode = !!parsed.receiverMode;
+          if (isSavedSnapshotReady && !savedSharePayload) {
+            savedSharePayload = buildSharePayload(true, appState);
+          }
         }
       } catch (e) {}
     }
@@ -2654,11 +2929,12 @@ Forever Yours 💕</textarea>
 
     function handleDonateOptionClick() {
       appState.donated = !appState.donated;
+      markStateDirty();
       saveState();
       updateDonatedUI();
       if (appState.donated) {
         playChime("success");
-        showStudioToast("Thank you so much for your love & support! Marked as Donated 💖");
+        showStudioToast("Marked as Donated 💖 — click Save if you want to lock this in your saved snapshot.");
       } else {
         playChime("key");
         showStudioToast("Donation status set back to Donate ❤️");
@@ -2666,9 +2942,10 @@ Forever Yours 💕</textarea>
     }
 
     function buildReceiverShareUrl() {
-      var receiverHash = buildEncodedShareHash(true);
+      var payloadForUrl = savedSharePayload || buildSharePayload(true);
+      var checked = buildSharePayloadWithSizeCheck(true, payloadForUrl);
       var baseUrl = window.location.href.split("#")[0];
-      return baseUrl + receiverHash;
+      return baseUrl + checked.hash;
     }
 
     function executeCopyShareLink() {
@@ -2690,6 +2967,11 @@ Forever Yours 💕</textarea>
     }
 
     function executeNativeShareLink() {
+      if (!isSavedSnapshotReady || hasUnsavedChanges || !savedSharePayload) {
+        playChime("error");
+        showStudioToast("Please click Save first before using Share Now!");
+        return;
+      }
       var url = buildReceiverShareUrl();
       var titleText = (appState.occasion + " " + appState.name).trim() || "Special Surprise";
       playChime("success");
@@ -2791,10 +3073,14 @@ Forever Yours 💕</textarea>
             if (!f) return;
             var reader = new FileReader();
             reader.onload = function (ev) {
-              appState.circlePhotos[idx] = ev.target.result || "";
-              saveState();
-              renderCirclePhotoSlots();
-              syncCollageDisplay();
+              compressPhotoDataUrl(ev.target.result || "", 180, 0.62).then(function (compressed) {
+                appState.circlePhotos[idx] = compressed;
+                markStateDirty();
+                saveState();
+                renderCirclePhotoSlots();
+                syncCollageDisplay();
+                showStudioToast("Circle " + (idx + 1) + " photo compressed — click Save to include in Share Now.");
+              });
             };
             reader.readAsDataURL(f);
           };
@@ -2808,6 +3094,7 @@ Forever Yours 💕</textarea>
           remBtn.textContent = "Remove";
           remBtn.onclick = function () {
             appState.circlePhotos[idx] = "";
+            markStateDirty();
             saveState();
             renderCirclePhotoSlots();
             syncCollageDisplay();
@@ -2993,6 +3280,7 @@ Forever Yours 💕</textarea>
       renderCirclePhotoSlots();
       syncVideoTheaterDisplay();
       updateDonatedUI();
+      updateSaveAndShareUI();
     }
 
     function populateStudioInputs() {
@@ -3057,6 +3345,7 @@ Forever Yours 💕</textarea>
       document.getElementById("occBdayBtn").classList.toggle("active", isBday);
       populateQuizStudioSelector();
 
+      markStateDirty();
       saveState();
       applyAllUI();
     }
@@ -3126,6 +3415,7 @@ Forever Yours 💕</textarea>
         q: (qInp.value || "").trim() || ("Question " + (idx + 1)),
         options: parsedOpts
       };
+      markStateDirty();
       saveState();
       if (document.getElementById("screenQuiz") && document.getElementById("screenQuiz").classList.contains("active")) {
         renderQuizScreen();
@@ -3276,6 +3566,7 @@ Forever Yours 💕</textarea>
       }
       var st = document.getElementById("finalVideoStatus");
       if (st) st.textContent = appState.finalVideoUrl ? "Video URL ready" : "No video selected yet";
+      markStateDirty();
       saveState();
       syncVideoTheaterDisplay();
     }
@@ -3332,12 +3623,14 @@ Forever Yours 💕</textarea>
       if (fileInp) fileInp.value = "";
       var st = document.getElementById("finalVideoStatus");
       if (st) st.textContent = "No video selected yet";
+      markStateDirty();
       saveState();
       syncVideoTheaterDisplay();
     }
 
     function toggleCrazyMode() {
       appState.crazyMode = !appState.crazyMode;
+      markStateDirty();
       saveState();
       applyAllUI();
       showStudioToast(appState.crazyMode ? "Crazy & Good mode ON (" + appState.crazyMood + ")" : "Crazy & Good mode OFF");
@@ -3345,6 +3638,136 @@ Forever Yours 💕</textarea>
 
     function handleCrazyMoodChange() {
       appState.crazyMood = document.getElementById("selectCrazyMood").value;
+      markStateDirty();
+      saveState();
+      applyAllUI();
+    }
+
+    function setOccasionPreset(val) {
+      appState.occasion = val;
+      document.getElementById("inputOccasion").value = val;
+      var isBday = val.indexOf("BIRTHDAY") !== -1;
+      document.getElementById("occAnnivBtn").classList.toggle("active", !isBday);
+      document.getElementById("occBdayBtn").classList.toggle("active", isBday);
+      populateQuizStudioSelector();
+      markStateDirty();
+      saveState();
+      applyAllUI();
+    }
+
+    function handlePasscodeSetupInput(el) {
+      var clean = (el.value || "").replace(/\D/g, "").slice(0, 4);
+      el.value = clean;
+      updateStudioPasscodeDots(clean);
+      if (clean.length === 4) {
+        appState.passcode = clean;
+        enteredCode = "";
+        updatePasscodeBoxes(false);
+        markStateDirty();
+        saveState();
+        applyAllUI();
+        showStudioToast("Passcode updated to " + clean + " — click Save to enable Share Now.");
+      }
+    }
+
+    function setProposalFlower(flower) {
+      appState.proposalFlower = flower === "sunflower" ? "sunflower" : "rose";
+      markStateDirty();
+      saveState();
+      applyAllUI();
+    }
+
+    function handlePortraitUpload(input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        compressPhotoDataUrl(ev.target.result || "", 260, 0.65).then(function (compressed) {
+          appState.portraitPhoto = compressed;
+          markStateDirty();
+          saveState();
+          applyAllUI();
+          showStudioToast("Oval portrait photo compressed — click Save to include in Share Now.");
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePortraitPhoto() {
+      appState.portraitPhoto = "";
+      markStateDirty();
+      saveState();
+      applyAllUI();
+      showStudioToast("Restored default chibi kitten portrait.");
+    }
+
+    function handleHeartPhotoUpload(input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        compressPhotoDataUrl(ev.target.result || "", 320, 0.66).then(function (compressed) {
+          appState.heartPhoto = compressed;
+          markStateDirty();
+          saveState();
+          applyAllUI();
+          showStudioToast("Center heart photo compressed — click Save to include in Share Now.");
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeHeartPhoto() {
+      appState.heartPhoto = "";
+      markStateDirty();
+      saveState();
+      applyAllUI();
+      showStudioToast("Center heart photo removed.");
+    }
+
+    function applyThemePreset(key) {
+      if (!THEME_PRESETS[key]) return;
+      appState.colors = JSON.parse(JSON.stringify(THEME_PRESETS[key]));
+      document.getElementById("colorPrimary").value = appState.colors.primary;
+      document.getElementById("colorPanel").value = appState.colors.panel;
+      document.getElementById("colorCream").value = appState.colors.cream;
+      document.getElementById("colorInk").value = appState.colors.ink;
+      markStateDirty();
+      saveState();
+      applyAllUI();
+    }
+
+    function handleCustomColorChange() {
+      appState.colors.primary = document.getElementById("colorPrimary").value;
+      appState.colors.panel = document.getElementById("colorPanel").value;
+      appState.colors.cream = document.getElementById("colorCream").value;
+      appState.colors.ink = document.getElementById("colorInk").value;
+      appState.colors.star = appState.colors.panel;
+      markStateDirty();
+      saveState();
+      applyAllUI();
+    }
+
+    function handleStyleSelectChange() {
+      appState.btnShape = document.getElementById("selectBtnShape").value;
+      appState.cardFrame = document.getElementById("selectCardFrame").value;
+      markStateDirty();
+      saveState();
+      applyAllUI();
+    }
+
+    function handlePhotoSourceChange() {
+      appState.photoSource = document.getElementById("selectPhotoSource").value;
+      var up1 = document.getElementById("uploadPortraitInput");
+      var up2 = document.getElementById("uploadHeartInput");
+      if (appState.photoSource === "photo") {
+        if (up1) up1.setAttribute("capture", "environment");
+        if (up2) up2.setAttribute("capture", "environment");
+      } else {
+        if (up1) up1.removeAttribute("capture");
+        if (up2) up2.removeAttribute("capture");
+      }
+      markStateDirty();
       saveState();
       applyAllUI();
     }
@@ -3514,15 +3937,19 @@ Forever Yours 💕</textarea>
       appState.donated = keepDonated;
       enteredCode = "";
       noClickCount = 0;
+      isSavedSnapshotReady = false;
+      hasUnsavedChanges = true;
+      savedSharePayload = null;
       resetQuizSession();
       try {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(SAVED_SNAPSHOT_KEY);
         history.replaceState(null, "", window.location.pathname + window.location.search);
       } catch (e) {}
       populateStudioInputs();
       applyAllUI();
-      updatePasscodeBoxes(false);
-      showStudioToast("Reset studio settings.");
+      updateSaveAndShareUI();
+      showStudioToast("Reset studio settings — click Save before sharing.");
     }
 
     function toggleAudio() {
@@ -3946,6 +4373,14 @@ Forever Yours 💕</textarea>
     }
 
     function bindExplicitDomListeners() {
+      var saveBtn = document.getElementById("saveStudioBtn");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          saveStudioSnapshot();
+        });
+      }
+
       var startBtn = document.getElementById("startSurpriseBtn");
       if (startBtn) {
         startBtn.addEventListener("click", function (e) {
@@ -4053,6 +4488,7 @@ Forever Yours 💕</textarea>
         populateStudioInputs();
         applyAllUI();
         updateDonatedUI();
+        updateSaveAndShareUI();
         updatePasscodeBoxes(false);
         resetQuizSession();
         bindExplicitDomListeners();
