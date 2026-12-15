@@ -1355,6 +1355,50 @@
       width: 100%;
     }
 
+    /* Share Fallback Modal for Sandboxed / Restricted Environments */
+    .share-fallback-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(24, 14, 18, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .share-fallback-backdrop.is-open {
+      display: flex;
+    }
+
+    .share-fallback-card {
+      width: 100%;
+      max-width: 480px;
+      background: #fff9fb;
+      color: var(--body-ink);
+      border: 2.5px solid var(--panel-pink);
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42);
+      text-align: left;
+    }
+
+    .share-link-box {
+      width: 100%;
+      min-height: 76px;
+      max-height: 140px;
+      border: 1.5px solid #e2b8c5;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--body-ink);
+      background: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      resize: vertical;
+      margin: 8px 0 12px;
+    }
+
     /* 10-Question Post-Unlock Quiz & Summary ("screenQuiz" & "screenQuizSummary") */
     .quiz-card-shell {
       width: 100%;
@@ -2394,12 +2438,39 @@ Forever Yours 💕</textarea>
 
   </main>
 
+  <!-- Share Fallback Box when Clipboard or Web Share is Restricted -->
+  <div id="shareFallbackModal" class="share-fallback-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareFallbackTitle">
+    <div class="share-fallback-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h3 id="shareFallbackTitle" class="font-bubbly" style="margin:0;font-size:19px;color:var(--burgundy-text);">
+          💌 Receiver Mode Share Link
+        </h3>
+        <button type="button" id="closeShareFallbackBtn" class="mini-btn" style="padding:4px 10px;">✕</button>
+      </div>
+      <p id="shareFallbackDesc" style="margin:6px 0 0;font-size:13px;color:var(--muted-ink);">
+        Copy or select the link below to send it in clean Receiver Mode with all saved settings &amp; photos:
+      </p>
+      <textarea id="shareFallbackTextarea" class="share-link-box" readonly></textarea>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <span id="shareFallbackStatus" style="font-size:12px;font-weight:700;color:var(--burgundy-text);"></span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="selectShareLinkBtn" class="mini-btn">Select All</button>
+          <button type="button" id="copyShareModalBtn" class="pill-btn font-bubbly" style="padding:7px 18px;font-size:14px;">
+            Copy Link 📋
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // Storage keys and share URL budget constants
     var STORAGE_KEY = "anniversary_proposal_surprise_v12";
     var SAVED_SNAPSHOT_KEY = "anniversary_proposal_saved_snapshot_v4";
     var MAX_SHARE_HASH_CHARS = 950000;
     var lastShareTrimSummary = "";
 
+    // Default 10-question sets for Anniversary and Birthday occasions
     var DEFAULT_ANNIVERSARY_QUESTIONS = [
       { q: "1. What is my favorite memory with you?", opts: ["Our first laugh together 💕", "Late night talks 🌙", "Every quiet moment ☁️", "All of them ✨"] },
       { q: "2. What makes you my favorite person?", opts: ["Your sweet smile 😊", "Your caring heart 💖", "How you understand me 🌸", "Everything about you 🥰"] },
@@ -2479,6 +2550,7 @@ Forever Yours 💕</textarea>
     var hasUnsavedChanges = true;
     var savedSharePayload = null;
 
+    // Synthesize gentle sound effects using Web Audio API
     function playChime(type) {
       if (!appState.soundEnabled) return;
       try {
@@ -2529,6 +2601,7 @@ Forever Yours 💕</textarea>
       if (el) el.textContent = msg || "";
     }
 
+    // Update Save status pill and gate/enable Share Now button
     function updateSaveAndShareUI() {
       var badge = document.getElementById("saveStateBadge");
       var shareBtn = document.getElementById("nativeShareBtn");
@@ -2561,28 +2634,29 @@ Forever Yours 💕</textarea>
       updateSaveAndShareUI();
     }
 
+    // Construct shareable configuration object including all photos and settings
     function buildSharePayload(forceReceiverMode, sourceState) {
       var src = sourceState || appState;
       var circles = Array.isArray(src.circlePhotos) ? src.circlePhotos.slice(0, 4) : ["", "", "", ""];
       while (circles.length < 4) circles.push("");
 
       return {
-        occasion: src.occasion,
-        name: src.name,
-        frontLine: src.frontLine,
-        passcode: src.passcode,
-        wishText: src.wishText,
-        heartTitle: src.heartTitle,
+        occasion: src.occasion || "",
+        name: src.name || "",
+        frontLine: src.frontLine || "",
+        passcode: src.passcode || "1212",
+        wishText: src.wishText || "",
+        heartTitle: src.heartTitle || "",
         portraitPhoto: src.portraitPhoto || "",
         heartPhoto: src.heartPhoto || "",
         circlePhotos: circles,
-        proposalTitle: src.proposalTitle,
-        proposalLine: src.proposalLine,
-        proposalFlower: src.proposalFlower,
-        whyNoTitle: src.whyNoTitle,
-        whyNoLine: src.whyNoLine,
-        finalVideoTitle: src.finalVideoTitle,
-        finalVideoNote: src.finalVideoNote,
+        proposalTitle: src.proposalTitle || "",
+        proposalLine: src.proposalLine || "",
+        proposalFlower: src.proposalFlower || "rose",
+        whyNoTitle: src.whyNoTitle || "",
+        whyNoLine: src.whyNoLine || "",
+        finalVideoTitle: src.finalVideoTitle || "",
+        finalVideoNote: src.finalVideoNote || "",
         finalVideoUrl: src.finalVideoUrl || "",
         anniversaryQuestions: src.anniversaryQuestions || DEFAULT_ANNIVERSARY_QUESTIONS,
         birthdayQuestions: src.birthdayQuestions || DEFAULT_BIRTHDAY_QUESTIONS,
@@ -2596,17 +2670,26 @@ Forever Yours 💕</textarea>
       };
     }
 
+    // Encode UTF-8 payload safely into URL-safe base64 #cfg= hash
     function encodePayloadToHash(payload) {
       var jsonStr = JSON.stringify(payload);
-      var b64 = btoa(unescape(encodeURIComponent(jsonStr)))
+      var bytes = new TextEncoder().encode(jsonStr);
+      var binStr = "";
+      var chunkSize = 0x8000;
+      for (var i = 0; i < bytes.length; i += chunkSize) {
+        var slice = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+        binStr += String.fromCharCode.apply(null, slice);
+      }
+      var b64 = btoa(binStr)
         .replace(/\+/g, "-")
         .replace(/\//g, "_")
         .replace(/=+$/, "");
       return "#cfg=" + encodeURIComponent(b64);
     }
 
+    // Decode #cfg= URL hash back into configuration object
     function decodePayloadFromHash(hashStr) {
-      if (!hashStr) return null;
+      if (!hashStr || typeof hashStr !== "string") return null;
       var idx = hashStr.indexOf("#cfg=");
       if (idx === -1) return null;
       var rawToken = hashStr.slice(idx + 5);
@@ -2614,13 +2697,46 @@ Forever Yours 💕</textarea>
       if (ampIdx !== -1) rawToken = rawToken.slice(0, ampIdx);
       if (!rawToken) return null;
 
-      var decoded = decodeURIComponent(rawToken);
-      var normalized = decoded.replace(/-/g, "+").replace(/_/g, "/");
+      var decoded = rawToken;
+      try {
+        decoded = decodeURIComponent(rawToken);
+      } catch (e) {}
+
+      var normalized = decoded.trim().replace(/-/g, "+").replace(/_/g, "/");
       while (normalized.length % 4 !== 0) {
         normalized += "=";
       }
-      var jsonStr = decodeURIComponent(escape(atob(normalized)));
+      var binStr = atob(normalized);
+      var bytes = new Uint8Array(binStr.length);
+      for (var i = 0; i < binStr.length; i++) {
+        bytes[i] = binStr.charCodeAt(i);
+      }
+      var jsonStr = new TextDecoder().decode(bytes);
       return JSON.parse(jsonStr);
+    }
+
+    function constructShareUrlFromHash(hashStr) {
+      var cleanHash = hashStr && hashStr.charAt(0) === "#" ? hashStr : ("#" + (hashStr || ""));
+      var href = window.location.href || "";
+      var hashIndex = href.indexOf("#");
+      var baseUrl = hashIndex !== -1 ? href.slice(0, hashIndex) : href;
+      if (!baseUrl) {
+        baseUrl = (window.location.origin || "") + (window.location.pathname || "") + (window.location.search || "");
+      }
+      return baseUrl + cleanHash;
+    }
+
+    function safelyWriteHash(hashStr) {
+      var cleanHash = hashStr && hashStr.charAt(0) === "#" ? hashStr : ("#" + (hashStr || ""));
+      try {
+        if (window.location.protocol !== "file:" && window.history && typeof window.history.replaceState === "function") {
+          window.history.replaceState(null, "", cleanHash);
+          return;
+        }
+      } catch (e) {}
+      try {
+        window.location.hash = cleanHash;
+      } catch (e2) {}
     }
 
     function countPhotosInPayload(payload) {
@@ -2636,6 +2752,7 @@ Forever Yours 💕</textarea>
       return n;
     }
 
+    // Compress image data URL via canvas JPEG with fallback dimensions and qualities
     function compressPhotoDataUrl(dataUrl, maxDim, quality, maxChars) {
       return new Promise(function (resolve) {
         if (!dataUrl || typeof dataUrl !== "string" || dataUrl.indexOf("data:image/") !== 0) {
@@ -2704,6 +2821,7 @@ Forever Yours 💕</textarea>
       });
     }
 
+    // Compress portrait, center heart, and all 4 circle collage photos for saving
     function compressAllPhotosForSave(tier) {
       var dim = tier === "ultra" ? 140 : (tier === "compact" ? 200 : 280);
       var q = tier === "ultra" ? 0.52 : (tier === "compact" ? 0.64 : 0.74);
@@ -2728,6 +2846,7 @@ Forever Yours 💕</textarea>
       });
     }
 
+    // Pack configuration into Receiver Mode payload within hash size limit
     function packShareHash(obj) {
       var candidate = JSON.parse(JSON.stringify(obj || {}));
       candidate.receiverMode = true;
@@ -2764,6 +2883,7 @@ Forever Yours 💕</textarea>
       return candidate;
     }
 
+    // Save workflow: compress photos, persist snapshot, pack #cfg= link, unlock Share Now
     function saveCurrentConfiguration() {
       syncFromInputs();
       var saveBtn = document.getElementById("saveStudioBtn");
@@ -2842,11 +2962,7 @@ Forever Yours 💕</textarea>
         } catch (e) {}
 
         var hashStr = encodePayloadToHash(savedSharePayload);
-        try {
-          history.replaceState(null, "", hashStr);
-        } catch (e2) {
-          window.location.hash = hashStr;
-        }
+        safelyWriteHash(hashStr);
 
         updateSaveAndShareUI();
         applyAllUI();
@@ -2862,9 +2978,7 @@ Forever Yours 💕</textarea>
         savedSharePayload = fallbackPayload;
         isSavedSnapshotReady = true;
         hasUnsavedChanges = false;
-        try {
-          history.replaceState(null, "", encodePayloadToHash(savedSharePayload));
-        } catch (e3) {}
+        safelyWriteHash(encodePayloadToHash(savedSharePayload));
         updateSaveAndShareUI();
         showStudioToast("Saved! Share Now is ready.");
       }).finally(function () {
@@ -2934,6 +3048,7 @@ Forever Yours 💕</textarea>
       } catch (e) {}
     }
 
+    // Hydrate saved settings & photos whenever #cfg= hash changes
     window.addEventListener("hashchange", function () {
       try {
         if (window.location.hash && window.location.hash.indexOf("#cfg=") !== -1) {
@@ -2950,69 +3065,178 @@ Forever Yours 💕</textarea>
       } catch (e) {}
     });
 
+    // Reliable clipboard helper with textarea selection fallback
     function copyTextToClipboard(text) {
       var ok = false;
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
-          navigator.clipboard.writeText(text).catch(function () {});
-        }
-      } catch (e) {}
       try {
         var ta = document.createElement("textarea");
         ta.value = text;
         ta.setAttribute("readonly", "");
-        ta.style.position = "absolute";
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
         ta.style.left = "-9999px";
         document.body.appendChild(ta);
+        ta.focus();
         ta.select();
+        ta.setSelectionRange(0, text.length);
         ok = document.execCommand("copy");
         document.body.removeChild(ta);
-      } catch (e) {}
+      } catch (e) {
+        ok = false;
+      }
+
+      if (!ok && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          if (document.hasFocus && !document.hasFocus()) {
+            window.focus();
+          }
+          navigator.clipboard.writeText(text).then(function () {
+            var fbStatus = document.getElementById("shareFallbackStatus");
+            if (fbStatus) fbStatus.textContent = "Copied to clipboard! ✅";
+          }).catch(function () {});
+        } catch (e2) {}
+      }
       return ok;
     }
 
-    function copyShareLink() {
-      var payload = savedSharePayload || packShareHash(buildSharePayload(false));
-      var hash = encodePayloadToHash(payload);
-      var url = window.location.origin + window.location.pathname + window.location.search + hash;
-      try {
-        history.replaceState(null, "", hash);
-      } catch (e) {}
-      var ok = copyTextToClipboard(url);
-      showStudioToast(ok ? "Share link copied! 📋" : "Share link ready in address bar!");
+    function openShareFallbackModal(url, statusMsg) {
+      var modal = document.getElementById("shareFallbackModal");
+      var ta = document.getElementById("shareFallbackTextarea");
+      var st = document.getElementById("shareFallbackStatus");
+      if (ta) {
+        ta.value = url;
+        setTimeout(function () {
+          try {
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, url.length);
+          } catch (e) {}
+        }, 40);
+      }
+      if (st) {
+        st.textContent = statusMsg || "Link ready below — copy or share anywhere!";
+      }
+      if (modal) {
+        modal.classList.add("is-open");
+      }
     }
 
-    function shareNowLink() {
-      if (!isSavedSnapshotReady || hasUnsavedChanges || !savedSharePayload) {
-        playChime("error");
-        updateSaveAndShareUI();
-        showStudioToast("Click Save 💾 first to enable Share Now!");
-        return;
+    function closeShareFallbackModal() {
+      var modal = document.getElementById("shareFallbackModal");
+      if (modal) {
+        modal.classList.remove("is-open");
       }
+    }
 
-      var receiverPayload = packShareHash(savedSharePayload);
-      receiverPayload.receiverMode = true;
-      var hash = encodePayloadToHash(receiverPayload);
-      var url = window.location.origin + window.location.pathname + window.location.search + hash;
+    function copyShareLink() {
       try {
-        history.replaceState(null, "", hash);
-      } catch (e) {}
+        var payload = savedSharePayload || packShareHash(buildSharePayload(true));
+        var hash = encodePayloadToHash(payload);
+        var url = constructShareUrlFromHash(hash);
+        safelyWriteHash(hash);
+        var ok = copyTextToClipboard(url);
+        playChime(ok ? "success" : "key");
+        if (ok) {
+          showStudioToast("Share link copied! 📋");
+        } else {
+          showStudioToast("Share link ready — copy from box below.");
+        }
+        openShareFallbackModal(
+          url,
+          ok ? "Copied to clipboard! 📋" : "Clipboard restricted here — copy link manually below."
+        );
+      } catch (err) {
+        openShareFallbackModal(window.location.href || "", "Link ready below.");
+      }
+    }
 
-      copyTextToClipboard(url);
-      var titleText = (appState.occasion + " " + appState.name).trim() || "Special Surprise";
+    // Share Now: gated until Save, generates clean Receiver Mode URL with all saved photos
+    function shareNowLink() {
+      try {
+        if (!isSavedSnapshotReady || hasUnsavedChanges || !savedSharePayload) {
+          playChime("error");
+          updateSaveAndShareUI();
+          showStudioToast("Click Save 💾 first to enable Share Now!");
+          return;
+        }
 
-      if (navigator.share) {
-        navigator.share({
-          title: titleText,
-          text: appState.frontLine || "Open your special surprise!",
-          url: url
-        }).then(function () {
-          showStudioToast("Shared in Receiver Mode with all saved photos! 💌");
-        }).catch(function () {
-          showStudioToast("Receiver Mode link copied with all saved photos! 💌");
-        });
-      } else {
-        showStudioToast("Receiver Mode link copied with all saved photos! 💌");
+        var receiverPayload = packShareHash(savedSharePayload);
+        receiverPayload.receiverMode = true;
+        var hash = encodePayloadToHash(receiverPayload);
+        var url = constructShareUrlFromHash(hash);
+        safelyWriteHash(hash);
+
+        var copied = copyTextToClipboard(url);
+        var titleText = ((appState.occasion || "") + " " + (appState.name || "")).trim() || "Special Surprise";
+        var shareText = (appState.frontLine || "Open your special surprise!") + " — " + url;
+
+        var canNativeShare = typeof navigator.share === "function" &&
+          (window.location.protocol === "https:" || window.location.protocol === "http:");
+
+        if (canNativeShare) {
+          var shareData = {
+            title: titleText,
+            text: appState.frontLine || "Open your special surprise!",
+            url: url
+          };
+          var canShareCheck = true;
+          try {
+            if (typeof navigator.canShare === "function" && !navigator.canShare(shareData)) {
+              canShareCheck = false;
+            }
+          } catch (eCan) {
+            canShareCheck = true;
+          }
+
+          if (canShareCheck) {
+            navigator.share(shareData).then(function () {
+              playChime("success");
+              showStudioToast("Shared in Receiver Mode with all saved photos! 💌");
+            }).catch(function (shareErr) {
+              if (shareErr && shareErr.name === "AbortError") {
+                openShareFallbackModal(
+                  url,
+                  copied ? "Share sheet closed — link is copied! 📋" : "Share sheet closed — link ready below."
+                );
+                return;
+              }
+              try {
+                navigator.share({ title: titleText, text: shareText }).then(function () {
+                  playChime("success");
+                  showStudioToast("Shared in Receiver Mode! 💌");
+                }).catch(function () {
+                  playChime("key");
+                  openShareFallbackModal(
+                    url,
+                    copied ? "Link copied! 📋 You can also paste it from here." : "Copy link below to share in Receiver Mode."
+                  );
+                });
+              } catch (eFallbackShare) {
+                playChime("key");
+                openShareFallbackModal(
+                  url,
+                  copied ? "Link copied! 📋" : "Copy link below to share in Receiver Mode."
+                );
+              }
+            });
+            return;
+          }
+        }
+
+        playChime(copied ? "success" : "key");
+        showStudioToast(
+          copied
+            ? "Receiver Mode link copied with all saved photos! 💌"
+            : "Receiver Mode link ready below! 💌"
+        );
+        openShareFallbackModal(
+          url,
+          copied
+            ? "Receiver Mode link copied to clipboard! 📋"
+            : "Copy link below to share in Receiver Mode."
+        );
+      } catch (err) {
+        openShareFallbackModal(window.location.href || "", "Link ready below.");
       }
     }
 
@@ -3070,7 +3294,7 @@ Forever Yours 💕</textarea>
       }
     }
 
-    /* 10-Question Anniversary vs Birthday Quiz Helpers */
+    // Adaptive 10-question Anniversary vs Birthday quiz helpers
     function isBirthdayOccasion() {
       var occ = (appState.occasion || "").toUpperCase();
       return occ.indexOf("BIRTHDAY") !== -1 || occ.indexOf("BDAY") !== -1;
@@ -3313,7 +3537,7 @@ Forever Yours 💕</textarea>
       goToScreen("Quiz");
     }
 
-    /* Section 3: 4-Photo Circle Slots + Heart Photo */
+    // Section 3: Render 4 circle collage photo slots with add/change/remove & input reset
     function renderCirclePhotoSlots() {
       var grid = document.getElementById("circleSlotsGrid");
       if (!grid) return;
@@ -4424,54 +4648,67 @@ Forever Yours 💕</textarea>
           toggleStudioCollapse();
         });
       }
+
+      var closeModalBtn = document.getElementById("closeShareFallbackBtn");
+      if (closeModalBtn) {
+        closeModalBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          closeShareFallbackModal();
+        });
+      }
+
+      var shareModalBackdrop = document.getElementById("shareFallbackModal");
+      if (shareModalBackdrop) {
+        shareModalBackdrop.addEventListener("click", function (e) {
+          if (e.target === shareModalBackdrop) {
+            closeShareFallbackModal();
+          }
+        });
+      }
+
+      var selectLinkBtn = document.getElementById("selectShareLinkBtn");
+      if (selectLinkBtn) {
+        selectLinkBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          var ta = document.getElementById("shareFallbackTextarea");
+          if (ta) {
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            var st = document.getElementById("shareFallbackStatus");
+            if (st) st.textContent = "Link selected — press Copy or Ctrl/Cmd+C";
+          }
+        });
+      }
+
+      var copyModalBtn = document.getElementById("copyShareModalBtn");
+      if (copyModalBtn) {
+        copyModalBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          var ta = document.getElementById("shareFallbackTextarea");
+          var val = ta ? ta.value : "";
+          if (!val) return;
+          var ok = copyTextToClipboard(val);
+          var st = document.getElementById("shareFallbackStatus");
+          if (st) {
+            st.textContent = ok ? "Copied to clipboard! ✅" : "Select the box above and press Ctrl/Cmd+C";
+          }
+          playChime(ok ? "success" : "key");
+        });
+      }
     }
 
-    /* Physical Keyboard Support */
-    document.addEventListener("keydown", function (e) {
-      var tag = document.activeElement && document.activeElement.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-
-      var gate = document.getElementById("startGate");
-      if (gate && !gate.classList.contains("hidden-gate")) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          startSurpriseNow();
-        }
-        return;
-      }
-
-      var screen1 = document.getElementById("screen1");
-      if (!screen1 || !screen1.classList.contains("active")) return;
-
-      if (e.key >= "0" && e.key <= "9") {
-        pressDigit(e.key);
-      } else if (e.key === "Backspace" || e.key === "*") {
-        clearDigits();
-      } else if (e.key === "Enter" || e.key === "#") {
-        verifyPasscode();
-      }
-    });
-
-    /* Safe Initialization */
     function initApp() {
-      try {
-        document.body.classList.remove("surprise-started");
-        var gate = document.getElementById("startGate");
-        if (gate) gate.classList.remove("hidden-gate");
+      document.body.classList.remove("surprise-started");
+      var gate = document.getElementById("startGate");
+      if (gate) gate.classList.remove("hidden-gate");
 
-        loadState();
-        buildOvalHearts();
-        populateStudioInputs();
-        applyAllUI();
-        syncCollageDisplay();
-        renderCirclePhotoSlots();
-        syncVideoTheaterDisplay();
-        updatePasscodeBoxes(false);
-        resetProposalStage();
-        bindExplicitDomListeners();
-      } catch (err) {
-        console.error("Init error:", err);
-      }
+      buildOvalHearts();
+      loadState();
+      populateStudioInputs();
+      applyAllUI();
+      updatePasscodeBoxes(false);
+      bindExplicitDomListeners();
     }
 
     if (document.readyState === "loading") {
