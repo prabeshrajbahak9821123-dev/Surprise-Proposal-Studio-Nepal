@@ -1304,6 +1304,126 @@
       width: 100%;
     }
 
+    /* 10-Question Post-Unlock Quiz Screen ("screenQuiz") */
+    .quiz-card-shell {
+      width: 100%;
+      max-width: 560px;
+      background: #ffffff;
+      border: 2px solid var(--panel-pink);
+      border-radius: 22px;
+      padding: 16px 18px;
+      margin: 6px auto 8px;
+      box-shadow: 0 10px 24px rgba(140, 35, 35, 0.12);
+      text-align: center;
+    }
+
+    .quiz-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-ink);
+    }
+
+    .quiz-progress-track {
+      width: 100%;
+      height: 8px;
+      background: #f5e4e8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--panel-pink), var(--terracotta));
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .quiz-question-text {
+      margin: 0 0 12px;
+      font-size: 20px;
+      line-height: 1.35;
+      color: var(--burgundy-text);
+    }
+
+    .quiz-options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .quiz-option-btn {
+      border: 2px solid #e6c6d0;
+      background: #fff9fb;
+      color: var(--body-ink);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      text-align: center;
+    }
+
+    .quiz-option-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--terracotta);
+      background: #fff0f4;
+    }
+
+    .quiz-option-btn.selected {
+      background: var(--terracotta);
+      border-color: var(--terracotta-dark);
+      color: #ffffff;
+    }
+
+    .quiz-summary-list {
+      max-height: 220px;
+      overflow-y: auto;
+      text-align: left;
+      background: #fff9fb;
+      border: 1px solid #ecd4dc;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 13px;
+      color: var(--body-ink);
+    }
+
+    .quiz-summary-item {
+      padding: 6px 0;
+      border-bottom: 1px dashed #edd6de;
+    }
+
+    .quiz-summary-item:last-child {
+      border-bottom: none;
+    }
+
+    @media (max-width: 760px) {
+      .quiz-card-shell {
+        padding: 12px 12px;
+        border-radius: 18px;
+      }
+      .quiz-question-text {
+        font-size: 16px;
+      }
+      .quiz-options-grid {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+      .quiz-option-btn {
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+    }
+
     /* Clean Final Surprise Video Theater ("screenVideo") */
     .video-theater-frame {
       width: 100%;
@@ -1487,14 +1607,14 @@
     <div class="studio-header">
       <div>
         <h1 class="studio-title font-bubbly">💌 Surprise &amp; Proposal Studio</h1>
-        <p class="studio-subtitle">Personalize occasion, passcode, wish letter, heart collage, proposal &amp; video</p>
+        <p class="studio-subtitle">Personalize occasion, passcode, 10 questions, wish letter, collage, proposal &amp; video</p>
       </div>
       <div class="studio-actions">
         <span id="headerShareLockBadge" class="pay-status-pill">🔒 Rs 50 NPR Share Lock</span>
         <button type="button" id="crazyToggleBtn" class="mini-btn active-toggle">🤪 Crazy &amp; Good: ON</button>
         <button type="button" id="receiverModeBtn" class="mini-btn">Receiver Mode</button>
         <button type="button" id="copyShareBtn" class="mini-btn">🔒 Copy Share Link (Rs 50)</button>
-        <button type="button" id="nativeShareBtn" class="mini-btn">📤 Share Link</button>
+        <button type="button" id="nativeShareBtn" class="mini-btn">📤 Share Now</button>
         <button type="button" id="resetAllBtn" class="mini-btn">Reset All</button>
         <button type="button" id="collapseStudioBtn" class="mini-btn">Hide Studio</button>
       </div>
@@ -1578,6 +1698,23 @@ Forever Yours 💕</textarea>
             <button type="button" class="mini-btn" onclick="clearFinalVideo()">Clear Video</button>
           </div>
           <div id="finalVideoStatus" style="font-size:11px;color:var(--muted-ink);margin-top:5px;">No video selected yet</div>
+        </div>
+
+        <!-- Section 7: 10-Question Post-Unlock Quiz Customizer & Preview -->
+        <div class="studio-box">
+          <span class="studio-label">7. 10 Questions After Unlock (Anniversary / Birthday)</span>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+            <span id="studioQuizModeBadge" class="occasion-badge" style="margin:0;padding:2px 9px;font-size:11px;">Active: Anniversary Qs (10)</span>
+            <button type="button" class="mini-btn" style="padding:4px 10px;font-size:11px;" onclick="previewQuizScreenNow()">Preview 10 Qs ▶</button>
+          </div>
+          <label for="studioQuizIndexSelect" style="display:block;font-size:11px;font-weight:700;color:var(--muted-ink);margin-bottom:4px;">
+            Select Question (1–10) to Edit
+          </label>
+          <select id="studioQuizIndexSelect" class="studio-select" style="margin-bottom:6px;" onchange="loadSelectedQuizQuestionIntoStudio()"></select>
+          <input id="inputQuizQuestionText" type="text" class="studio-input" style="margin-bottom:6px;"
+            placeholder="Question text..." oninput="syncQuizQuestionFromStudio()" />
+          <input id="inputQuizOptionsText" type="text" class="studio-input"
+            placeholder="Options separated by | (4 choices)" oninput="syncQuizQuestionFromStudio()" />
         </div>
       </div>
 
@@ -1801,6 +1938,53 @@ Forever Yours 💕</textarea>
             UNLOCK ❤️
           </button>
           <span id="lockFeedback" class="feedback-banner"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN QUIZ: 10 QUESTIONS AFTER UNLOCK (ANNIVERSARY OR BIRTHDAY HAPPY QUESTIONS) -->
+    <section id="screenQuiz" class="screen center-screen">
+      <canvas id="quizCanvas" class="fx-canvas"></canvas>
+      <svg class="watermark-heart" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+
+      <div class="screen-content">
+        <span id="quizOccasionTag" class="occasion-badge font-bubbly">ANNIVERSARY QUESTIONS • 10 QUESTIONS</span>
+        <h2 id="quizHeadingTitle" class="font-bubbly" style="margin:2px 0 6px;font-size:27px;color:var(--burgundy-text);">
+          10 Anniversary Questions For Us 💕
+        </h2>
+
+        <div id="quizActiveCard" class="quiz-card-shell">
+          <div class="quiz-progress-row">
+            <span id="quizProgressLabel">Question 1 of 10</span>
+            <span id="quizScoreBadge">Answered: 0 / 10</span>
+          </div>
+          <div class="quiz-progress-track">
+            <div id="quizProgressBar" class="quiz-progress-fill"></div>
+          </div>
+
+          <p id="quizQuestionPrompt" class="quiz-question-text font-bubbly">Loading question...</p>
+          <div id="quizOptionsContainer" class="quiz-options-grid"></div>
+        </div>
+
+        <div id="quizSummaryCard" class="quiz-card-shell" style="display:none;">
+          <div style="font-size:28px;margin-bottom:4px;">🎉💖✨</div>
+          <h3 id="quizSummaryHeading" class="font-bubbly" style="margin:0 0 4px;font-size:24px;color:var(--burgundy-text);">
+            All 10 Questions Completed!
+          </h3>
+          <p id="quizSummarySub" style="margin:0 0 8px;font-size:14px;color:var(--muted-ink);">
+            Every answer made this surprise even sweeter 💕
+          </p>
+          <div id="quizAnswersSummaryList" class="quiz-summary-list"></div>
+          <button type="button" class="pill-btn font-bubbly" onclick="continueAfterQuizToScreen3()">
+            Continue to Special Surprise ❤️
+          </button>
+        </div>
+
+        <div class="btn-row" style="margin-top:6px;">
+          <button type="button" id="quizPrevBtn" class="mini-btn" onclick="prevQuizQuestion()">← Prev</button>
+          <button type="button" class="mini-btn" onclick="skipQuizToScreen3()">Skip Quiz ⏭</button>
         </div>
       </div>
     </section>
@@ -2342,13 +2526,39 @@ Forever Yours 💕</textarea>
   </div>
 
   <script>
-    var STORAGE_KEY = "anniversary_proposal_surprise_v7";
+    var STORAGE_KEY = "anniversary_proposal_surprise_v8";
     var QR_PERSIST_KEY = "anniversary_esewa_qr_persistent_v1";
     var SHARE_COST_NPR = 50;
     var SHARE_UNLOCK_PASSWORD = "9824291003143";
     var REPO_QR_FILES = [
       "1000059108.jpg",
       "Messenger_creation_C0F4FAAB-EA1D-462E-9DDD-818AD55F4003.jpeg"
+    ];
+
+    var DEFAULT_ANNIVERSARY_QUESTIONS = [
+      { q: "1. What is my favorite memory with you so far?", options: ["Our first laugh together", "Late night talks", "Every single moment", "Our next adventure"] },
+      { q: "2. What makes our bond feel most special to me?", options: ["Your warm smile", "How well you understand me", "Our inside jokes", "Unconditional love"] },
+      { q: "3. Which date night vibe sounds best for us?", options: ["Cozy candlelit dinner", "Stargazing & music", "Street food & long walk", "Movie & cuddle marathon"] },
+      { q: "4. What is the sweetest thing you do without realizing?", options: ["The way you look at me", "Your caring text messages", "How you cheer me up", "Just being yourself"] },
+      { q: "5. If we could travel anywhere together right now, where to?", options: ["Beach sunset escape", "Mountain misty morning", "City lights & cafe hopping", "Anywhere as long as it's us"] },
+      { q: "6. What song or melody reminds me of us?", options: ["Our romantic favorite", "A cheerful happy beat", "Soft acoustic vibes", "Every love song playing"] },
+      { q: "7. How much do you mean to me on a scale of forever?", options: ["To the moon & back", "More than words can say", "My whole heart", "Infinity & beyond"] },
+      { q: "8. What do I look forward to most every day?", options: ["Talking to you", "Making you smile", "Planning our future", "Hugs & sweet moments"] },
+      { q: "9. What makes us such a great team?", options: ["Supporting each other", "Laughing through anything", "Patience & trust", "Always choosing us"] },
+      { q: "10. Ready for many more happy anniversaries together?", options: ["Yes, 100% forever! 💖", "Always & in every lifetime", "Can't wait for more!", "Forever yours ❤️"] }
+    ];
+
+    var DEFAULT_BIRTHDAY_QUESTIONS = [
+      { q: "1. Happy Birthday! What is the happiest wish I have for you today?", options: ["Endless joy & big smiles", "All your dreams coming true", "Peace, health & sweet days", "All of the above! 🎂"] },
+      { q: "2. Pick the happiest birthday treat for your celebration:", options: ["Chocolate cake & candles", "Sweet ice cream & pastries", "Festive balloons & confetti", "A giant birthday hug"] },
+      { q: "3. What makes your birthday extra special to me?", options: ["Celebrating the day you arrived", "Seeing your happy face", "Making a wish together", "Every second with you"] },
+      { q: "4. If today had a happy birthday theme song, what is it?", options: ["Upbeat celebration party", "Warm & sunny acoustic", "Sweet romantic melody", "Pure joyful laughter"] },
+      { q: "5. What happy adventure should we do for your birthday?", options: ["Fun surprise outing", "Cozy café & photo walk", "Game & music night", "Relaxing happy day"] },
+      { q: "6. When you blow out your birthday candle, what do you wish?", options: ["Pure happiness all year", "Exciting new adventures", "Lots of love & laughs", "Secret happy wish ✨"] },
+      { q: "7. What is your happiest mood booster on your special day?", options: ["Sweet surprises & gifts", "Warm hugs & kind words", "Dancing & silly jokes", "Cake & music together"] },
+      { q: "8. How bright does your smile shine today?", options: ["Brighter than sunshine ☀️", "Sparkling like stars ✨", "10/10 pure joy", "Unstoppable happiness"] },
+      { q: "9. What is the best part of another amazing year for you?", options: ["Growing wiser & happier", "Brand new memories", "Feeling deeply loved", "Living your best chapter"] },
+      { q: "10. Are you ready for the happiest birthday surprise ahead?", options: ["Yes, bring on the happiness! 🎉", "So excited & happy! 💖", "Ready to celebrate!", "Let's go! 🎈"] }
     ];
 
     /**
@@ -2461,6 +2671,8 @@ Forever Yours 💕</textarea>
       finalVideoTitle: "Final Surprise Video ✨",
       finalVideoNote: "You said YES! Here is my final surprise for you 💖",
       finalVideoUrl: "",
+      anniversaryQuestions: JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS)),
+      birthdayQuestions: JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS)),
       customQrPhoto: "",
       crazyMode: true,
       crazyMood: "hype",
@@ -2483,6 +2695,8 @@ Forever Yours 💕</textarea>
     var uploadedPaymentScreenshotData = "";
     var uploadedPaymentScreenshotName = "";
     var pendingShareAction = "copy";
+    var currentQuizIndex = 0;
+    var quizAnswers = {};
 
     function loadPersistentQr() {
       try {
@@ -2547,6 +2761,39 @@ Forever Yours 💕</textarea>
       } catch (e) {}
     }
 
+    // Builds the shareable configuration object; passes forReceiverMode: true only when sharing via "Share Now"
+    function buildSharePayload(forReceiverMode) {
+      return {
+        occasion: appState.occasion,
+        name: appState.name,
+        frontLine: appState.frontLine,
+        passcode: appState.passcode,
+        wishText: appState.wishText,
+        heartTitle: appState.heartTitle,
+        proposalTitle: appState.proposalTitle,
+        proposalLine: appState.proposalLine,
+        proposalFlower: appState.proposalFlower,
+        whyNoTitle: appState.whyNoTitle,
+        whyNoLine: appState.whyNoLine,
+        finalVideoTitle: appState.finalVideoTitle,
+        finalVideoNote: appState.finalVideoNote,
+        finalVideoUrl: appState.finalVideoUrl,
+        anniversaryQuestions: appState.anniversaryQuestions,
+        birthdayQuestions: appState.birthdayQuestions,
+        crazyMode: appState.crazyMode,
+        crazyMood: appState.crazyMood,
+        colors: appState.colors,
+        btnShape: appState.btnShape,
+        cardFrame: appState.cardFrame,
+        receiverMode: !!forReceiverMode
+      };
+    }
+
+    function buildEncodedShareHash(forReceiverMode) {
+      var shareObj = buildSharePayload(forReceiverMode);
+      return "#cfg=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(shareObj)))));
+    }
+
     function saveState() {
       try {
         if (appState.customQrPhoto) {
@@ -2561,30 +2808,9 @@ Forever Yours 💕</textarea>
         });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(storable));
 
-        var shareObj = {
-          occasion: appState.occasion,
-          name: appState.name,
-          frontLine: appState.frontLine,
-          passcode: appState.passcode,
-          wishText: appState.wishText,
-          heartTitle: appState.heartTitle,
-          proposalTitle: appState.proposalTitle,
-          proposalLine: appState.proposalLine,
-          proposalFlower: appState.proposalFlower,
-          whyNoTitle: appState.whyNoTitle,
-          whyNoLine: appState.whyNoLine,
-          finalVideoTitle: appState.finalVideoTitle,
-          finalVideoNote: appState.finalVideoNote,
-          finalVideoUrl: appState.finalVideoUrl,
-          crazyMode: appState.crazyMode,
-          crazyMood: appState.crazyMood,
-          colors: appState.colors,
-          btnShape: appState.btnShape,
-          cardFrame: appState.cardFrame
-        };
-        var encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(shareObj)))));
-        if (encoded.length < 12000) {
-          history.replaceState(null, "", "#cfg=" + encoded);
+        var encodedHash = buildEncodedShareHash(false);
+        if (encodedHash.length < 18000) {
+          history.replaceState(null, "", encodedHash);
         }
       } catch (e) {}
     }
@@ -2609,6 +2835,14 @@ Forever Yours 💕</textarea>
           if (!Array.isArray(appState.circlePhotos) || appState.circlePhotos.length !== 4) {
             appState.circlePhotos = ["", "", "", ""];
           }
+          if (!Array.isArray(appState.anniversaryQuestions) || appState.anniversaryQuestions.length !== 10) {
+            appState.anniversaryQuestions = JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS));
+          }
+          if (!Array.isArray(appState.birthdayQuestions) || appState.birthdayQuestions.length !== 10) {
+            appState.birthdayQuestions = JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS));
+          }
+          // Respect receiverMode strictly from the loaded config (false on normal studio saves/reloads, true on shared links)
+          appState.receiverMode = !!parsed.receiverMode;
         }
         var persistedQr = loadPersistentQr();
         if (persistedQr) {
@@ -2769,7 +3003,7 @@ Forever Yours 💕</textarea>
       playChime("success");
       updateShareLockUI();
       closePaymentModal();
-      showStudioToast("Unlocked via " + (methodLabel || "Rs. 50 NPR") + "! Link is ready to open.");
+      showStudioToast("Unlocked via " + (methodLabel || "Rs. 50 NPR") + "! Share link opens directly in Receiver Mode.");
 
       if (pendingShareAction === "share") {
         executeNativeShareLink();
@@ -2827,13 +3061,14 @@ Forever Yours 💕</textarea>
       }
     }
 
-    function buildShareUrl() {
-      saveState();
-      return window.location.href;
+    function buildReceiverShareUrl() {
+      var receiverHash = buildEncodedShareHash(true);
+      var baseUrl = window.location.href.split("#")[0];
+      return baseUrl + receiverHash;
     }
 
     function executeCopyShareLink() {
-      var url = buildShareUrl();
+      var url = buildReceiverShareUrl();
       var ok = false;
       try {
         var ta = document.createElement("textarea");
@@ -2846,11 +3081,11 @@ Forever Yours 💕</textarea>
         ok = document.execCommand("copy");
         document.body.removeChild(ta);
       } catch (e) {}
-      showStudioToast(ok ? "Share link copied! Recipient can open it directly 💌" : "Share link ready in address bar — send it to open!");
+      showStudioToast(ok ? "Receiver share link copied! Opens directly in Receiver Mode 💌" : "Receiver share link generated — copy from address bar!");
     }
 
     function executeNativeShareLink() {
-      var url = buildShareUrl();
+      var url = buildReceiverShareUrl();
       var titleText = (appState.occasion + " " + appState.name).trim() || "Special Surprise";
       if (navigator.share) {
         navigator.share({
@@ -2858,7 +3093,7 @@ Forever Yours 💕</textarea>
           text: appState.frontLine || "Open your special surprise!",
           url: url
         }).then(function () {
-          showStudioToast("Surprise link shared! 💌");
+          showStudioToast("Shared in Receiver Mode! 💌");
         }).catch(function () {
           executeCopyShareLink();
         });
@@ -3150,7 +3385,19 @@ Forever Yours 💕</textarea>
         statusBadge.textContent = appState.photoSource === "photo" ? "Mode: From Photo" : "Mode: From Gallery";
       }
 
+      var quizModeBadge = document.getElementById("studioQuizModeBadge");
+      if (quizModeBadge) {
+        quizModeBadge.textContent = isBirthdayOccasion()
+          ? "Active: Birthday Happy Qs (10)"
+          : "Active: Anniversary Qs (10)";
+      }
+
       document.body.classList.toggle("receiver-clean-mode", !!appState.receiverMode);
+
+      var openStudioGateBtn = document.getElementById("openStudioGateBtn");
+      if (openStudioGateBtn) {
+        openStudioGateBtn.style.display = appState.receiverMode ? "none" : "inline-flex";
+      }
 
       syncCollageDisplay();
       renderCirclePhotoSlots();
@@ -3185,6 +3432,7 @@ Forever Yours 💕</textarea>
       document.getElementById("occAnnivBtn").classList.toggle("active", !isBday);
       document.getElementById("occBdayBtn").classList.toggle("active", isBday);
 
+      populateQuizStudioSelector();
       updateStudioPasscodeDots(appState.passcode);
     }
 
@@ -3213,8 +3461,221 @@ Forever Yours 💕</textarea>
       appState.whyNoLine = document.getElementById("inputWhyNoLine").value.trim() || DEFAULT_CONFIG.whyNoLine;
       appState.finalVideoTitle = document.getElementById("inputFinalVideoTitle").value.trim() || "Final Surprise Video ✨";
       appState.finalVideoNote = document.getElementById("inputFinalVideoNote").value.trim() || "You said YES! Here is my final surprise for you 💖";
+
+      var isBday = isBirthdayOccasion();
+      document.getElementById("occAnnivBtn").classList.toggle("active", !isBday);
+      document.getElementById("occBdayBtn").classList.toggle("active", isBday);
+      populateQuizStudioSelector();
+
       saveState();
       applyAllUI();
+    }
+
+    /* 10-Question Anniversary & Birthday Quiz Functions */
+    function isBirthdayOccasion() {
+      return (appState.occasion || "").toUpperCase().indexOf("BIRTHDAY") !== -1;
+    }
+
+    function getActiveQuizQuestions() {
+      var list = isBirthdayOccasion() ? appState.birthdayQuestions : appState.anniversaryQuestions;
+      if (!Array.isArray(list) || list.length !== 10) {
+        return isBirthdayOccasion()
+          ? JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS))
+          : JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS));
+      }
+      return list;
+    }
+
+    function populateQuizStudioSelector() {
+      var sel = document.getElementById("studioQuizIndexSelect");
+      if (!sel) return;
+      var prevVal = sel.value || "0";
+      sel.innerHTML = "";
+      var qs = getActiveQuizQuestions();
+      for (var i = 0; i < qs.length; i++) {
+        var opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = "Question " + (i + 1) + " of 10";
+        sel.appendChild(opt);
+      }
+      sel.value = prevVal;
+      loadSelectedQuizQuestionIntoStudio();
+    }
+
+    function loadSelectedQuizQuestionIntoStudio() {
+      var sel = document.getElementById("studioQuizIndexSelect");
+      var qInp = document.getElementById("inputQuizQuestionText");
+      var oInp = document.getElementById("inputQuizOptionsText");
+      if (!sel || !qInp || !oInp) return;
+      var idx = parseInt(sel.value, 10) || 0;
+      var qs = getActiveQuizQuestions();
+      var item = qs[idx] || qs[0];
+      qInp.value = item.q || "";
+      oInp.value = Array.isArray(item.options) ? item.options.join(" | ") : "";
+    }
+
+    function syncQuizQuestionFromStudio() {
+      var sel = document.getElementById("studioQuizIndexSelect");
+      var qInp = document.getElementById("inputQuizQuestionText");
+      var oInp = document.getElementById("inputQuizOptionsText");
+      if (!sel || !qInp || !oInp) return;
+      var idx = parseInt(sel.value, 10) || 0;
+      var targetArr = isBirthdayOccasion() ? appState.birthdayQuestions : appState.anniversaryQuestions;
+      if (!Array.isArray(targetArr) || targetArr.length !== 10) return;
+
+      var parsedOpts = (oInp.value || "").split("|").map(function (s) {
+        return s.trim();
+      }).filter(function (s) {
+        return s.length > 0;
+      });
+      if (parsedOpts.length < 2) {
+        parsedOpts = ["Yes! 💖", "Definitely ✨", "Of course 💕", "Always ❤️"];
+      }
+
+      targetArr[idx] = {
+        q: (qInp.value || "").trim() || ("Question " + (idx + 1)),
+        options: parsedOpts
+      };
+      saveState();
+      if (document.getElementById("screenQuiz") && document.getElementById("screenQuiz").classList.contains("active")) {
+        renderQuizScreen();
+      }
+    }
+
+    function resetQuizSession() {
+      currentQuizIndex = 0;
+      quizAnswers = {};
+    }
+
+    function previewQuizScreenNow() {
+      resetQuizSession();
+      document.body.classList.add("surprise-started");
+      var gate = document.getElementById("startGate");
+      if (gate) gate.classList.add("hidden-gate");
+      goToScreen("Quiz");
+    }
+
+    function renderQuizScreen() {
+      var isBday = isBirthdayOccasion();
+      var qs = getActiveQuizQuestions();
+      var tagEl = document.getElementById("quizOccasionTag");
+      var titleEl = document.getElementById("quizHeadingTitle");
+      var activeCard = document.getElementById("quizActiveCard");
+      var summaryCard = document.getElementById("quizSummaryCard");
+      var prevBtn = document.getElementById("quizPrevBtn");
+
+      if (tagEl) {
+        tagEl.textContent = isBday
+          ? "HAPPY BIRTHDAY QUESTIONS • 10 QUESTIONS"
+          : "ANNIVERSARY QUESTIONS • 10 QUESTIONS";
+      }
+      if (titleEl) {
+        titleEl.textContent = isBday
+          ? "10 Happy Birthday Questions For You 🎂✨"
+          : "10 Anniversary Questions For Us 💕";
+      }
+
+      var answeredCount = 0;
+      for (var k = 0; k < qs.length; k++) {
+        if (quizAnswers[k]) answeredCount++;
+      }
+
+      if (currentQuizIndex >= qs.length) {
+        if (activeCard) activeCard.style.display = "none";
+        if (summaryCard) summaryCard.style.display = "block";
+        if (prevBtn) prevBtn.style.display = "none";
+
+        var sHeading = document.getElementById("quizSummaryHeading");
+        var sSub = document.getElementById("quizSummarySub");
+        var sList = document.getElementById("quizAnswersSummaryList");
+
+        if (sHeading) {
+          sHeading.textContent = isBday
+            ? "All 10 Happy Birthday Questions Done! 🎂🎉"
+            : "All 10 Anniversary Questions Done! 💖✨";
+        }
+        if (sSub) {
+          sSub.textContent = "Answered " + answeredCount + " of 10 questions — now see what else I made for you!";
+        }
+        if (sList) {
+          var html = "";
+          for (var i = 0; i < qs.length; i++) {
+            var qItem = qs[i];
+            var chosen = quizAnswers[i] || "Skipped";
+            var safeQ = String(qItem.q || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            var safeA = String(chosen).replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            html += "<div class=\"quiz-summary-item\"><div><strong>" + safeQ + "</strong></div><div style=\"color:var(--burgundy-text);margin-top:2px;\">→ " + safeA + "</div></div>";
+          }
+          sList.innerHTML = html;
+        }
+        return;
+      }
+
+      if (activeCard) activeCard.style.display = "block";
+      if (summaryCard) summaryCard.style.display = "none";
+      if (prevBtn) prevBtn.style.display = currentQuizIndex > 0 ? "inline-flex" : "none";
+
+      var qObj = qs[currentQuizIndex] || qs[0];
+      var pLabel = document.getElementById("quizProgressLabel");
+      var sBadge = document.getElementById("quizScoreBadge");
+      var pBar = document.getElementById("quizProgressBar");
+      var promptEl = document.getElementById("quizQuestionPrompt");
+      var optsBox = document.getElementById("quizOptionsContainer");
+
+      if (pLabel) pLabel.textContent = "Question " + (currentQuizIndex + 1) + " of 10";
+      if (sBadge) sBadge.textContent = "Answered: " + answeredCount + " / 10";
+      if (pBar) pBar.style.width = (((currentQuizIndex + 1) / 10) * 100) + "%";
+      if (promptEl) promptEl.textContent = qObj.q || ("Question " + (currentQuizIndex + 1));
+
+      if (optsBox) {
+        optsBox.innerHTML = "";
+        var optionsList = Array.isArray(qObj.options) ? qObj.options : [];
+        for (var j = 0; j < optionsList.length; j++) {
+          (function (optText) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-option-btn";
+            if (quizAnswers[currentQuizIndex] === optText) {
+              btn.classList.add("selected");
+            }
+            btn.textContent = optText;
+            btn.onclick = function () {
+              selectQuizAnswer(optText);
+            };
+            optsBox.appendChild(btn);
+          })(optionsList[j]);
+        }
+      }
+    }
+
+    function selectQuizAnswer(choiceText) {
+      playChime("key");
+      quizAnswers[currentQuizIndex] = choiceText;
+      renderQuizScreen();
+      var timer = setTimeout(function () {
+        if (currentQuizIndex < 10) {
+          currentQuizIndex++;
+          renderQuizScreen();
+        }
+      }, 240);
+      activeTimers.push(timer);
+    }
+
+    function prevQuizQuestion() {
+      if (currentQuizIndex > 0) {
+        currentQuizIndex--;
+        renderQuizScreen();
+      }
+    }
+
+    function skipQuizToScreen3() {
+      playChime("key");
+      goToScreen(3);
+    }
+
+    function continueAfterQuizToScreen3() {
+      playChime("success");
+      goToScreen(3);
     }
 
     function handleVideoUrlInput(input) {
@@ -3304,6 +3765,7 @@ Forever Yours 💕</textarea>
       var isBday = val.indexOf("BIRTHDAY") !== -1;
       document.getElementById("occAnnivBtn").classList.toggle("active", !isBday);
       document.getElementById("occBdayBtn").classList.toggle("active", isBday);
+      populateQuizStudioSelector();
       saveState();
       applyAllUI();
     }
@@ -3465,6 +3927,7 @@ Forever Yours 💕</textarea>
       }
       enteredCode = "";
       noClickCount = 0;
+      resetQuizSession();
       try {
         localStorage.removeItem(STORAGE_KEY);
         history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -3492,7 +3955,8 @@ Forever Yours 💕</textarea>
       playChime("success");
       enteredCode = "";
       updatePasscodeBoxes(false);
-      goToScreen(3);
+      resetQuizSession();
+      goToScreen("Quiz");
     }
 
     function updatePasscodeBoxes(matched) {
@@ -3561,7 +4025,8 @@ Forever Yours 💕</textarea>
           enteredCode = "";
           updatePasscodeBoxes(false);
           if (fb) fb.textContent = "";
-          goToScreen(3);
+          resetQuizSession();
+          goToScreen("Quiz");
         }, 420);
         activeTimers.push(timer);
       } else {
@@ -3845,6 +4310,7 @@ Forever Yours 💕</textarea>
       }
       enteredCode = "";
       noClickCount = 0;
+      resetQuizSession();
       updatePasscodeBoxes(false);
       document.body.classList.remove("surprise-started");
       var gate = document.getElementById("startGate");
@@ -3870,7 +4336,10 @@ Forever Yours 💕</textarea>
       var target = document.getElementById("screen" + num);
       if (target) target.classList.add("active");
 
-      if (num === 3) {
+      if (num === "Quiz") {
+        renderQuizScreen();
+        startCanvasParticles("quizCanvas", true);
+      } else if (num === 3) {
         runSpecialQuestionTypewriter();
       } else if (num === 5) {
         applyAllUI();
@@ -3998,7 +4467,7 @@ Forever Yours 💕</textarea>
         applyAllUI();
         updateShareLockUI();
         updatePasscodeBoxes(false);
-        resetProposalStage();
+        resetQuizSession();
         bindExplicitDomListeners();
       } catch (err) {
         console.error("Init error:", err);
