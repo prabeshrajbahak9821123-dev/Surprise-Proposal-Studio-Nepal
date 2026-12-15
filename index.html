@@ -172,7 +172,7 @@
       transition: transform 0.14s ease, filter 0.14s ease;
     }
 
-    .mini-btn:hover {
+    .mini-btn:hover:not(:disabled) {
       transform: translateY(-1px);
       filter: brightness(0.97);
     }
@@ -213,6 +213,25 @@
       background: #fff8e6;
       color: #92400e;
       border-color: #fcd34d;
+    }
+
+    .donated-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff2f5;
+      color: var(--burgundy-text);
+      border: 1.5px solid var(--badge-border);
+    }
+
+    .donated-badge.is-donated {
+      background: #e6faef;
+      color: #166534;
+      border-color: #6ee7b7;
     }
 
     .studio-body {
@@ -322,7 +341,7 @@
       color: #ffffff;
     }
 
-    /* Front Page Photo Section in Studio */
+    /* Section 3: Heart & 4-Circle Photo Slots */
     .heart-slot-builder {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1336,7 +1355,7 @@
       width: 100%;
     }
 
-    /* 10-Question Post-Unlock Quiz Screen ("screenQuiz") */
+    /* 10-Question Post-Unlock Quiz & Summary ("screenQuiz" & "screenQuizSummary") */
     .quiz-card-shell {
       width: 100%;
       max-width: 560px;
@@ -1416,6 +1435,11 @@
       color: #ffffff;
     }
 
+    .quiz-custom-row {
+      margin-top: 10px;
+      text-align: left;
+    }
+
     .quiz-summary-list {
       max-height: 220px;
       overflow-y: auto;
@@ -1483,25 +1507,6 @@
         min-height: 180px;
       }
     }
-
-    .donated-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #fff2f5;
-      color: var(--burgundy-text);
-      border: 1.5px solid var(--badge-border);
-    }
-
-    .donated-badge.is-donated {
-      background: #e6faef;
-      color: #166534;
-      border-color: #6ee7b7;
-    }
   </style>
 </head>
 <body>
@@ -1519,14 +1524,16 @@
         <p class="studio-subtitle">Personalize occasion, passcode, 10 questions, wish letter, collage, proposal &amp; video</p>
       </div>
       <div class="studio-actions">
-        <span id="saveStateBadge" class="save-status-pill is-unsaved">💾 Unsaved Changes</span>
-        <button type="button" id="saveStudioBtn" class="mini-btn active-toggle">💾 Save</button>
+        <span id="saveStateBadge" class="save-status-pill is-unsaved">💾 Unsaved changes</span>
+        <button type="button" id="saveStudioBtn" class="mini-btn active-toggle">Save 💾</button>
         <span id="donatedStatusBadge" class="donated-badge">💝 Supporter</span>
         <button type="button" id="donateOptionBtn" class="mini-btn">Donate ❤️</button>
         <button type="button" id="crazyToggleBtn" class="mini-btn active-toggle">🤪 Crazy &amp; Good: ON</button>
         <button type="button" id="receiverModeBtn" class="mini-btn">Receiver Mode</button>
         <button type="button" id="copyShareBtn" class="mini-btn">📋 Copy Share Link</button>
-        <button type="button" id="nativeShareBtn" class="mini-btn is-locked-share" aria-disabled="true" title="Click Save first to enable Share Now">🔒 Share Now (Save First)</button>
+        <button type="button" id="nativeShareBtn" class="mini-btn is-locked-share" disabled aria-disabled="true" title="Click Save 💾 first to enable Share Now">
+          🔒 Share Now
+        </button>
         <button type="button" id="resetAllBtn" class="mini-btn">Reset All</button>
         <button type="button" id="collapseStudioBtn" class="mini-btn">Hide Studio</button>
       </div>
@@ -1630,10 +1637,10 @@ Forever Yours 💕</textarea>
         </div>
       </div>
 
-      <!-- Section 3: Front Page Photo Section (Feeds Screen 8 Collage) -->
+      <!-- Section 3: Front Page Photo Section (Heart & 4-Photo Collage) -->
       <div class="studio-box">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-          <span class="studio-label" style="margin:0;">3. Front Page Photo Section (Feeds Screen 8 Collage)</span>
+          <span class="studio-label" style="margin:0;">3. Front Page Photo Section (Feeds Screen 8 Heart &amp; 4-Photo Collage)</span>
           <span id="photoSourceStatus" class="occasion-badge" style="margin:0;padding:2px 10px;font-size:11px;">Mode: From Gallery</span>
         </div>
 
@@ -1649,7 +1656,7 @@ Forever Yours 💕</textarea>
               <span class="studio-label" style="margin-bottom:4px;">Center Heart Photo</span>
               <div style="display:flex;flex-wrap:wrap;gap:6px;">
                 <label class="mini-btn" style="cursor:pointer;">
-                  ❤️ Upload Heart Photo
+                  ❤️ Add Heart Photo
                   <input id="uploadHeartInput" type="file" accept="image/*" style="display:none;" onchange="handleHeartPhotoUpload(this)" />
                 </label>
                 <button type="button" class="mini-btn" onclick="removeHeartPhoto()">Remove</button>
@@ -1867,7 +1874,7 @@ Forever Yours 💕</textarea>
           10 Anniversary Questions For Us 💕
         </h2>
 
-        <div id="quizActiveCard" class="quiz-card-shell">
+        <div class="quiz-card-shell">
           <div class="quiz-progress-row">
             <span id="quizProgressLabel">Question 1 of 10</span>
             <span id="quizScoreBadge">Answered: 0 / 10</span>
@@ -1878,9 +1885,30 @@ Forever Yours 💕</textarea>
 
           <p id="quizQuestionPrompt" class="quiz-question-text font-bubbly">Loading question...</p>
           <div id="quizOptionsContainer" class="quiz-options-grid"></div>
+          <div class="quiz-custom-row">
+            <label for="quizCustomAnswerInput" class="studio-label" style="margin-bottom:4px;">Or write your own answer (optional)</label>
+            <input id="quizCustomAnswerInput" type="text" class="studio-input"
+              placeholder="Type a custom answer..." oninput="handleQuizCustomAnswerInput(this)" />
+          </div>
         </div>
 
-        <div id="quizSummaryCard" class="quiz-card-shell" style="display:none;">
+        <div class="btn-row" style="margin-top:6px;">
+          <button type="button" id="quizPrevBtn" class="mini-btn" onclick="prevQuizQuestion()">← Prev</button>
+          <button type="button" id="quizNextBtn" class="mini-btn" onclick="nextQuizQuestion()">Next →</button>
+          <button type="button" class="mini-btn" onclick="skipQuizToScreen3()">Skip Quiz ⏭</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN QUIZ SUMMARY: CLEAN SUMMARY BEFORE SCREEN 3 -->
+    <section id="screenQuizSummary" class="screen center-screen">
+      <canvas id="quizSummaryCanvas" class="fx-canvas"></canvas>
+      <svg class="watermark-heart" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+
+      <div class="screen-content">
+        <div class="quiz-card-shell">
           <div style="font-size:28px;margin-bottom:4px;">🎉💖✨</div>
           <h3 id="quizSummaryHeading" class="font-bubbly" style="margin:0 0 4px;font-size:24px;color:var(--burgundy-text);">
             All 10 Questions Completed!
@@ -1889,14 +1917,12 @@ Forever Yours 💕</textarea>
             Every answer made this surprise even sweeter 💕
           </p>
           <div id="quizAnswersSummaryList" class="quiz-summary-list"></div>
-          <button type="button" class="pill-btn font-bubbly" onclick="continueAfterQuizToScreen3()">
-            Continue to Special Surprise ❤️
-          </button>
-        </div>
-
-        <div class="btn-row" style="margin-top:6px;">
-          <button type="button" id="quizPrevBtn" class="mini-btn" onclick="prevQuizQuestion()">← Prev</button>
-          <button type="button" class="mini-btn" onclick="skipQuizToScreen3()">Skip Quiz ⏭</button>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" id="continueToSurpriseBtn" class="pill-btn font-bubbly" onclick="continueAfterQuizToScreen3()">
+              Continue to Surprise 💌
+            </button>
+            <button type="button" class="mini-btn" onclick="reopenQuizFromSummary()">← Edit Answers</button>
+          </div>
         </div>
       </div>
     </section>
@@ -2145,7 +2171,7 @@ Forever Yours 💕</textarea>
       </div>
     </section>
 
-    <!-- SCREEN 8: CLEAN HEART & CIRCLE PHOTO COLLAGE (DIRECT TRANSITION TO SCREEN 9) -->
+    <!-- SCREEN 8: HEART & 4-PHOTO COLLAGE -->
     <section id="screen8" class="screen center-screen">
       <canvas id="collageCanvas" class="fx-canvas"></canvas>
 
@@ -2369,35 +2395,35 @@ Forever Yours 💕</textarea>
   </main>
 
   <script>
-    var STORAGE_KEY = "anniversary_proposal_surprise_v11";
-    var SAVED_SNAPSHOT_KEY = "anniversary_proposal_saved_snapshot_v3";
-    var MAX_SHARE_HASH_CHARS = 240000;
-    var PHOTO_SLOTS_TOTAL = 6; // 1 oval portrait + 1 center heart + 4 circle collage photos
+    var STORAGE_KEY = "anniversary_proposal_surprise_v12";
+    var SAVED_SNAPSHOT_KEY = "anniversary_proposal_saved_snapshot_v4";
+    var MAX_SHARE_HASH_CHARS = 950000;
+    var lastShareTrimSummary = "";
 
     var DEFAULT_ANNIVERSARY_QUESTIONS = [
-      { q: "1. What is my favorite memory with you so far?", options: ["Our first laugh together", "Late night talks", "Every single moment", "Our next adventure"] },
-      { q: "2. What makes our bond feel most special to me?", options: ["Your warm smile", "How well you understand me", "Our inside jokes", "Unconditional love"] },
-      { q: "3. Which date night vibe sounds best for us?", options: ["Cozy candlelit dinner", "Stargazing & music", "Street food & long walk", "Movie & cuddle marathon"] },
-      { q: "4. What is the sweetest thing you do without realizing?", options: ["The way you look at me", "Your caring text messages", "How you cheer me up", "Just being yourself"] },
-      { q: "5. If we could travel anywhere together right now, where to?", options: ["Beach sunset escape", "Mountain misty morning", "City lights & cafe hopping", "Anywhere as long as it's us"] },
-      { q: "6. What song or melody reminds me of us?", options: ["Our romantic favorite", "A cheerful happy beat", "Soft acoustic vibes", "Every love song playing"] },
-      { q: "7. How much do you mean to me on a scale of forever?", options: ["To the moon & back", "More than words can say", "My whole heart", "Infinity & beyond"] },
-      { q: "8. What do I look forward to most every day?", options: ["Talking to you", "Making you smile", "Planning our future", "Hugs & sweet moments"] },
-      { q: "9. What makes us such a great team?", options: ["Supporting each other", "Laughing through anything", "Patience & trust", "Always choosing us"] },
-      { q: "10. Ready for many more happy anniversaries together?", options: ["Yes, 100% forever! 💖", "Always & in every lifetime", "Can't wait for more!", "Forever yours ❤️"] }
+      { q: "1. What is my favorite memory with you?", opts: ["Our first laugh together 💕", "Late night talks 🌙", "Every quiet moment ☁️", "All of them ✨"] },
+      { q: "2. What makes you my favorite person?", opts: ["Your sweet smile 😊", "Your caring heart 💖", "How you understand me 🌸", "Everything about you 🥰"] },
+      { q: "3. What is our ideal anniversary date?", opts: ["Cozy dinner & lights 🕯️", "Sunset walk together 🌅", "Movie & snacks at home 🍿", "Surprise adventure 🗺️"] },
+      { q: "4. How much do I adore you?", opts: ["To the moon 🌙", "Beyond the stars ⭐", "More than words say 💌", "Infinity & beyond 💕"] },
+      { q: "5. What song reminds me of us?", opts: ["Our favorite melody 🎶", "A soft love ballad 🎻", "Happy upbeat tune 🎵", "Every sweet song 💫"] },
+      { q: "6. What do I love doing most with you?", opts: ["Holding your hand 🤝", "Sharing silly jokes 😂", "Planning our future 🏡", "Just being next to you 🧸"] },
+      { q: "7. What is your superpower in our relationship?", opts: ["Calming my stress 🌿", "Making me smile 🌸", "Warm hugs 🤗", "Being my safe place 🏠"] },
+      { q: "8. Which season feels most romantic with you?", opts: ["Spring blossoms 🌷", "Warm summer evenings ☀️", "Cozy autumn breeze 🍂", "Snug winter nights ❄️"] },
+      { q: "9. What is my promise for our next year?", opts: ["More patience & care 🌷", "Even bigger surprises 🎁", "Endless support 💪", "Loving you deeper 💖"] },
+      { q: "10. Are you ready for the rest of our story?", opts: ["Yes, always! ❤️", "100% ready 💕", "Can't wait! ✨", "Forever with you 💍"] }
     ];
 
     var DEFAULT_BIRTHDAY_QUESTIONS = [
-      { q: "1. Happy Birthday! What is the happiest wish I have for you today?", options: ["Endless joy & big smiles", "All your dreams coming true", "Peace, health & sweet days", "All of the above! 🎂"] },
-      { q: "2. Pick the happiest birthday treat for your celebration:", options: ["Chocolate cake & candles", "Sweet ice cream & pastries", "Festive balloons & confetti", "A giant birthday hug"] },
-      { q: "3. What makes your birthday extra special to me?", options: ["Celebrating the day you arrived", "Seeing your happy face", "Making a wish together", "Every second with you"] },
-      { q: "4. If today had a happy birthday theme song, what is it?", options: ["Upbeat celebration party", "Warm & sunny acoustic", "Sweet romantic melody", "Pure joyful laughter"] },
-      { q: "5. What happy adventure should we do for your birthday?", options: ["Fun surprise outing", "Cozy café & photo walk", "Game & music night", "Relaxing happy day"] },
-      { q: "6. When you blow out your birthday candle, what do you wish?", options: ["Pure happiness all year", "Exciting new adventures", "Lots of love & laughs", "Secret happy wish ✨"] },
-      { q: "7. What is your happiest mood booster on your special day?", options: ["Sweet surprises & gifts", "Warm hugs & kind words", "Dancing & silly jokes", "Cake & music together"] },
-      { q: "8. How bright does your smile shine today?", options: ["Brighter than sunshine ☀️", "Sparkling like stars ✨", "10/10 pure joy", "Unstoppable happiness"] },
-      { q: "9. What is the best part of another amazing year for you?", options: ["Growing wiser & happier", "Brand new memories", "Feeling deeply loved", "Living your best chapter"] },
-      { q: "10. Are you ready for the happiest birthday surprise ahead?", options: ["Yes, bring on the happiness! 🎉", "So excited & happy! 💖", "Ready to celebrate!", "Let's go! 🎈"] }
+      { q: "1. What makes your birthday extra special today?", opts: ["Celebrating YOU 🎉", "Sweet birthday cake 🎂", "Happy wishes & love 🎈", "All the joy you bring ✨"] },
+      { q: "2. Pick a happy birthday treat for you!", opts: ["Chocolate cake 🍫", "Strawberry pastry 🍓", "Ice cream sundae 🍨", "Cupcakes & sprinkles 🧁"] },
+      { q: "3. Which birthday vibe feels happiest?", opts: ["Bright balloons & confetti 🎊", "Cozy party with favorites 🥳", "Starry wishes & candles 🕯️", "Big smiles all day 😄"] },
+      { q: "4. What is the best gift you deserve today?", opts: ["Endless happiness 😊", "All dreams coming true 🌟", "Warm hugs & surprises 🎁", "Peace & big laughs 🌈"] },
+      { q: "5. Make a happy birthday wish right now!", opts: ["More travel & fun ✈️", "Good health & glow ✨", "Sweet moments 🍯", "Every wish granted 🌠"] },
+      { q: "6. How should we celebrate your big day?", opts: ["Dance & music 🎶", "Yummy food feast 🍕", "Fun photos & memories 📸", "Non-stop celebration 🎉"] },
+      { q: "7. What do I wish for your new year ahead?", opts: ["Brighter adventures 🌞", "Big wins & smiles 🏆", "Zero worries, pure joy 🎈", "Happiest days ever 💖"] },
+      { q: "8. Pick a happy birthday color burst!", opts: ["Pink & Rose 🌷", "Gold & Sunshine ☀️", "Berry & Sparkle ✨", "Mint & Joy 🍀"] },
+      { q: "9. What is your happiest birthday energy?", opts: ["Main character energy 👑", "Sweet & bubbly 🌸", "Fun & playful 🤪", "Pure sunshine 🌻"] },
+      { q: "10. Ready to unwrap your birthday surprise?", opts: ["Yes, let's go! 🎂", "Super excited! 🎉", "Bring it on! 💖", "Happiest birthday! ✨"] }
     ];
 
     var THEME_PRESETS = {
@@ -2428,7 +2454,6 @@ Forever Yours 💕</textarea>
       finalVideoUrl: "",
       anniversaryQuestions: JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS)),
       birthdayQuestions: JSON.parse(JSON.stringify(DEFAULT_BIRTHDAY_QUESTIONS)),
-      donated: false,
       crazyMode: true,
       crazyMood: "hype",
       colors: { primary: "#b83d35", panel: "#dfa3b3", cream: "#faf6f5", ink: "#8c2323", star: "#d16b86", watermark: "#f3e4e7" },
@@ -2436,6 +2461,7 @@ Forever Yours 💕</textarea>
       cardFrame: "shadow",
       photoSource: "gallery",
       receiverMode: false,
+      donated: false,
       soundEnabled: true
     };
 
@@ -2446,203 +2472,12 @@ Forever Yours 💕</textarea>
     var fxAnimationId = null;
     var audioContext = null;
     var runtimeVideoBlobUrl = "";
-    var currentQuizIndex = 0;
+
+    var quizIndex = 0;
     var quizAnswers = {};
     var isSavedSnapshotReady = false;
     var hasUnsavedChanges = true;
     var savedSharePayload = null;
-    var lastPhotoUrlStatusNote = "";
-    var activePhotoTargetMaxChars = 9000;
-
-    function getAllPhotoArray() {
-      var circles = Array.isArray(appState.circlePhotos) ? appState.circlePhotos : ["", "", "", ""];
-      return [
-        appState.portraitPhoto || "",
-        appState.heartPhoto || "",
-        circles[0] || "",
-        circles[1] || "",
-        circles[2] || "",
-        circles[3] || ""
-      ];
-    }
-
-    function countActivePhotos() {
-      var arr = getAllPhotoArray();
-      var count = 0;
-      for (var i = 0; i < arr.length; i++) {
-        if (arr[i] && typeof arr[i] === "string" && arr[i].length > 0) {
-          count++;
-        }
-      }
-      return count;
-    }
-
-    function computePerPhotoBudgetChars() {
-      var activeCount = Math.max(1, countActivePhotos());
-      var availableForPhotos = MAX_SHARE_HASH_CHARS - 9000;
-      return Math.max(2600, Math.floor(availableForPhotos / activeCount));
-    }
-
-    /**
-     * Compresses an image data URL into a clean JPEG thumbnail sized to fit cleanly
-     * inside a URL-safe #cfg= link so every saved photo reaches the receiver's device.
-     */
-    function compressPhotoToBudget(dataUrl, maxDim, initialQuality, maxChars) {
-      return new Promise(function (resolve) {
-        if (!dataUrl || typeof dataUrl !== "string") {
-          resolve("");
-          return;
-        }
-        if (dataUrl.indexOf("data:image/") !== 0) {
-          resolve(dataUrl);
-          return;
-        }
-
-        var startDim = maxDim || 150;
-        var startQuality = typeof initialQuality === "number" ? initialQuality : 0.56;
-        var byteCap = maxChars || activePhotoTargetMaxChars;
-
-        try {
-          var img = new Image();
-          img.onload = function () {
-            try {
-              var natW = img.naturalWidth || img.width || 1;
-              var natH = img.naturalHeight || img.height || 1;
-              var dims = [startDim, Math.round(startDim * 0.78), Math.round(startDim * 0.6), 76];
-              var qualities = [startQuality, 0.44, 0.34, 0.25];
-              var bestCandidate = "";
-
-              for (var d = 0; d < dims.length; d++) {
-                var side = Math.max(36, dims[d]);
-                var scale = Math.min(1, side / Math.max(natW, natH));
-                var outW = Math.max(1, Math.round(natW * scale));
-                var outH = Math.max(1, Math.round(natH * scale));
-
-                var canvas = document.createElement("canvas");
-                canvas.width = outW;
-                canvas.height = outH;
-                var ctx = canvas.getContext("2d");
-                if (!ctx) continue;
-
-                ctx.fillStyle = "#ffffff";
-                ctx.fillRect(0, 0, outW, outH);
-                ctx.drawImage(img, 0, 0, outW, outH);
-
-                for (var q = 0; q < qualities.length; q++) {
-                  var jpegUrl = canvas.toDataURL("image/jpeg", qualities[q]);
-                  if (jpegUrl && jpegUrl.indexOf("data:image/") === 0) {
-                    if (!bestCandidate || jpegUrl.length < bestCandidate.length) {
-                      bestCandidate = jpegUrl;
-                    }
-                    if (jpegUrl.length <= byteCap) {
-                      resolve(jpegUrl);
-                      return;
-                    }
-                  }
-                }
-              }
-
-              if (bestCandidate) {
-                resolve(bestCandidate);
-              } else {
-                resolve(dataUrl.length <= byteCap ? dataUrl : "");
-              }
-            } catch (err) {
-              resolve(dataUrl.length <= byteCap ? dataUrl : "");
-            }
-          };
-          img.onerror = function () {
-            resolve(dataUrl.length <= byteCap ? dataUrl : "");
-          };
-          img.src = dataUrl;
-        } catch (e) {
-          resolve(dataUrl.length <= byteCap ? dataUrl : "");
-        }
-      });
-    }
-
-    function compressPhotoDataUrl(dataUrl, maxDim, quality) {
-      return compressPhotoToBudget(dataUrl, maxDim || 156, typeof quality === "number" ? quality : 0.56, activePhotoTargetMaxChars);
-    }
-
-    function compressPhotosWithTier(tier) {
-      var perBudget = tier === "ultra"
-        ? Math.max(2400, Math.floor(computePerPhotoBudgetChars() * 0.58))
-        : (tier === "compact"
-          ? Math.max(3000, Math.floor(computePerPhotoBudgetChars() * 0.78))
-          : computePerPhotoBudgetChars());
-
-      activePhotoTargetMaxChars = perBudget;
-
-      var portraitDim = tier === "ultra" ? 96 : (tier === "compact" ? 124 : 154);
-      var heartDim = tier === "ultra" ? 104 : (tier === "compact" ? 132 : 164);
-      var circleDim = tier === "ultra" ? 78 : (tier === "compact" ? 96 : 120);
-      var q = tier === "ultra" ? 0.38 : (tier === "compact" ? 0.48 : 0.56);
-
-      var portraitPromise = appState.portraitPhoto
-        ? compressPhotoToBudget(appState.portraitPhoto, portraitDim, q, perBudget)
-        : Promise.resolve("");
-      var heartPromise = appState.heartPhoto
-        ? compressPhotoToBudget(appState.heartPhoto, heartDim, q, perBudget)
-        : Promise.resolve("");
-      var circlePromises = (appState.circlePhotos || ["", "", "", ""]).map(function (src) {
-        return src ? compressPhotoToBudget(src, circleDim, q, perBudget) : Promise.resolve("");
-      });
-
-      return Promise.all([portraitPromise, heartPromise, Promise.all(circlePromises)]).then(function (res) {
-        return {
-          portraitPhoto: res[0] || "",
-          heartPhoto: res[1] || "",
-          circlePhotos: Array.isArray(res[2]) ? res[2] : ["", "", "", ""]
-        };
-      });
-    }
-
-    function compressAllStatePhotos() {
-      return compressPhotosWithTier("standard").then(function (bundle) {
-        appState.portraitPhoto = bundle.portraitPhoto;
-        appState.heartPhoto = bundle.heartPhoto;
-        appState.circlePhotos = bundle.circlePhotos.slice();
-        return bundle;
-      });
-    }
-
-    function markStateDirty() {
-      hasUnsavedChanges = true;
-      isSavedSnapshotReady = false;
-      savedSharePayload = null;
-      updateSaveAndShareUI();
-    }
-
-    function updateSaveAndShareUI() {
-      var saveBadge = document.getElementById("saveStateBadge");
-      var shareBtn = document.getElementById("nativeShareBtn");
-
-      if (saveBadge) {
-        saveBadge.classList.remove("is-saved", "is-unsaved");
-        if (isSavedSnapshotReady && !hasUnsavedChanges) {
-          saveBadge.classList.add("is-saved");
-          saveBadge.textContent = "✅ Saved";
-        } else {
-          saveBadge.classList.add("is-unsaved");
-          saveBadge.textContent = "💾 Unsaved Changes";
-        }
-      }
-
-      if (shareBtn) {
-        var canShare = isSavedSnapshotReady && !hasUnsavedChanges && !!savedSharePayload;
-        shareBtn.disabled = !canShare;
-        shareBtn.setAttribute("aria-disabled", canShare ? "false" : "true");
-        shareBtn.classList.toggle("is-locked-share", !canShare);
-        if (canShare) {
-          shareBtn.textContent = "📤 Share Now";
-          shareBtn.title = "Share directly in Receiver Mode with all saved photos & settings";
-        } else {
-          shareBtn.textContent = "🔒 Share Now (Save First)";
-          shareBtn.title = "Click Save first to enable Share Now";
-        }
-      }
-    }
 
     function playChime(type) {
       if (!appState.soundEnabled) return;
@@ -2689,158 +2524,347 @@ Forever Yours 💕</textarea>
       } catch (e) {}
     }
 
-    // Builds the shareable configuration object; passes forReceiverMode: true only when sharing via "Share Now"
-    function buildSharePayload(forReceiverMode, photoBundle) {
-      var photos = photoBundle || {
-        portraitPhoto: appState.portraitPhoto || "",
-        heartPhoto: appState.heartPhoto || "",
-        circlePhotos: Array.isArray(appState.circlePhotos) ? appState.circlePhotos.slice() : ["", "", "", ""]
-      };
+    function showStudioToast(msg) {
+      var el = document.getElementById("studioToast");
+      if (el) el.textContent = msg || "";
+    }
+
+    function updateSaveAndShareUI() {
+      var badge = document.getElementById("saveStateBadge");
+      var shareBtn = document.getElementById("nativeShareBtn");
+
+      if (badge) {
+        badge.classList.remove("is-saved", "is-unsaved");
+        if (isSavedSnapshotReady && !hasUnsavedChanges) {
+          badge.classList.add("is-saved");
+          badge.textContent = "💾 Saved ✓";
+        } else {
+          badge.classList.add("is-unsaved");
+          badge.textContent = "💾 Unsaved changes";
+        }
+      }
+
+      if (shareBtn) {
+        var canShare = !!(isSavedSnapshotReady && !hasUnsavedChanges && savedSharePayload);
+        shareBtn.disabled = !canShare;
+        shareBtn.setAttribute("aria-disabled", canShare ? "false" : "true");
+        shareBtn.classList.toggle("is-locked-share", !canShare);
+        shareBtn.textContent = canShare ? "🚀 Share Now" : "🔒 Share Now";
+        shareBtn.title = canShare
+          ? "Share link in Receiver Mode with all saved settings & photos"
+          : "Click Save 💾 first to enable Share Now";
+      }
+    }
+
+    function markStateDirty() {
+      hasUnsavedChanges = true;
+      updateSaveAndShareUI();
+    }
+
+    function buildSharePayload(forceReceiverMode, sourceState) {
+      var src = sourceState || appState;
+      var circles = Array.isArray(src.circlePhotos) ? src.circlePhotos.slice(0, 4) : ["", "", "", ""];
+      while (circles.length < 4) circles.push("");
+
       return {
-        occasion: appState.occasion,
-        name: appState.name,
-        frontLine: appState.frontLine,
-        passcode: appState.passcode,
-        wishText: appState.wishText,
-        heartTitle: appState.heartTitle,
-        portraitPhoto: photos.portraitPhoto || "",
-        heartPhoto: photos.heartPhoto || "",
-        circlePhotos: photos.circlePhotos || ["", "", "", ""],
-        proposalTitle: appState.proposalTitle,
-        proposalLine: appState.proposalLine,
-        proposalFlower: appState.proposalFlower,
-        whyNoTitle: appState.whyNoTitle,
-        whyNoLine: appState.whyNoLine,
-        finalVideoTitle: appState.finalVideoTitle,
-        finalVideoNote: appState.finalVideoNote,
-        finalVideoUrl: appState.finalVideoUrl,
-        anniversaryQuestions: appState.anniversaryQuestions,
-        birthdayQuestions: appState.birthdayQuestions,
-        donated: !!appState.donated,
-        crazyMode: appState.crazyMode,
-        crazyMood: appState.crazyMood,
-        colors: appState.colors,
-        btnShape: appState.btnShape,
-        cardFrame: appState.cardFrame,
-        photoSource: appState.photoSource || "gallery",
-        receiverMode: !!forReceiverMode
+        occasion: src.occasion,
+        name: src.name,
+        frontLine: src.frontLine,
+        passcode: src.passcode,
+        wishText: src.wishText,
+        heartTitle: src.heartTitle,
+        portraitPhoto: src.portraitPhoto || "",
+        heartPhoto: src.heartPhoto || "",
+        circlePhotos: circles,
+        proposalTitle: src.proposalTitle,
+        proposalLine: src.proposalLine,
+        proposalFlower: src.proposalFlower,
+        whyNoTitle: src.whyNoTitle,
+        whyNoLine: src.whyNoLine,
+        finalVideoTitle: src.finalVideoTitle,
+        finalVideoNote: src.finalVideoNote,
+        finalVideoUrl: src.finalVideoUrl || "",
+        anniversaryQuestions: src.anniversaryQuestions || DEFAULT_ANNIVERSARY_QUESTIONS,
+        birthdayQuestions: src.birthdayQuestions || DEFAULT_BIRTHDAY_QUESTIONS,
+        crazyMode: !!src.crazyMode,
+        crazyMood: src.crazyMood || "hype",
+        colors: src.colors || DEFAULT_CONFIG.colors,
+        btnShape: src.btnShape || "pill",
+        cardFrame: src.cardFrame || "shadow",
+        donated: !!src.donated,
+        receiverMode: forceReceiverMode ? true : !!src.receiverMode
       };
     }
 
-    function encodePayloadToHash(payloadObj) {
-      return "#cfg=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payloadObj)))));
+    function encodePayloadToHash(payload) {
+      var jsonStr = JSON.stringify(payload);
+      var b64 = btoa(unescape(encodeURIComponent(jsonStr)))
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "");
+      return "#cfg=" + encodeURIComponent(b64);
     }
 
     function decodePayloadFromHash(hashStr) {
-      if (!hashStr || hashStr.indexOf("#cfg=") !== 0) return null;
-      try {
-        var raw = decodeURIComponent(hashStr.slice(5));
-        return JSON.parse(decodeURIComponent(escape(atob(raw))));
-      } catch (e) {
-        return null;
+      if (!hashStr) return null;
+      var idx = hashStr.indexOf("#cfg=");
+      if (idx === -1) return null;
+      var rawToken = hashStr.slice(idx + 5);
+      var ampIdx = rawToken.indexOf("&");
+      if (ampIdx !== -1) rawToken = rawToken.slice(0, ampIdx);
+      if (!rawToken) return null;
+
+      var decoded = decodeURIComponent(rawToken);
+      var normalized = decoded.replace(/-/g, "+").replace(/_/g, "/");
+      while (normalized.length % 4 !== 0) {
+        normalized += "=";
       }
+      var jsonStr = decodeURIComponent(escape(atob(normalized)));
+      return JSON.parse(jsonStr);
     }
 
-    function countPhotosInPayload(p) {
-      if (!p) return 0;
-      var total = 0;
-      if (p.portraitPhoto) total++;
-      if (p.heartPhoto) total++;
-      if (Array.isArray(p.circlePhotos)) {
-        for (var i = 0; i < p.circlePhotos.length; i++) {
-          if (p.circlePhotos[i]) total++;
+    function countPhotosInPayload(payload) {
+      if (!payload) return 0;
+      var n = 0;
+      if (payload.portraitPhoto) n++;
+      if (payload.heartPhoto) n++;
+      if (Array.isArray(payload.circlePhotos)) {
+        for (var i = 0; i < payload.circlePhotos.length; i++) {
+          if (payload.circlePhotos[i]) n++;
         }
       }
-      return total;
+      return n;
     }
 
-    function buildSharePayloadWithSizeCheck(forReceiverMode, basePayload) {
-      var candidate = JSON.parse(JSON.stringify(basePayload || buildSharePayload(forReceiverMode)));
-      candidate.receiverMode = !!forReceiverMode;
-
-      var fullHash = encodePayloadToHash(candidate);
-      var includedCount = countPhotosInPayload(candidate);
-      lastPhotoUrlStatusNote = includedCount > 0
-        ? ("All " + includedCount + " saved photo(s) & customizations packed for receiver.")
-        : "All saved customizations packed for receiver.";
-      return { payload: candidate, hash: fullHash, photosIncluded: includedCount > 0 };
-    }
-
-    function saveState() {
-      try {
-        var storable = JSON.parse(JSON.stringify(appState));
-        if (storable.portraitPhoto && storable.portraitPhoto.length > 260000) storable.portraitPhoto = "";
-        if (storable.heartPhoto && storable.heartPhoto.length > 260000) storable.heartPhoto = "";
-        storable.circlePhotos = storable.circlePhotos.map(function (src) {
-          return src && src.length <= 200000 ? src : "";
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(storable));
-
-        var encodedHash = encodePayloadToHash(buildSharePayload(false, storable));
-        if (encodedHash.length <= MAX_SHARE_HASH_CHARS) {
-          history.replaceState(null, "", encodedHash);
+    function compressPhotoDataUrl(dataUrl, maxDim, quality, maxChars) {
+      return new Promise(function (resolve) {
+        if (!dataUrl || typeof dataUrl !== "string" || dataUrl.indexOf("data:image/") !== 0) {
+          resolve(dataUrl || "");
+          return;
         }
-      } catch (e) {}
+        var startDim = maxDim || 280;
+        var startQ = typeof quality === "number" ? quality : 0.74;
+        var limit = maxChars || 95000;
+
+        try {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var natW = img.naturalWidth || img.width || 1;
+              var natH = img.naturalHeight || img.height || 1;
+              var dims = [
+                startDim,
+                Math.round(startDim * 0.84),
+                Math.round(startDim * 0.68),
+                Math.round(startDim * 0.52),
+                120
+              ];
+              var qualities = [startQ, 0.66, 0.54, 0.42, 0.3];
+              var fallback = "";
+
+              for (var d = 0; d < dims.length; d++) {
+                var side = Math.max(64, dims[d]);
+                var scale = Math.min(1, side / Math.max(natW, natH));
+                var outW = Math.max(1, Math.round(natW * scale));
+                var outH = Math.max(1, Math.round(natH * scale));
+
+                var canvas = document.createElement("canvas");
+                canvas.width = outW;
+                canvas.height = outH;
+                var ctx = canvas.getContext("2d");
+                if (!ctx) continue;
+
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, outW, outH);
+                ctx.drawImage(img, 0, 0, outW, outH);
+
+                for (var q = 0; q < qualities.length; q++) {
+                  var jpeg = canvas.toDataURL("image/jpeg", qualities[q]);
+                  if (jpeg && jpeg.indexOf("data:image/jpeg") === 0) {
+                    if (!fallback || jpeg.length < fallback.length) fallback = jpeg;
+                    if (jpeg.length <= limit) {
+                      resolve(jpeg);
+                      return;
+                    }
+                  }
+                }
+              }
+              resolve(fallback || dataUrl);
+            } catch (err) {
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = function () {
+            resolve(dataUrl);
+          };
+          img.src = dataUrl;
+        } catch (err2) {
+          resolve(dataUrl);
+        }
+      });
     }
 
-    function saveStudioSnapshot() {
+    function compressAllPhotosForSave(tier) {
+      var dim = tier === "ultra" ? 140 : (tier === "compact" ? 200 : 280);
+      var q = tier === "ultra" ? 0.52 : (tier === "compact" ? 0.64 : 0.74);
+      var cap = tier === "ultra" ? 26000 : (tier === "compact" ? 52000 : 95000);
+
+      var circles = Array.isArray(appState.circlePhotos) ? appState.circlePhotos.slice(0, 4) : ["", "", "", ""];
+      while (circles.length < 4) circles.push("");
+
+      return Promise.all([
+        compressPhotoDataUrl(appState.portraitPhoto || "", dim, q, cap),
+        compressPhotoDataUrl(appState.heartPhoto || "", dim + 30, q + 0.02, cap + 20000),
+        compressPhotoDataUrl(circles[0] || "", dim, q, cap),
+        compressPhotoDataUrl(circles[1] || "", dim, q, cap),
+        compressPhotoDataUrl(circles[2] || "", dim, q, cap),
+        compressPhotoDataUrl(circles[3] || "", dim, q, cap)
+      ]).then(function (results) {
+        return {
+          portraitPhoto: results[0] || "",
+          heartPhoto: results[1] || "",
+          circlePhotos: [results[2] || "", results[3] || "", results[4] || "", results[5] || ""]
+        };
+      });
+    }
+
+    function packShareHash(obj) {
+      var candidate = JSON.parse(JSON.stringify(obj || {}));
+      candidate.receiverMode = true;
+      lastShareTrimSummary = "";
+
+      if (encodePayloadToHash(candidate).length <= MAX_SHARE_HASH_CHARS) {
+        return candidate;
+      }
+
+      var trimmedLabels = [];
+      var order = ["heartPhoto", "portraitPhoto", "c3", "c2", "c1", "c0"];
+      for (var i = 0; i < order.length; i++) {
+        var key = order[i];
+        if (encodePayloadToHash(candidate).length <= MAX_SHARE_HASH_CHARS) break;
+
+        if (key === "heartPhoto" && candidate.heartPhoto) {
+          candidate.heartPhoto = "";
+          trimmedLabels.push("center heart photo");
+        } else if (key === "portraitPhoto" && candidate.portraitPhoto) {
+          candidate.portraitPhoto = "";
+          trimmedLabels.push("oval portrait photo");
+        } else if (key.indexOf("c") === 0) {
+          var cIdx = parseInt(key.slice(1), 10);
+          if (Array.isArray(candidate.circlePhotos) && candidate.circlePhotos[cIdx]) {
+            candidate.circlePhotos[cIdx] = "";
+            trimmedLabels.push("circle " + (cIdx + 1) + " photo");
+          }
+        }
+      }
+
+      if (trimmedLabels.length > 0) {
+        lastShareTrimSummary = "Trimmed for link size: " + trimmedLabels.join(", ");
+      }
+      return candidate;
+    }
+
+    function saveCurrentConfiguration() {
       syncFromInputs();
       var saveBtn = document.getElementById("saveStudioBtn");
       if (saveBtn) saveBtn.disabled = true;
 
-      var desiredPhotoCount = countActivePhotos();
+      var wantedPhotos = countPhotosInPayload(appState);
 
-      compressPhotosWithTier("standard").then(function (photoBundle) {
-        var snapshotObj = buildSharePayload(false, photoBundle);
-        var built = buildSharePayloadWithSizeCheck(true, snapshotObj);
+      compressAllPhotosForSave("standard").then(function (bundle) {
+        var fullPayload = buildSharePayload(false, {
+          occasion: appState.occasion,
+          name: appState.name,
+          frontLine: appState.frontLine,
+          passcode: appState.passcode,
+          wishText: appState.wishText,
+          heartTitle: appState.heartTitle,
+          portraitPhoto: bundle.portraitPhoto,
+          heartPhoto: bundle.heartPhoto,
+          circlePhotos: bundle.circlePhotos,
+          proposalTitle: appState.proposalTitle,
+          proposalLine: appState.proposalLine,
+          proposalFlower: appState.proposalFlower,
+          whyNoTitle: appState.whyNoTitle,
+          whyNoLine: appState.whyNoLine,
+          finalVideoTitle: appState.finalVideoTitle,
+          finalVideoNote: appState.finalVideoNote,
+          finalVideoUrl: appState.finalVideoUrl,
+          anniversaryQuestions: appState.anniversaryQuestions,
+          birthdayQuestions: appState.birthdayQuestions,
+          crazyMode: appState.crazyMode,
+          crazyMood: appState.crazyMood,
+          colors: appState.colors,
+          btnShape: appState.btnShape,
+          cardFrame: appState.cardFrame,
+          donated: appState.donated,
+          receiverMode: appState.receiverMode
+        });
 
-        if (desiredPhotoCount > 0 && countPhotosInPayload(built.payload) < desiredPhotoCount) {
-          return compressPhotosWithTier("compact").then(function (compactBundle) {
-            var compactObj = buildSharePayload(false, compactBundle);
-            var builtCompact = buildSharePayloadWithSizeCheck(true, compactObj);
-            if (countPhotosInPayload(builtCompact.payload) < desiredPhotoCount) {
-              return compressPhotosWithTier("ultra").then(function (ultraBundle) {
-                var ultraObj = buildSharePayload(false, ultraBundle);
-                return { bundle: ultraBundle, built: buildSharePayloadWithSizeCheck(true, ultraObj) };
+        var packedReceiver = packShareHash(fullPayload);
+        if (wantedPhotos > 0 && countPhotosInPayload(packedReceiver) < wantedPhotos) {
+          return compressAllPhotosForSave("compact").then(function (compactBundle) {
+            var compactPayload = buildSharePayload(false, Object.assign({}, fullPayload, {
+              portraitPhoto: compactBundle.portraitPhoto,
+              heartPhoto: compactBundle.heartPhoto,
+              circlePhotos: compactBundle.circlePhotos
+            }));
+            var packedCompact = packShareHash(compactPayload);
+            if (countPhotosInPayload(packedCompact) < wantedPhotos) {
+              return compressAllPhotosForSave("ultra").then(function (ultraBundle) {
+                var ultraPayload = buildSharePayload(false, Object.assign({}, fullPayload, {
+                  portraitPhoto: ultraBundle.portraitPhoto,
+                  heartPhoto: ultraBundle.heartPhoto,
+                  circlePhotos: ultraBundle.circlePhotos
+                }));
+                return { bundle: ultraBundle, payload: ultraPayload, packed: packShareHash(ultraPayload) };
               });
             }
-            return { bundle: compactBundle, built: builtCompact };
+            return { bundle: compactBundle, payload: compactPayload, packed: packedCompact };
           });
         }
-        return { bundle: photoBundle, built: built };
-      }).then(function (packResult) {
-        var finalBundle = packResult.bundle;
-        var finalBuilt = packResult.built;
 
-        appState.portraitPhoto = finalBundle.portraitPhoto || "";
-        appState.heartPhoto = finalBundle.heartPhoto || "";
-        appState.circlePhotos = Array.isArray(finalBundle.circlePhotos)
-          ? finalBundle.circlePhotos.slice(0, 4)
+        return { bundle: bundle, payload: fullPayload, packed: packedReceiver };
+      }).then(function (res) {
+        appState.portraitPhoto = res.bundle.portraitPhoto || "";
+        appState.heartPhoto = res.bundle.heartPhoto || "";
+        appState.circlePhotos = Array.isArray(res.bundle.circlePhotos)
+          ? res.bundle.circlePhotos.slice(0, 4)
           : ["", "", "", ""];
 
-        savedSharePayload = finalBuilt.payload;
+        savedSharePayload = res.packed;
         isSavedSnapshotReady = true;
         hasUnsavedChanges = false;
 
         try {
-          localStorage.setItem(SAVED_SNAPSHOT_KEY, JSON.stringify(buildSharePayload(false, finalBundle)));
+          localStorage.setItem(SAVED_SNAPSHOT_KEY, JSON.stringify(res.payload));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         } catch (e) {}
 
-        saveState();
-        applyAllUI();
+        var hashStr = encodePayloadToHash(savedSharePayload);
+        try {
+          history.replaceState(null, "", hashStr);
+        } catch (e2) {
+          window.location.hash = hashStr;
+        }
+
         updateSaveAndShareUI();
+        applyAllUI();
         playChime("success");
 
-        var msg = "Saved! Share Now is ready. " + (lastPhotoUrlStatusNote || "");
-        showStudioToast(msg.trim());
+        if (lastShareTrimSummary) {
+          showStudioToast("Saved! (" + lastShareTrimSummary + ") Share Now is ready.");
+        } else {
+          showStudioToast("Saved! All settings & photos packed in #cfg= link. Share Now is ready!");
+        }
       }).catch(function () {
-        var fallbackObj = buildSharePayload(false);
-        var built2 = buildSharePayloadWithSizeCheck(true, fallbackObj);
-        savedSharePayload = built2.payload;
+        var fallbackPayload = packShareHash(buildSharePayload(true));
+        savedSharePayload = fallbackPayload;
         isSavedSnapshotReady = true;
         hasUnsavedChanges = false;
-        saveState();
-        applyAllUI();
+        try {
+          history.replaceState(null, "", encodePayloadToHash(savedSharePayload));
+        } catch (e3) {}
         updateSaveAndShareUI();
         showStudioToast("Saved! Share Now is ready.");
       }).finally(function () {
@@ -2848,7 +2872,7 @@ Forever Yours 💕</textarea>
       });
     }
 
-    function applyParsedConfigToState(parsed, fromUrlHash) {
+    function applyParsedConfig(parsed, fromUrlHash) {
       if (!parsed || typeof parsed !== "object") return;
       for (var key in parsed) {
         if (Object.prototype.hasOwnProperty.call(parsed, key)) {
@@ -2856,9 +2880,9 @@ Forever Yours 💕</textarea>
         }
       }
       if (!Array.isArray(appState.circlePhotos) || appState.circlePhotos.length !== 4) {
-        var cArr = Array.isArray(appState.circlePhotos) ? appState.circlePhotos.slice(0, 4) : [];
-        while (cArr.length < 4) cArr.push("");
-        appState.circlePhotos = cArr;
+        var c = Array.isArray(appState.circlePhotos) ? appState.circlePhotos.slice(0, 4) : [];
+        while (c.length < 4) c.push("");
+        appState.circlePhotos = c;
       }
       if (!Array.isArray(appState.anniversaryQuestions) || appState.anniversaryQuestions.length !== 10) {
         appState.anniversaryQuestions = JSON.parse(JSON.stringify(DEFAULT_ANNIVERSARY_QUESTIONS));
@@ -2870,12 +2894,16 @@ Forever Yours 💕</textarea>
         appState.colors = JSON.parse(JSON.stringify(DEFAULT_CONFIG.colors));
       }
       appState.donated = !!parsed.donated;
-      appState.receiverMode = !!parsed.receiverMode;
+      appState.receiverMode = fromUrlHash ? true : !!parsed.receiverMode;
 
       if (fromUrlHash) {
         isSavedSnapshotReady = true;
         hasUnsavedChanges = false;
         savedSharePayload = buildSharePayload(true, appState);
+        try {
+          localStorage.setItem(SAVED_SNAPSHOT_KEY, JSON.stringify(buildSharePayload(false, appState)));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {}
       } else if (isSavedSnapshotReady && !savedSharePayload) {
         savedSharePayload = buildSharePayload(true, appState);
       }
@@ -2884,10 +2912,10 @@ Forever Yours 💕</textarea>
     function loadState() {
       try {
         var parsed = null;
-        var fromUrlHash = false;
-        if (window.location.hash && window.location.hash.indexOf("#cfg=") === 0) {
+        var fromHash = false;
+        if (window.location.hash && window.location.hash.indexOf("#cfg=") !== -1) {
           parsed = decodePayloadFromHash(window.location.hash);
-          fromUrlHash = !!parsed;
+          fromHash = !!parsed;
         }
         if (!parsed) {
           var savedSnap = localStorage.getItem(SAVED_SNAPSHOT_KEY);
@@ -2902,33 +2930,1544 @@ Forever Yours 💕</textarea>
           var saved = localStorage.getItem(STORAGE_KEY);
           if (saved) parsed = JSON.parse(saved);
         }
-        applyParsedConfigToState(parsed, fromUrlHash);
+        applyParsedConfig(parsed, fromHash);
       } catch (e) {}
     }
 
     window.addEventListener("hashchange", function () {
-      if (window.location.hash && window.location.hash.indexOf("#cfg=") === 0) {
-        var hashCfg = decodePayloadFromHash(window.location.hash);
-        if (hashCfg) {
-          applyParsedConfigToState(hashCfg, true);
-          populateStudioInputs();
-          applyAllUI();
-          updatePasscodeBoxes(false);
+      try {
+        if (window.location.hash && window.location.hash.indexOf("#cfg=") !== -1) {
+          var hashCfg = decodePayloadFromHash(window.location.hash);
+          if (hashCfg) {
+            applyParsedConfig(hashCfg, true);
+            populateStudioInputs();
+            applyAllUI();
+            updateDonatedUI();
+            updateSaveAndShareUI();
+            updatePasscodeBoxes(false);
+          }
         }
+      } catch (e) {}
+    });
+
+    function copyTextToClipboard(text) {
+      var ok = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+          navigator.clipboard.writeText(text).catch(function () {});
+        }
+      } catch (e) {}
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "absolute";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+      return ok;
+    }
+
+    function copyShareLink() {
+      var payload = savedSharePayload || packShareHash(buildSharePayload(false));
+      var hash = encodePayloadToHash(payload);
+      var url = window.location.origin + window.location.pathname + window.location.search + hash;
+      try {
+        history.replaceState(null, "", hash);
+      } catch (e) {}
+      var ok = copyTextToClipboard(url);
+      showStudioToast(ok ? "Share link copied! 📋" : "Share link ready in address bar!");
+    }
+
+    function shareNowLink() {
+      if (!isSavedSnapshotReady || hasUnsavedChanges || !savedSharePayload) {
+        playChime("error");
+        updateSaveAndShareUI();
+        showStudioToast("Click Save 💾 first to enable Share Now!");
+        return;
+      }
+
+      var receiverPayload = packShareHash(savedSharePayload);
+      receiverPayload.receiverMode = true;
+      var hash = encodePayloadToHash(receiverPayload);
+      var url = window.location.origin + window.location.pathname + window.location.search + hash;
+      try {
+        history.replaceState(null, "", hash);
+      } catch (e) {}
+
+      copyTextToClipboard(url);
+      var titleText = (appState.occasion + " " + appState.name).trim() || "Special Surprise";
+
+      if (navigator.share) {
+        navigator.share({
+          title: titleText,
+          text: appState.frontLine || "Open your special surprise!",
+          url: url
+        }).then(function () {
+          showStudioToast("Shared in Receiver Mode with all saved photos! 💌");
+        }).catch(function () {
+          showStudioToast("Receiver Mode link copied with all saved photos! 💌");
+        });
+      } else {
+        showStudioToast("Receiver Mode link copied with all saved photos! 💌");
+      }
+    }
+
+    function updateDonatedUI() {
+      var badge = document.getElementById("donatedStatusBadge");
+      var btn = document.getElementById("donateOptionBtn");
+      var isDon = !!appState.donated;
+      if (badge) {
+        badge.classList.toggle("is-donated", isDon);
+        badge.textContent = isDon ? "💖 Donated" : "💝 Supporter";
+      }
+      if (btn) {
+        btn.classList.toggle("active-toggle", isDon);
+        btn.textContent = isDon ? "Donated 💖" : "Donate ❤️";
+      }
+    }
+
+    function toggleDonatedOption() {
+      appState.donated = !appState.donated;
+      markStateDirty();
+      updateDonatedUI();
+      playChime("success");
+      showStudioToast(appState.donated ? "Marked as Donated 💖! Click Save 💾 to lock in." : "Donation status set to Donate ❤️.");
+    }
+
+    function clearScheduledTimers() {
+      for (var i = 0; i < activeTimers.length; i++) {
+        clearTimeout(activeTimers[i]);
+      }
+      activeTimers = [];
+    }
+
+    function stopParticleLoop() {
+      if (fxAnimationId) {
+        cancelAnimationFrame(fxAnimationId);
+        fxAnimationId = null;
+      }
+    }
+
+    function buildOvalHearts() {
+      var group = document.getElementById("ovalHeartBorder");
+      if (!group) return;
+      group.innerHTML = "";
+      var total = 34;
+      for (var i = 0; i < total; i++) {
+        var angle = (i / total) * Math.PI * 2;
+        var x = 130 + 98 * Math.cos(angle);
+        var y = 160 + 126 * Math.sin(angle);
+        var deg = (angle * 180) / Math.PI + 90;
+        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M0,-5 C-3,-9 -9,-7 -9,-2 C-9,3 0,8 0,10 C0,8 9,3 9,-2 C9,-7 3,-9 0,-5 Z");
+        path.setAttribute("fill", i % 2 === 0 ? "#d96b86" : "#e88ca3");
+        path.setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") rotate(" + deg.toFixed(1) + ") scale(0.85)");
+        group.appendChild(path);
+      }
+    }
+
+    /* 10-Question Anniversary vs Birthday Quiz Helpers */
+    function isBirthdayOccasion() {
+      var occ = (appState.occasion || "").toUpperCase();
+      return occ.indexOf("BIRTHDAY") !== -1 || occ.indexOf("BDAY") !== -1;
+    }
+
+    function getActiveQuizQuestions() {
+      var list = isBirthdayOccasion() ? appState.birthdayQuestions : appState.anniversaryQuestions;
+      if (!Array.isArray(list) || list.length !== 10) {
+        return isBirthdayOccasion() ? DEFAULT_BIRTHDAY_QUESTIONS : DEFAULT_ANNIVERSARY_QUESTIONS;
+      }
+      return list;
+    }
+
+    function populateStudioQuizSelector() {
+      var sel = document.getElementById("studioQuizIndexSelect");
+      var badge = document.getElementById("studioQuizModeBadge");
+      var bday = isBirthdayOccasion();
+      if (badge) {
+        badge.textContent = bday ? "Active: Birthday Qs (10)" : "Active: Anniversary Qs (10)";
+      }
+      if (!sel) return;
+      var currentVal = parseInt(sel.value, 10) || 0;
+      sel.innerHTML = "";
+      var qs = getActiveQuizQuestions();
+      for (var i = 0; i < qs.length; i++) {
+        var opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = "Q" + (i + 1) + ": " + (qs[i].q || "").slice(0, 32);
+        sel.appendChild(opt);
+      }
+      sel.value = String(Math.min(Math.max(currentVal, 0), 9));
+      loadSelectedQuizQuestionIntoStudio();
+    }
+
+    function loadSelectedQuizQuestionIntoStudio() {
+      var sel = document.getElementById("studioQuizIndexSelect");
+      var qInp = document.getElementById("inputQuizQuestionText");
+      var oInp = document.getElementById("inputQuizOptionsText");
+      if (!sel || !qInp || !oInp) return;
+      var idx = parseInt(sel.value, 10) || 0;
+      var qs = getActiveQuizQuestions();
+      var item = qs[idx] || { q: "", opts: [] };
+      qInp.value = item.q || "";
+      oInp.value = Array.isArray(item.opts) ? item.opts.join(" | ") : "";
+    }
+
+    function syncQuizQuestionFromStudio() {
+      var sel = document.getElementById("studioQuizIndexSelect");
+      var qInp = document.getElementById("inputQuizQuestionText");
+      var oInp = document.getElementById("inputQuizOptionsText");
+      if (!sel || !qInp || !oInp) return;
+      var idx = parseInt(sel.value, 10) || 0;
+      var targetArr = isBirthdayOccasion() ? appState.birthdayQuestions : appState.anniversaryQuestions;
+      if (!Array.isArray(targetArr) || targetArr.length !== 10) return;
+
+      var newQ = (qInp.value || "").trim() || ("Question " + (idx + 1));
+      var rawOpts = (oInp.value || "").split("|");
+      var cleanOpts = [];
+      for (var i = 0; i < rawOpts.length; i++) {
+        var t = rawOpts[i].trim();
+        if (t) cleanOpts.push(t);
+      }
+      if (cleanOpts.length < 2) {
+        cleanOpts = ["Yes! 💕", "Definitely! ✨", "Of course! 💖", "Always! 🌟"];
+      }
+
+      targetArr[idx] = { q: newQ, opts: cleanOpts };
+      var optEl = sel.options[idx];
+      if (optEl) optEl.textContent = "Q" + (idx + 1) + ": " + newQ.slice(0, 32);
+      markStateDirty();
+    }
+
+    function handleQuizCustomAnswerInput(input) {
+      var val = input ? (input.value || "").trim() : "";
+      if (val) {
+        quizAnswers[quizIndex] = val;
+      } else {
+        delete quizAnswers[quizIndex];
+      }
+      var qs = getActiveQuizQuestions();
+      var answeredCount = 0;
+      for (var k = 0; k < qs.length; k++) {
+        if (quizAnswers[k]) answeredCount++;
+      }
+      var scoreBadge = document.getElementById("quizScoreBadge");
+      if (scoreBadge) scoreBadge.textContent = "Answered: " + answeredCount + " / " + qs.length;
+    }
+
+    function renderQuizScreen() {
+      var bday = isBirthdayOccasion();
+      var qs = getActiveQuizQuestions();
+      if (quizIndex < 0) quizIndex = 0;
+      if (quizIndex >= qs.length) quizIndex = qs.length - 1;
+
+      var tag = document.getElementById("quizOccasionTag");
+      var heading = document.getElementById("quizHeadingTitle");
+      var progLabel = document.getElementById("quizProgressLabel");
+      var scoreBadge = document.getElementById("quizScoreBadge");
+      var progBar = document.getElementById("quizProgressBar");
+      var promptEl = document.getElementById("quizQuestionPrompt");
+      var optsWrap = document.getElementById("quizOptionsContainer");
+      var customInp = document.getElementById("quizCustomAnswerInput");
+      var prevBtn = document.getElementById("quizPrevBtn");
+      var nextBtn = document.getElementById("quizNextBtn");
+
+      if (tag) {
+        tag.textContent = bday
+          ? "HAPPY BIRTHDAY QUESTIONS • 10 QUESTIONS"
+          : "ANNIVERSARY QUESTIONS • 10 QUESTIONS";
+      }
+      if (heading) {
+        heading.textContent = bday
+          ? "10 Happy Birthday Questions 🎉"
+          : "10 Anniversary Questions For Us 💕";
+      }
+
+      var answeredCount = 0;
+      for (var k = 0; k < qs.length; k++) {
+        if (quizAnswers[k]) answeredCount++;
+      }
+
+      if (progLabel) progLabel.textContent = "Question " + (quizIndex + 1) + " of " + qs.length;
+      if (scoreBadge) scoreBadge.textContent = "Answered: " + answeredCount + " / " + qs.length;
+      if (progBar) progBar.style.width = (((quizIndex + 1) / qs.length) * 100).toFixed(0) + "%";
+      if (prevBtn) prevBtn.disabled = quizIndex === 0;
+      if (nextBtn) nextBtn.textContent = quizIndex === qs.length - 1 ? "View Summary ✓" : "Next →";
+
+      var currentQ = qs[quizIndex] || { q: "", opts: [] };
+      if (promptEl) promptEl.textContent = currentQ.q;
+
+      if (customInp) {
+        customInp.value = quizAnswers[quizIndex] || "";
+      }
+
+      if (optsWrap) {
+        optsWrap.innerHTML = "";
+        var options = Array.isArray(currentQ.opts) ? currentQ.opts : [];
+        for (var i = 0; i < options.length; i++) {
+          (function (choiceText, qIdx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-option-btn";
+            if (quizAnswers[qIdx] === choiceText) {
+              btn.classList.add("selected");
+            }
+            btn.textContent = choiceText;
+            btn.onclick = function () {
+              playChime("key");
+              quizAnswers[qIdx] = choiceText;
+              renderQuizScreen();
+              var stepTimer = setTimeout(function () {
+                if (qIdx < qs.length - 1) {
+                  quizIndex = qIdx + 1;
+                  renderQuizScreen();
+                } else {
+                  goToScreen("QuizSummary");
+                }
+              }, 240);
+              activeTimers.push(stepTimer);
+            };
+            optsWrap.appendChild(btn);
+          })(options[i], quizIndex);
+        }
+      }
+    }
+
+    function renderQuizSummaryScreen() {
+      var bday = isBirthdayOccasion();
+      var qs = getActiveQuizQuestions();
+      var sumHeading = document.getElementById("quizSummaryHeading");
+      var sumSub = document.getElementById("quizSummarySub");
+      var listEl = document.getElementById("quizAnswersSummaryList");
+
+      var answeredCount = 0;
+      for (var i = 0; i < qs.length; i++) {
+        if (quizAnswers[i]) answeredCount++;
+      }
+
+      if (sumHeading) {
+        sumHeading.textContent = bday
+          ? "10 Happy Birthday Answers Ready! 🎉"
+          : "All 10 Anniversary Answers Ready! 💕";
+      }
+      if (sumSub) {
+        sumSub.textContent = "Answered " + answeredCount + " of " + qs.length + " questions • Ready for your special surprise!";
+      }
+
+      if (listEl) {
+        listEl.innerHTML = "";
+        for (var j = 0; j < qs.length; j++) {
+          var row = document.createElement("div");
+          row.className = "quiz-summary-item";
+          var ansText = quizAnswers[j] ? quizAnswers[j] : "Skipped";
+          row.innerHTML = "<strong>" + (qs[j].q || ("Q" + (j + 1))) + "</strong><br/><span style=\"color:var(--burgundy-text);\">→ " + ansText + "</span>";
+          listEl.appendChild(row);
+        }
+      }
+    }
+
+    function prevQuizQuestion() {
+      if (quizIndex > 0) {
+        playChime("key");
+        quizIndex--;
+        renderQuizScreen();
+      }
+    }
+
+    function nextQuizQuestion() {
+      var qs = getActiveQuizQuestions();
+      playChime("key");
+      if (quizIndex < qs.length - 1) {
+        quizIndex++;
+        renderQuizScreen();
+      } else {
+        goToScreen("QuizSummary");
+      }
+    }
+
+    function reopenQuizFromSummary() {
+      playChime("key");
+      quizIndex = 0;
+      goToScreen("Quiz");
+    }
+
+    function continueAfterQuizToScreen3() {
+      playChime("success");
+      goToScreen(3);
+    }
+
+    function skipQuizToScreen3() {
+      playChime("key");
+      goToScreen(3);
+    }
+
+    function previewQuizScreenNow() {
+      quizIndex = 0;
+      document.body.classList.add("surprise-started");
+      var gate = document.getElementById("startGate");
+      if (gate) gate.classList.add("hidden-gate");
+      goToScreen("Quiz");
+    }
+
+    /* Section 3: 4-Photo Circle Slots + Heart Photo */
+    function renderCirclePhotoSlots() {
+      var grid = document.getElementById("circleSlotsGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      var icons = ["💑", "🥰", "🌸", "💍"];
+      for (var i = 0; i < 4; i++) {
+        (function (idx) {
+          var card = document.createElement("div");
+          card.className = "circle-slot-card";
+
+          var thumb = document.createElement("div");
+          thumb.className = "circle-slot-thumb";
+          if (appState.circlePhotos && appState.circlePhotos[idx]) {
+            var img = document.createElement("img");
+            img.src = appState.circlePhotos[idx];
+            img.alt = "Circle " + (idx + 1);
+            thumb.appendChild(img);
+          } else {
+            thumb.textContent = icons[idx];
+          }
+
+          var label = document.createElement("div");
+          label.style.fontSize = "11px";
+          label.style.fontWeight = "700";
+          label.textContent = "Circle " + (idx + 1);
+
+          var btnWrap = document.createElement("div");
+          btnWrap.style.display = "flex";
+          btnWrap.style.gap = "4px";
+          btnWrap.style.flexWrap = "wrap";
+          btnWrap.style.justifyContent = "center";
+
+          var upLabel = document.createElement("label");
+          upLabel.className = "mini-btn";
+          upLabel.style.padding = "3px 8px";
+          upLabel.style.fontSize = "11px";
+          upLabel.style.cursor = "pointer";
+          upLabel.textContent = "Add";
+
+          var fileInp = document.createElement("input");
+          fileInp.type = "file";
+          fileInp.accept = "image/*";
+          fileInp.style.display = "none";
+          if (appState.photoSource === "photo") {
+            fileInp.setAttribute("capture", "environment");
+          }
+          fileInp.addEventListener("change", function () {
+            var f = fileInp.files && fileInp.files[0];
+            if (!f) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              var rawUrl = ev.target.result || "";
+              compressPhotoDataUrl(rawUrl, 260, 0.74, 90000).then(function (compressed) {
+                if (!Array.isArray(appState.circlePhotos) || appState.circlePhotos.length !== 4) {
+                  appState.circlePhotos = ["", "", "", ""];
+                }
+                appState.circlePhotos[idx] = compressed || rawUrl;
+                markStateDirty();
+                renderCirclePhotoSlots();
+                syncCollageDisplay();
+                showStudioToast("Circle " + (idx + 1) + " photo added! Click Save 💾 to lock in.");
+              });
+            };
+            reader.readAsDataURL(f);
+            try { fileInp.value = ""; } catch (e) {}
+          });
+          upLabel.appendChild(fileInp);
+
+          var remBtn = document.createElement("button");
+          remBtn.type = "button";
+          remBtn.className = "mini-btn";
+          remBtn.style.padding = "3px 8px";
+          remBtn.style.fontSize = "11px";
+          remBtn.textContent = "Remove";
+          remBtn.onclick = function () {
+            if (!Array.isArray(appState.circlePhotos) || appState.circlePhotos.length !== 4) {
+              appState.circlePhotos = ["", "", "", ""];
+            }
+            appState.circlePhotos[idx] = "";
+            try { fileInp.value = ""; } catch (e) {}
+            markStateDirty();
+            renderCirclePhotoSlots();
+            syncCollageDisplay();
+            showStudioToast("Circle " + (idx + 1) + " photo removed. Click Save 💾 to lock in.");
+          };
+
+          btnWrap.appendChild(upLabel);
+          btnWrap.appendChild(remBtn);
+
+          card.appendChild(thumb);
+          card.appendChild(label);
+          card.appendChild(btnWrap);
+          grid.appendChild(card);
+        })(i);
+      }
+    }
+
+    function syncCollageDisplay() {
+      var titleEl = document.getElementById("collageArchTitle");
+      if (titleEl) titleEl.textContent = appState.heartTitle || "Our Favorite Moments";
+
+      var heartImg = document.getElementById("collageHeartImg");
+      if (heartImg) {
+        if (appState.heartPhoto) {
+          heartImg.setAttribute("href", appState.heartPhoto);
+          heartImg.style.display = "block";
+        } else {
+          heartImg.setAttribute("href", "");
+          heartImg.style.display = "none";
+        }
+      }
+
+      for (var i = 0; i < 4; i++) {
+        var cImg = document.getElementById("collageCircleImg" + (i + 1));
+        if (!cImg) continue;
+        if (appState.circlePhotos && appState.circlePhotos[i]) {
+          cImg.setAttribute("href", appState.circlePhotos[i]);
+          cImg.style.display = "block";
+        } else {
+          cImg.setAttribute("href", "");
+          cImg.style.display = "none";
+        }
+      }
+    }
+
+    function syncVideoTheaterDisplay() {
+      var tTitle = document.getElementById("theaterTitleHeading");
+      var tNote = document.getElementById("theaterNoteText");
+      var vidEl = document.getElementById("finalTheaterVideo");
+      var frameEl = document.getElementById("videoTheaterFrame");
+
+      if (tTitle) tTitle.textContent = appState.finalVideoTitle || "Final Surprise Video ✨";
+      if (tNote) tNote.textContent = appState.finalVideoNote || "You said YES! Here is my final surprise for you 💖";
+
+      var activeVideoSrc = runtimeVideoBlobUrl || (appState.finalVideoUrl || "").trim();
+      if (activeVideoSrc) {
+        if (vidEl) {
+          vidEl.src = activeVideoSrc;
+          vidEl.style.display = "block";
+          vidEl.load();
+        }
+        if (frameEl) frameEl.style.display = "block";
+      } else {
+        if (vidEl) {
+          try { vidEl.pause(); } catch (e) {}
+          vidEl.removeAttribute("src");
+          vidEl.style.display = "none";
+        }
+        if (frameEl) frameEl.style.display = "none";
+      }
+    }
+
+    function applyAllUI() {
+      var root = document.documentElement;
+      var colors = appState.colors || DEFAULT_CONFIG.colors;
+      root.style.setProperty("--terracotta", colors.primary || DEFAULT_CONFIG.colors.primary);
+      root.style.setProperty("--terracotta-dark", colors.primary || DEFAULT_CONFIG.colors.primary);
+      root.style.setProperty("--panel-pink", colors.panel || DEFAULT_CONFIG.colors.panel);
+      root.style.setProperty("--bg-cream", colors.cream || DEFAULT_CONFIG.colors.cream);
+      root.style.setProperty("--burgundy-text", colors.ink || DEFAULT_CONFIG.colors.ink);
+      root.style.setProperty("--star-color", colors.star || colors.panel || DEFAULT_CONFIG.colors.star);
+      root.style.setProperty("--heart-watermark", colors.watermark || DEFAULT_CONFIG.colors.watermark);
+
+      document.body.classList.remove("btn-shape-pill", "btn-shape-rounded", "btn-shape-sharp");
+      document.body.classList.add("btn-shape-" + (appState.btnShape || "pill"));
+      document.body.classList.toggle("crazy-mode-active", !!appState.crazyMode);
+
+      var crazyBtn = document.getElementById("crazyToggleBtn");
+      if (crazyBtn) {
+        crazyBtn.classList.toggle("active-toggle", !!appState.crazyMode);
+        crazyBtn.textContent = appState.crazyMode ? "🤪 Crazy & Good: ON" : "✨ Crazy & Good: OFF";
+      }
+
+      var card = document.getElementById("phoneCard");
+      if (card) {
+        card.classList.remove("card-double", "card-minimal");
+        if (appState.cardFrame === "double") card.classList.add("card-double");
+        if (appState.cardFrame === "minimal") card.classList.add("card-minimal");
+      }
+
+      var fullOccasion = ((appState.occasion || "") + " " + (appState.name || "")).trim();
+      var gBadge = document.getElementById("gateOccasionBadge");
+      var fBadge = document.getElementById("frontOccasionBadge");
+      var cArch = document.getElementById("celebrationArchText");
+      if (gBadge) gBadge.textContent = fullOccasion;
+      if (fBadge) fBadge.textContent = fullOccasion;
+      if (cArch) cArch.textContent = fullOccasion;
+
+      var gLine = document.getElementById("gateFrontLine");
+      var fLine = document.getElementById("frontCustomLine");
+      if (gLine) gLine.textContent = appState.frontLine;
+      if (fLine) fLine.textContent = appState.frontLine;
+
+      var gHint = document.getElementById("gateHintBadge");
+      var lHint = document.getElementById("lockHintBtn");
+      if (gHint) gHint.textContent = "Passcode Hint: " + appState.passcode;
+      if (lHint) lHint.textContent = "Hint: " + appState.passcode;
+
+      var portraitImg = document.getElementById("customPortraitImg");
+      if (portraitImg) {
+        if (appState.portraitPhoto) {
+          portraitImg.setAttribute("href", appState.portraitPhoto);
+          portraitImg.style.display = "block";
+        } else {
+          portraitImg.setAttribute("href", "");
+          portraitImg.style.display = "none";
+        }
+      }
+
+      var heartThumb = document.getElementById("studioHeartThumb");
+      if (heartThumb) {
+        if (appState.heartPhoto) {
+          heartThumb.innerHTML = "<img src=\"" + appState.heartPhoto + "\" alt=\"Heart\" />";
+        } else {
+          heartThumb.textContent = "💖";
+        }
+      }
+
+      var isSunflower = appState.proposalFlower === "sunflower";
+      var roseBtn = document.getElementById("flowerRoseBtn");
+      var sunBtn = document.getElementById("flowerSunflowerBtn");
+      if (roseBtn) roseBtn.classList.toggle("active", !isSunflower);
+      if (sunBtn) sunBtn.classList.toggle("active", isSunflower);
+
+      var roseSvg = document.getElementById("svgFlowerRose");
+      var sunSvg = document.getElementById("svgFlowerSunflower");
+      if (roseSvg) roseSvg.style.display = isSunflower ? "none" : "block";
+      if (sunSvg) sunSvg.style.display = isSunflower ? "block" : "none";
+
+      var pTitle = document.getElementById("proposalHeading");
+      var pLine = document.getElementById("proposalCustomLine");
+      var wTitle = document.getElementById("whyNoDisplayTitle");
+      var wText = document.getElementById("whyNoDisplayText");
+      if (pTitle) pTitle.textContent = appState.proposalTitle;
+      if (pLine) pLine.textContent = appState.proposalLine;
+      if (wTitle) wTitle.textContent = appState.whyNoTitle;
+      if (wText) wText.textContent = appState.whyNoLine;
+
+      var soundText = appState.soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+      var gSound = document.getElementById("gateSoundBtn");
+      var lSound = document.getElementById("lockSoundBtn");
+      if (gSound) gSound.textContent = soundText;
+      if (lSound) lSound.textContent = soundText;
+
+      var statusBadge = document.getElementById("photoSourceStatus");
+      if (statusBadge) {
+        statusBadge.textContent = appState.photoSource === "photo" ? "Mode: From Photo" : "Mode: From Gallery";
+      }
+
+      var isRec = !!appState.receiverMode;
+      document.body.classList.toggle("receiver-clean-mode", isRec);
+      var openStudioGateBtn = document.getElementById("openStudioGateBtn");
+      if (openStudioGateBtn) {
+        openStudioGateBtn.style.display = isRec ? "none" : "inline-flex";
+      }
+
+      populateStudioQuizSelector();
+      syncCollageDisplay();
+      renderCirclePhotoSlots();
+      syncVideoTheaterDisplay();
+      updateDonatedUI();
+      updateSaveAndShareUI();
+    }
+
+    function populateStudioInputs() {
+      document.getElementById("inputOccasion").value = appState.occasion;
+      document.getElementById("inputName").value = appState.name;
+      document.getElementById("inputFrontLine").value = appState.frontLine;
+      document.getElementById("inputPasscode").value = appState.passcode;
+      document.getElementById("inputWishText").value = appState.wishText;
+      document.getElementById("inputHeartTitle").value = appState.heartTitle;
+      document.getElementById("inputProposalTitle").value = appState.proposalTitle;
+      document.getElementById("inputProposalLine").value = appState.proposalLine;
+      document.getElementById("inputWhyNoTitle").value = appState.whyNoTitle;
+      document.getElementById("inputWhyNoLine").value = appState.whyNoLine;
+      document.getElementById("inputFinalVideoTitle").value = appState.finalVideoTitle || "Final Surprise Video ✨";
+      document.getElementById("inputFinalVideoNote").value = appState.finalVideoNote || "You said YES! Here is my final surprise for you 💖";
+      document.getElementById("inputVideoUrl").value = appState.finalVideoUrl || "";
+      document.getElementById("selectCrazyMood").value = appState.crazyMood || "hype";
+      document.getElementById("colorPrimary").value = appState.colors.primary;
+      document.getElementById("colorPanel").value = appState.colors.panel;
+      document.getElementById("colorCream").value = appState.colors.cream;
+      document.getElementById("colorInk").value = appState.colors.ink;
+      document.getElementById("selectBtnShape").value = appState.btnShape;
+      document.getElementById("selectCardFrame").value = appState.cardFrame;
+      document.getElementById("selectPhotoSource").value = appState.photoSource;
+
+      var isBday = isBirthdayOccasion();
+      document.getElementById("occAnnivBtn").classList.toggle("active", !isBday);
+      document.getElementById("occBdayBtn").classList.toggle("active", isBday);
+
+      updateStudioPasscodeDots(appState.passcode);
+      populateStudioQuizSelector();
+    }
+
+    function updateStudioPasscodeDots(code) {
+      var slots = document.querySelectorAll("#studioSlotDots .setup-slot");
+      for (var i = 0; i < slots.length; i++) {
+        if (code[i]) {
+          slots[i].classList.add("filled");
+          slots[i].textContent = code[i];
+        } else {
+          slots[i].classList.remove("filled");
+          slots[i].textContent = "•";
+        }
+      }
+    }
+
+    function syncFromInputs() {
+      appState.occasion = document.getElementById("inputOccasion").value.trim() || "HAPPY ANNIVERSARY";
+      appState.name = document.getElementById("inputName").value.trim();
+      appState.frontLine = document.getElementById("inputFrontLine").value.trim() || "Unlock your special surprise 💌";
+      appState.wishText = document.getElementById("inputWishText").value;
+      appState.heartTitle = document.getElementById("inputHeartTitle").value.trim() || "Our Favorite Moments";
+      appState.proposalTitle = document.getElementById("inputProposalTitle").value.trim() || "A Special Question For You";
+      appState.proposalLine = document.getElementById("inputProposalLine").value.trim() || "Will you stay with me forever?";
+      appState.whyNoTitle = document.getElementById("inputWhyNoTitle").value.trim() || "Why No? 😢";
+      appState.whyNoLine = document.getElementById("inputWhyNoLine").value.trim() || DEFAULT_CONFIG.whyNoLine;
+      appState.finalVideoTitle = document.getElementById("inputFinalVideoTitle").value.trim() || "Final Surprise Video ✨";
+      appState.finalVideoNote = document.getElementById("inputFinalVideoNote").value.trim() || "You said YES! Here is my final surprise for you 💖";
+      markStateDirty();
+      applyAllUI();
+    }
+
+    function handleVideoUrlInput(input) {
+      appState.finalVideoUrl = (input.value || "").trim();
+      if (appState.finalVideoUrl && runtimeVideoBlobUrl) {
+        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
+        runtimeVideoBlobUrl = "";
+      }
+      var st = document.getElementById("finalVideoStatus");
+      if (st) st.textContent = appState.finalVideoUrl ? "Video URL ready" : "No video selected yet";
+      markStateDirty();
+      syncVideoTheaterDisplay();
+    }
+
+    function handleFinalVideoFile(input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      if (runtimeVideoBlobUrl) {
+        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
+      }
+      var objectUrl = "";
+      try {
+        if (window.URL && typeof window.URL.createObjectURL === "function") {
+          objectUrl = window.URL.createObjectURL(file);
+        }
+      } catch (e) {}
+
+      if (objectUrl) {
+        runtimeVideoBlobUrl = objectUrl;
+        appState.finalVideoUrl = "";
+        var urlInp = document.getElementById("inputVideoUrl");
+        if (urlInp) urlInp.value = "";
+        var st = document.getElementById("finalVideoStatus");
+        if (st) st.textContent = "Video file loaded: " + file.name;
+        markStateDirty();
+        syncVideoTheaterDisplay();
+        showStudioToast("Final surprise video file ready! Click Save 💾 to lock in.");
+      } else if (file.size <= 15 * 1024 * 1024) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          runtimeVideoBlobUrl = ev.target.result || "";
+          appState.finalVideoUrl = "";
+          var urlInp2 = document.getElementById("inputVideoUrl");
+          if (urlInp2) urlInp2.value = "";
+          var st2 = document.getElementById("finalVideoStatus");
+          if (st2) st2.textContent = "Video file loaded: " + file.name;
+          markStateDirty();
+          syncVideoTheaterDisplay();
+          showStudioToast("Final surprise video file ready! Click Save 💾 to lock in.");
+        };
+        reader.readAsDataURL(file);
+      }
+      try { input.value = ""; } catch (e) {}
+    }
+
+    function clearFinalVideo() {
+      if (runtimeVideoBlobUrl && runtimeVideoBlobUrl.indexOf("blob:") === 0) {
+        try { URL.revokeObjectURL(runtimeVideoBlobUrl); } catch (e) {}
+      }
+      runtimeVideoBlobUrl = "";
+      appState.finalVideoUrl = "";
+      var urlInp = document.getElementById("inputVideoUrl");
+      if (urlInp) urlInp.value = "";
+      var fileInp = document.getElementById("uploadFinalVideoInput");
+      if (fileInp) fileInp.value = "";
+      var st = document.getElementById("finalVideoStatus");
+      if (st) st.textContent = "No video selected yet";
+      markStateDirty();
+      syncVideoTheaterDisplay();
+    }
+
+    function toggleCrazyMode() {
+      appState.crazyMode = !appState.crazyMode;
+      markStateDirty();
+      applyAllUI();
+      showStudioToast(appState.crazyMode ? "Crazy & Good mode ON (" + appState.crazyMood + ")" : "Crazy & Good mode OFF");
+    }
+
+    function handleCrazyMoodChange() {
+      appState.crazyMood = document.getElementById("selectCrazyMood").value;
+      markStateDirty();
+      applyAllUI();
+    }
+
+    function setOccasionPreset(val) {
+      appState.occasion = val;
+      document.getElementById("inputOccasion").value = val;
+      var isBday = val.indexOf("BIRTHDAY") !== -1;
+      document.getElementById("occAnnivBtn").classList.toggle("active", !isBday);
+      document.getElementById("occBdayBtn").classList.toggle("active", isBday);
+      quizIndex = 0;
+      quizAnswers = {};
+      markStateDirty();
+      applyAllUI();
+    }
+
+    function handlePasscodeSetupInput(el) {
+      var clean = (el.value || "").replace(/\D/g, "").slice(0, 4);
+      el.value = clean;
+      updateStudioPasscodeDots(clean);
+      if (clean.length === 4) {
+        appState.passcode = clean;
+        enteredCode = "";
+        updatePasscodeBoxes(false);
+        markStateDirty();
+        applyAllUI();
+        showStudioToast("Passcode updated to " + clean + ". Click Save 💾 to lock in.");
+      }
+    }
+
+    function setProposalFlower(flower) {
+      appState.proposalFlower = flower === "sunflower" ? "sunflower" : "rose";
+      markStateDirty();
+      applyAllUI();
+    }
+
+    function handlePortraitUpload(input) {
+      var file = input && input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var rawUrl = ev.target.result || "";
+        compressPhotoDataUrl(rawUrl, 280, 0.74, 95000).then(function (compressed) {
+          appState.portraitPhoto = compressed || rawUrl;
+          markStateDirty();
+          applyAllUI();
+          showStudioToast("Oval portrait photo added! Click Save 💾 to lock in.");
+        });
+      };
+      reader.readAsDataURL(file);
+      try { input.value = ""; } catch (e) {}
+    }
+
+    function removePortraitPhoto() {
+      appState.portraitPhoto = "";
+      var upPort = document.getElementById("uploadPortraitInput");
+      if (upPort) {
+        try { upPort.value = ""; } catch (e) {}
+      }
+      markStateDirty();
+      applyAllUI();
+      showStudioToast("Restored default chibi kitten portrait. Click Save 💾 to lock in.");
+    }
+
+    function handleHeartPhotoUpload(input) {
+      var file = input && input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var rawUrl = ev.target.result || "";
+        compressPhotoDataUrl(rawUrl, 310, 0.76, 115000).then(function (compressed) {
+          appState.heartPhoto = compressed || rawUrl;
+          markStateDirty();
+          applyAllUI();
+          showStudioToast("Center heart photo added! Click Save 💾 to lock in.");
+        });
+      };
+      reader.readAsDataURL(file);
+      try { input.value = ""; } catch (e) {}
+    }
+
+    function removeHeartPhoto() {
+      appState.heartPhoto = "";
+      var upHeart = document.getElementById("uploadHeartInput");
+      if (upHeart) {
+        try { upHeart.value = ""; } catch (e) {}
+      }
+      markStateDirty();
+      applyAllUI();
+      showStudioToast("Center heart photo removed. Click Save 💾 to lock in.");
+    }
+
+    function applyThemePreset(key) {
+      if (!THEME_PRESETS[key]) return;
+      appState.colors = JSON.parse(JSON.stringify(THEME_PRESETS[key]));
+      document.getElementById("colorPrimary").value = appState.colors.primary;
+      document.getElementById("colorPanel").value = appState.colors.panel;
+      document.getElementById("colorCream").value = appState.colors.cream;
+      document.getElementById("colorInk").value = appState.colors.ink;
+      markStateDirty();
+      applyAllUI();
+    }
+
+    function handleCustomColorChange() {
+      appState.colors.primary = document.getElementById("colorPrimary").value;
+      appState.colors.panel = document.getElementById("colorPanel").value;
+      appState.colors.cream = document.getElementById("colorCream").value;
+      appState.colors.ink = document.getElementById("colorInk").value;
+      appState.colors.star = appState.colors.panel;
+      markStateDirty();
+      applyAllUI();
+    }
+
+    function handleStyleSelectChange() {
+      appState.btnShape = document.getElementById("selectBtnShape").value;
+      appState.cardFrame = document.getElementById("selectCardFrame").value;
+      markStateDirty();
+      applyAllUI();
+    }
+
+    function handlePhotoSourceChange() {
+      appState.photoSource = document.getElementById("selectPhotoSource").value;
+      var up1 = document.getElementById("uploadPortraitInput");
+      var up2 = document.getElementById("uploadHeartInput");
+      if (appState.photoSource === "photo") {
+        if (up1) up1.setAttribute("capture", "environment");
+        if (up2) up2.setAttribute("capture", "environment");
+      } else {
+        if (up1) up1.removeAttribute("capture");
+        if (up2) up2.removeAttribute("capture");
+      }
+      markStateDirty();
+      applyAllUI();
+    }
+
+    /* Start Gate & Receiver Mode Controls */
+    function startSurpriseNow() {
+      playChime("success");
+      document.body.classList.add("surprise-started");
+      var gate = document.getElementById("startGate");
+      if (gate) gate.classList.add("hidden-gate");
+      goToScreen(1);
+    }
+
+    function openStudioFromGate() {
+      if (appState.receiverMode) return;
+      document.body.classList.remove("surprise-started", "receiver-clean-mode");
+      appState.receiverMode = false;
+      var gate = document.getElementById("startGate");
+      if (gate) gate.classList.add("hidden-gate");
+      var bar = document.getElementById("studioBar");
+      if (bar) bar.classList.remove("collapsed");
+      var cBtn = document.getElementById("collapseStudioBtn");
+      if (cBtn) cBtn.textContent = "Hide Studio";
+    }
+
+    function enableReceiverMode() {
+      appState.receiverMode = true;
+      document.body.classList.add("receiver-clean-mode");
+      var openStudioGateBtn = document.getElementById("openStudioGateBtn");
+      if (openStudioGateBtn) openStudioGateBtn.style.display = "none";
+      showStudioToast("Receiver Mode ON");
+    }
+
+    function reopenStudioBar() {
+      appState.receiverMode = false;
+      document.body.classList.remove("receiver-clean-mode", "surprise-started");
+      var bar = document.getElementById("studioBar");
+      if (bar) bar.classList.remove("collapsed");
+      var cBtn = document.getElementById("collapseStudioBtn");
+      if (cBtn) cBtn.textContent = "Hide Studio";
+      applyAllUI();
+    }
+
+    function toggleStudioCollapse() {
+      var bar = document.getElementById("studioBar");
+      var btn = document.getElementById("collapseStudioBtn");
+      if (!bar) return;
+      bar.classList.toggle("collapsed");
+      if (btn) btn.textContent = bar.classList.contains("collapsed") ? "Show Studio" : "Hide Studio";
+    }
+
+    function resetAllSettings() {
+      clearFinalVideo();
+      appState = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      enteredCode = "";
+      noClickCount = 0;
+      quizIndex = 0;
+      quizAnswers = {};
+      isSavedSnapshotReady = false;
+      hasUnsavedChanges = true;
+      savedSharePayload = null;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(SAVED_SNAPSHOT_KEY);
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch (e) {}
+      populateStudioInputs();
+      applyAllUI();
+      updatePasscodeBoxes(false);
+      showStudioToast("Reset studio settings. Click Save 💾 to enable Share Now.");
+    }
+
+    function toggleAudio() {
+      appState.soundEnabled = !appState.soundEnabled;
+      applyAllUI();
+      if (appState.soundEnabled) playChime("key");
+    }
+
+    /* Screen 1 Passcode Logic -> 10-Question Quiz */
+    function showPasscodeHint() {
+      var fb = document.getElementById("lockFeedback");
+      if (fb) fb.textContent = "Passcode is: " + appState.passcode;
+    }
+
+    function skipPasscodeNow() {
+      playChime("success");
+      enteredCode = "";
+      quizIndex = 0;
+      quizAnswers = {};
+      updatePasscodeBoxes(false);
+      goToScreen("Quiz");
+    }
+
+    function updatePasscodeBoxes(matched) {
+      var boxes = document.querySelectorAll("#passcodeBoxes .passcode-box");
+      var status = document.getElementById("lockSlotStatus");
+      var unlockBtn = document.getElementById("quickUnlockBtn");
+      var activeSlot = Math.min(enteredCode.length + 1, 4);
+
+      for (var i = 0; i < boxes.length; i++) {
+        boxes[i].classList.remove("is-active", "is-filled", "is-matched");
+        if (i < enteredCode.length) {
+          boxes[i].textContent = "•";
+          boxes[i].classList.add("is-filled");
+          if (matched) boxes[i].classList.add("is-matched");
+        } else {
+          boxes[i].textContent = "";
+          if (!matched && i === enteredCode.length) {
+            boxes[i].classList.add("is-active");
+          }
+        }
+      }
+
+      if (status) {
+        status.innerHTML = enteredCode.length === 4
+          ? "All <strong>4 of 4</strong> digits entered • Verifying..."
+          : "Slot <strong>" + activeSlot + " of 4</strong> • Tap digits below";
+      }
+
+      if (unlockBtn) {
+        unlockBtn.style.display = enteredCode.length === 4 ? "inline-block" : "none";
+      }
+    }
+
+    function pressDigit(d) {
+      if (enteredCode.length >= 4) return;
+      playChime("key");
+      var fb = document.getElementById("lockFeedback");
+      if (fb) fb.textContent = "";
+      enteredCode += d;
+      updatePasscodeBoxes(false);
+
+      if (enteredCode.length === 4) {
+        var timer = setTimeout(function () {
+          verifyPasscode();
+        }, 220);
+        activeTimers.push(timer);
+      }
+    }
+
+    function clearDigits() {
+      playChime("key");
+      enteredCode = "";
+      var fb = document.getElementById("lockFeedback");
+      if (fb) fb.textContent = "";
+      updatePasscodeBoxes(false);
+    }
+
+    function verifyPasscode() {
+      if (!enteredCode.length) return;
+      if (enteredCode === appState.passcode) {
+        playChime("success");
+        updatePasscodeBoxes(true);
+        var fb = document.getElementById("lockFeedback");
+        if (fb) fb.textContent = "Unlocked! 💖";
+        var timer = setTimeout(function () {
+          enteredCode = "";
+          quizIndex = 0;
+          quizAnswers = {};
+          updatePasscodeBoxes(false);
+          if (fb) fb.textContent = "";
+          goToScreen("Quiz");
+        }, 420);
+        activeTimers.push(timer);
+      } else {
+        playChime("error");
+        var card = document.getElementById("phoneCard");
+        if (card) {
+          card.classList.remove("shake-card");
+          void card.offsetWidth;
+          card.classList.add("shake-card");
+        }
+        var fb2 = document.getElementById("lockFeedback");
+        if (fb2) fb2.textContent = "Wrong code! Try " + appState.passcode;
+        var timer2 = setTimeout(function () {
+          enteredCode = "";
+          updatePasscodeBoxes(false);
+          if (fb2) fb2.textContent = "";
+          goToScreen(2);
+        }, 380);
+        activeTimers.push(timer2);
+      }
+    }
+
+    function retryFromWrongPasscode() {
+      enteredCode = "";
+      updatePasscodeBoxes(false);
+      goToScreen(1);
+    }
+
+    /* Screen 3 Typewriter */
+    function runSpecialQuestionTypewriter() {
+      var l1 = document.getElementById("specialLine1");
+      var l2 = document.getElementById("specialLine2");
+      var t1 = "I made something special for u";
+      var t2 = "do u wanna see it?";
+      if (l1) l1.textContent = "";
+      if (l2) l2.textContent = "";
+
+      var i = 0;
+      function typeFirst() {
+        if (!l1) return;
+        if (i < t1.length) {
+          l1.textContent += t1.charAt(i);
+          i++;
+          activeTimers.push(setTimeout(typeFirst, 34));
+        } else {
+          var j = 0;
+          function typeSecond() {
+            if (!l2) return;
+            if (j < t2.length) {
+              l2.textContent += t2.charAt(j);
+              j++;
+              activeTimers.push(setTimeout(typeSecond, 34));
+            }
+          }
+          activeTimers.push(setTimeout(typeSecond, 180));
+        }
+      }
+      typeFirst();
+    }
+
+    /* Screen 6 Wish Letter Line-by-Line Reveal */
+    function runWishLetterReveal() {
+      var box = document.getElementById("wishLetterBox");
+      if (!box) return;
+      box.innerHTML = "";
+      var lines = (appState.wishText || "").split(/\r?\n/).filter(function (line) {
+        return line.trim().length > 0;
+      });
+      if (!lines.length) lines = ["Forever Yours 💕"];
+
+      for (var idx = 0; idx < lines.length; idx++) {
+        (function (text, order) {
+          var p = document.createElement("p");
+          p.className = "wish-line";
+          p.textContent = text;
+          box.appendChild(p);
+          activeTimers.push(setTimeout(function () {
+            p.classList.add("visible");
+          }, 260 + order * 620));
+        })(lines[idx], idx);
+      }
+    }
+
+    /* Canvas Floating Hearts & Confetti */
+    function startCanvasParticles(canvasId, heartsOnly) {
+      stopParticleLoop();
+      var canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      var width = (canvas.width = canvas.offsetWidth || 600);
+      var height = (canvas.height = canvas.offsetHeight || 500);
+
+      var isCrazy = !!appState.crazyMode;
+      var count = isCrazy ? 42 : 24;
+      var palette = [appState.colors.primary, appState.colors.panel, "#ff8da1", "#ffd166", "#ffffff"];
+      if (isCrazy && appState.crazyMood === "magic") {
+        palette = ["#c084fc", "#f472b6", "#fde047", "#93c5fd", "#ffffff"];
+      } else if (isCrazy && appState.crazyMood === "chaotic") {
+        palette = ["#ff4d6d", "#ffbe0b", "#3a86ff", "#06d6a0", "#ff9f1c"];
+      }
+
+      var items = [];
+      for (var i = 0; i < count; i++) {
+        items.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: (isCrazy ? 9 : 7) + Math.random() * 9,
+          vy: -(0.7 + Math.random() * (isCrazy ? 2.2 : 1.4)),
+          vx: (Math.random() - 0.5) * (isCrazy ? 1.5 : 0.8),
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.06,
+          color: palette[i % palette.length],
+          isHeart: heartsOnly || i % 2 === 0
+        });
+      }
+
+      function drawHeart(x, y, s, color, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        var k = s * 0.06;
+        ctx.moveTo(0, 3 * k);
+        ctx.bezierCurveTo(-5 * k, -4 * k, -14 * k, 2 * k, 0, 12 * k);
+        ctx.bezierCurveTo(14 * k, 2 * k, 5 * k, -4 * k, 0, 3 * k);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function step() {
+        width = canvas.width = canvas.offsetWidth || width;
+        height = canvas.height = canvas.offsetHeight || height;
+        ctx.clearRect(0, 0, width, height);
+
+        for (var i = 0; i < items.length; i++) {
+          var p = items[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y < -24) {
+            p.y = height + 20;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -20) p.x = width + 20;
+          if (p.x > width + 20) p.x = -20;
+
+          if (p.isHeart) {
+            drawHeart(p.x, p.y, p.size, p.color, Math.sin(p.rot) * 0.25);
+          } else {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size * 0.45, -p.size * 0.25, p.size * 0.9, p.size * 0.5);
+            ctx.restore();
+          }
+        }
+        fxAnimationId = requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    /* Screen 9 Proposal Finale */
+    function resetProposalStage() {
+      var stage = document.getElementById("proposalStage");
+      if (stage) stage.classList.remove("is-celebrating", "is-sad");
+
+      var heading = document.getElementById("proposalHeading");
+      if (heading) heading.textContent = appState.proposalTitle;
+
+      var rBox = document.getElementById("girlResponseBox");
+      var wCard = document.getElementById("whyNoCard");
+      var rDisp = document.getElementById("girlReplyDisplay");
+      var fRow = document.getElementById("finalSurpriseLaunchRow");
+      var tease = document.getElementById("crazyTeaseBanner");
+      if (rBox) rBox.style.display = "block";
+      if (wCard) wCard.style.display = "none";
+      if (fRow) fRow.style.display = "none";
+      if (tease) tease.textContent = "";
+      if (rDisp) {
+        rDisp.style.display = "none";
+        rDisp.textContent = "";
+      }
+    }
+
+    function acceptProposal() {
+      playChime("success");
+      var stage = document.getElementById("proposalStage");
+      if (stage) {
+        stage.classList.remove("is-sad");
+        stage.classList.add("is-celebrating");
+      }
+
+      var heading = document.getElementById("proposalHeading");
+      if (heading) {
+        heading.textContent = "Together Forever " + (appState.name ? appState.name + " " : "") + "💕";
+      }
+
+      var rBox = document.getElementById("girlResponseBox");
+      var wCard = document.getElementById("whyNoCard");
+      if (rBox) rBox.style.display = "none";
+      if (wCard) wCard.style.display = "none";
+
+      var input = document.getElementById("girlReplyInput");
+      var replyText = input ? input.value.trim() : "";
+      var rDisp = document.getElementById("girlReplyDisplay");
+      if (rDisp) {
+        rDisp.style.display = "block";
+        if (replyText) {
+          var safeText = replyText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          rDisp.innerHTML = "<strong>Her Keepsake Note 💌:</strong> \"" + safeText + "\"";
+        } else {
+          rDisp.innerHTML = "<strong>She Accepted 💖:</strong> Holding hands forever and always!";
+        }
+      }
+
+      var fRow = document.getElementById("finalSurpriseLaunchRow");
+      if (fRow) fRow.style.display = "flex";
+
+      startCanvasParticles("proposalCanvas", false);
+    }
+
+    function rejectProposal() {
+      playChime("error");
+      noClickCount++;
+      var stage = document.getElementById("proposalStage");
+      if (stage) {
+        stage.classList.remove("is-celebrating");
+        stage.classList.add("is-sad");
+      }
+
+      var tease = document.getElementById("crazyTeaseBanner");
+      if (tease && appState.crazyMode) {
+        var lines = [
+          "Are you 100% sure?! The flower is looking right at you 🌹🥺",
+          "Plot twist: YES is secretly extra cozy 💖✨",
+          "Crazy alert: No take-backs on cuddles if you click YES! 🤪💕"
+        ];
+        tease.textContent = lines[(noClickCount - 1) % lines.length];
+      }
+
+      var rBox = document.getElementById("girlResponseBox");
+      var wCard = document.getElementById("whyNoCard");
+      if (rBox) rBox.style.display = "none";
+      if (wCard) wCard.style.display = "block";
+    }
+
+    function returnFromWhyNo() {
+      playChime("key");
+      var stage = document.getElementById("proposalStage");
+      if (stage) stage.classList.remove("is-sad");
+      var wCard = document.getElementById("whyNoCard");
+      var rBox = document.getElementById("girlResponseBox");
+      if (wCard) wCard.style.display = "none";
+      if (rBox) rBox.style.display = "block";
+    }
+
+    function openFinalVideoTheater() {
+      playChime("success");
+      syncVideoTheaterDisplay();
+      goToScreen("Video");
+      var vidEl = document.getElementById("finalTheaterVideo");
+      if (vidEl && vidEl.style.display !== "none" && vidEl.src) {
+        try {
+          var playPromise = vidEl.play();
+          if (playPromise && playPromise.catch) {
+            playPromise.catch(function () {});
+          }
+        } catch (e) {}
+      }
+    }
+
+    function replayEntireSurprise() {
+      playChime("key");
+      var vidEl = document.getElementById("finalTheaterVideo");
+      if (vidEl) {
+        try { vidEl.pause(); } catch (e) {}
+      }
+      enteredCode = "";
+      noClickCount = 0;
+      quizIndex = 0;
+      quizAnswers = {};
+      updatePasscodeBoxes(false);
+      document.body.classList.remove("surprise-started");
+      var gate = document.getElementById("startGate");
+      if (gate) gate.classList.remove("hidden-gate");
+      goToScreen(1);
+    }
+
+    /* Central Screen Router */
+    function goToScreen(num) {
+      clearScheduledTimers();
+      stopParticleLoop();
+      playChime("key");
+
+      var vidEl = document.getElementById("finalTheaterVideo");
+      if (num !== "Video" && num !== 10 && vidEl) {
+        try { vidEl.pause(); } catch (e) {}
+      }
+
+      var screens = document.querySelectorAll(".screen");
+      for (var i = 0; i < screens.length; i++) {
+        screens[i].classList.remove("active");
+      }
+      var target = document.getElementById("screen" + num);
+      if (target) target.classList.add("active");
+
+      if (num === "Quiz") {
+        renderQuizScreen();
+        startCanvasParticles("quizCanvas", true);
+      } else if (num === "QuizSummary") {
+        renderQuizSummaryScreen();
+        startCanvasParticles("quizSummaryCanvas", false);
+      } else if (num === 3) {
+        runSpecialQuestionTypewriter();
+      } else if (num === 5) {
+        applyAllUI();
+        startCanvasParticles("celebrationCanvas", false);
+      } else if (num === 6) {
+        runWishLetterReveal();
+      } else if (num === 8) {
+        syncCollageDisplay();
+        startCanvasParticles("collageCanvas", true);
+      } else if (num === 9) {
+        resetProposalStage();
+        startCanvasParticles("proposalCanvas", true);
+      } else if (num === "Video" || num === 10) {
+        syncVideoTheaterDisplay();
+        startCanvasParticles("videoTheaterCanvas", false);
+      }
+    }
+
+    function bindExplicitDomListeners() {
+      var startBtn = document.getElementById("startSurpriseBtn");
+      if (startBtn) {
+        startBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          startSurpriseNow();
+        });
+      }
+
+      var editPill = document.getElementById("floatingEditBtn");
+      if (editPill) {
+        editPill.addEventListener("click", function (e) {
+          e.preventDefault();
+          reopenStudioBar();
+        });
+      }
+
+      var saveBtn = document.getElementById("saveStudioBtn");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          saveCurrentConfiguration();
+        });
+      }
+
+      var donBtn = document.getElementById("donateOptionBtn");
+      if (donBtn) {
+        donBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          toggleDonatedOption();
+        });
+      }
+
+      var crazyBtn = document.getElementById("crazyToggleBtn");
+      if (crazyBtn) {
+        crazyBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          toggleCrazyMode();
+        });
+      }
+
+      var recBtn = document.getElementById("receiverModeBtn");
+      if (recBtn) {
+        recBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          enableReceiverMode();
+        });
+      }
+
+      var copyBtn = document.getElementById("copyShareBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          copyShareLink();
+        });
+      }
+
+      var shareBtn = document.getElementById("nativeShareBtn");
+      if (shareBtn) {
+        shareBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          shareNowLink();
+        });
+      }
+
+      var resetBtn = document.getElementById("resetAllBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          resetAllSettings();
+        });
+      }
+
+      var colBtn = document.getElementById("collapseStudioBtn");
+      if (colBtn) {
+        colBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          toggleStudioCollapse();
+        });
+      }
+    }
+
+    /* Physical Keyboard Support */
+    document.addEventListener("keydown", function (e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      var gate = document.getElementById("startGate");
+      if (gate && !gate.classList.contains("hidden-gate")) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          startSurpriseNow();
+        }
+        return;
+      }
+
+      var screen1 = document.getElementById("screen1");
+      if (!screen1 || !screen1.classList.contains("active")) return;
+
+      if (e.key >= "0" && e.key <= "9") {
+        pressDigit(e.key);
+      } else if (e.key === "Backspace" || e.key === "*") {
+        clearDigits();
+      } else if (e.key === "Enter" || e.key === "#") {
+        verifyPasscode();
       }
     });
 
     /* Safe Initialization */
     function initApp() {
       try {
+        document.body.classList.remove("surprise-started");
+        var gate = document.getElementById("startGate");
+        if (gate) gate.classList.remove("hidden-gate");
+
         loadState();
         buildOvalHearts();
         populateStudioInputs();
         applyAllUI();
-        updateDonatedUI();
-        updateSaveAndShareUI();
+        syncCollageDisplay();
+        renderCirclePhotoSlots();
+        syncVideoTheaterDisplay();
         updatePasscodeBoxes(false);
-        resetQuizSession();
+        resetProposalStage();
         bindExplicitDomListeners();
       } catch (err) {
         console.error("Init error:", err);
@@ -2943,5 +4482,3 @@ Forever Yours 💕</textarea>
   </script>
 </body>
 </html>
-
-                                                                                                    
